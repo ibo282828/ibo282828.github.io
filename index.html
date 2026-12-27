@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>Kabin</title>
-<meta name="claude:search" content="A Turkish-language auto DJ booth. Add your own songs and the page finds tempo, key and chorus, builds club, darbuka house, reggaeton, trap, slowed or sped-up remixes, orders the set and mixes it beat-matched. Includes ready-made Turkish club, wedding, 90s, rap and Anatolian rock setlists with tempo and key for 250+ remixes. Lists remixes of Turkish hits that DJs give away on their own pages, for an ad-free set; ready-made sets can also be previewed on YouTube. Play live with drop, loop, echo and filter pads, then save the set as MP3. A spinning record and waveform on a red ground. Also: DJ app, automix, remix maker.">
+<meta name="claude:search" content="A Turkish-language DJ booth for chaining songs. Add your own songs and the page finds tempo, key and chorus, puts them in the smoothest order and joins them beat-matched, chorus to chorus. Tells you how well each pair fits, plays just the transition, and turns it into a vertical video for Reels and TikTok. Ready-made Turkish chains: Meltem Hayırlı style, trending now, new remixes, songs everyone knows, plus remixes DJs give away for free. Also: DJ app, automix, transitions, mashup.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Şarkını ekle, Kabin temposunu bulsun, remixini yapsın, vuruşu vuruşuna mikslesin. Hazır Türkçe setler YouTube’dan arka arkaya çalar.">
+<meta name="description" content="Şarkılarını ekle, Kabin tempoyu ve tonu bulsun, en rahat sıraya dizip birbirine bağlasın. Geçişi dinle, dikey videosunu çek, paylaş.">
 <meta name="theme-color" content="#ff4a2e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kabin">
@@ -37,7 +37,7 @@
 </section>
 <section class="deck" aria-label="Çalar">
   <div class="now">
-    <p id="state">Set hazır</p>
+    <p id="state">Hazır</p>
     <h2 id="title">Kabin</h2>
     <p id="meta"></p>
     <p id="next"></p>
@@ -57,61 +57,70 @@
   <label class="vol"><span>Ses</span><input type="range" id="vol" min="0" max="1" step="0.01" value="0.9"></label>
 </section>
 
-<section class="perf" aria-label="Canlı efektler">
+<details class="perf" id="perf">
+  <summary>Canlı efektler</summary>
   <div class="pads" id="pads"></div>
   <label class="filt" for="filter"><span>Kalın</span><input type="range" id="filter" min="-1" max="1" step="0.01" value="0" aria-label="Filtre: sola kalın, sağa ince"><span>İnce</span></label>
   <p class="tip" id="tip">Efektler hep vuruşa oturur, yanlış basamazsın.</p>
-</section>
+</details>
 
-<section class="set" aria-label="Set">
-  <div class="tabs" id="tabs" role="tablist" aria-label="Bölümler"><button type="button" role="tab" id="tb-set" aria-controls="p-set">Setin</button><button type="button" role="tab" id="tb-hazir" aria-controls="p-hazir">Hazır setler</button><button type="button" role="tab" id="tb-sarki" aria-controls="p-sarki">Şarkılar</button></div>
+<section class="set" aria-label="Zincir">
+  <div class="tabs" id="tabs" role="tablist" aria-label="Bölümler"><button type="button" role="tab" id="tb-set" aria-controls="p-set">Zincirin</button><button type="button" role="tab" id="tb-hazir" aria-controls="p-hazir">Ne bağlasam?</button></div>
 
   <div id="p-hazir" role="tabpanel" aria-labelledby="tb-hazir" hidden>
-    <div class="chips" id="packs" role="radiogroup" aria-label="Hazır set seç"></div>
-    <div class="phead"><h2 id="pkT"></h2><p id="pkN"></p></div>
-    <div class="row pkb"><button type="button" id="pkGo" class="hot">Bu seti kur</button><button type="button" id="pkAdd">Dosyalarını ekle</button><button type="button" id="pkYt" hidden>YouTube'dan dinle</button></div>
-    <p class="note" id="pkS"></p>
-    <div id="bdy" hidden>
-      <ol class="adim"><li>Beğendiğin remixlerin yanındaki <b>İndir</b>'e bas.</li><li><b>İndirdiklerimi ekle</b>'ye bas, İndirilenler klasöründen hepsini seç.</li><li><b>Çal</b>'a bas. Sırayı ve geçişleri Kabin yapar.</li></ol>
-      <div id="bdL"></div>
-      <p class="note">Bunlar DJ'lerin tanıtım için verdiği dosyalar. Dinlemek ve çalışmak için al. Mekânda çalmak ya da setini yayınlamak şarkı sahiplerinin iznini ister.</p>
+    <label class="find"><span class="vh">Şarkı, sanatçı ya da DJ ara</span><input id="q" type="search" placeholder="Şarkı, sanatçı ya da DJ ara" autocomplete="off" spellcheck="false"></label>
+    <div class="chips" id="packs" role="radiogroup" aria-label="Zincir seç"></div>
+    <div id="hz">
+      <div class="phead"><h2 id="pkT"></h2><p id="pkN"></p></div>
+      <div class="row pkb"><button type="button" id="pkGo" class="hot">Bu zinciri kur</button><button type="button" id="pkAdd">Dosyalarını ekle</button><button type="button" id="pkYt" hidden>YouTube'dan dinle</button></div>
+      <p class="note" id="pkS"></p>
+      <div id="bdy" hidden>
+        <ol class="adim"><li>Beğendiğin remixlerin yanındaki <b>İndir</b>'e bas.</li><li><b>İndirdiklerimi ekle</b>'ye bas, İndirilenler klasöründen hepsini seç.</li><li><b>Çal</b>'a bas. Sırayı ve geçişleri Kabin yapar.</li></ol>
+        <div id="bdL"></div>
+        <p class="note">Bunlar DJ'lerin tanıtım için verdiği dosyalar. Dinlemek ve çalışmak için al. Mekânda çalmak ya da setini yayınlamak şarkı sahiplerinin iznini ister.</p>
+      </div>
+      <ol id="pkL"></ol>
+      <form id="ylk" hidden><label for="ylI">Listene YouTube'dan şarkı ekle</label><div class="row"><input id="ylI" inputmode="url" maxlength="200" placeholder="YouTube bağlantısını yapıştır" autocomplete="off" spellcheck="false"><button class="hot">Ekle</button></div></form>
     </div>
-    <ol id="pkL"></ol>
-    <form id="ylk" hidden><label for="ylI">Listene YouTube'dan şarkı ekle</label><div class="row"><input id="ylI" inputmode="url" maxlength="200" placeholder="YouTube bağlantısını yapıştır" autocomplete="off" spellcheck="false"><button class="hot">Ekle</button></div></form>
+    <div id="ar" hidden>
+      <p class="note" id="qN"></p>
+      <ol id="kat"></ol>
+      <button type="button" id="more" class="wide">Daha fazla göster</button>
+    </div>
     <p class="note src" id="pkSrc"></p>
   </div>
 
-  <div id="p-sarki" role="tabpanel" aria-labelledby="tb-sarki" hidden>
-    <label class="find"><span class="vh">Şarkı, sanatçı ya da DJ ara</span><input id="q" type="search" placeholder="Şarkı, sanatçı ya da DJ ara" autocomplete="off" spellcheck="false"></label>
-    <p class="note" id="qN"></p>
-    <ol id="kat"></ol>
-    <button type="button" id="more" class="wide">Daha fazla göster</button>
-    <p class="note src"></p>
-  </div>
-
   <div id="p-set" role="tabpanel" aria-labelledby="tb-set">
-  <div class="sethead"><h2>Setin</h2><p id="sum"></p></div>
-  <div class="line" id="line" role="slider" tabindex="0" aria-label="Setin içinde ileri veya geri git" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
-
-  <div class="tools">
-    <div class="chips" id="vibes" role="radiogroup" aria-label="Setin havası"></div>
-    <div class="row">
-      <label class="sel"><span class="vh">Şarkı uzunluğu</span><select id="len"></select></label>
-      <button id="build" class="hot">Seti kur</button>
-      <button id="undo" disabled>Geri al</button>
-    </div>
-    <form id="ask" hidden><label class="vh" for="wish">Nasıl bir set istiyorsun?</label><input id="wish" maxlength="300" placeholder="Nasıl bir set olsun? Örn. sakin başla, sonu patlasın" autocomplete="off"><button id="askB">Claude kursun</button></form>
-    <p id="say" hidden></p>
+  <h2 class="vh">Zincirin</h2>
+  <div class="line" id="line" role="slider" tabindex="0" aria-label="Zincirin içinde ileri veya geri git" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+  <p id="sum"></p>
+  <div class="row tools">
+    <button type="button" id="build">Otomatik diz</button>
+    <label class="sel"><span class="vh">Her şarkıdan ne kadar çalsın</span><select id="len"></select></label>
+    <button type="button" id="undo" disabled>Geri al</button>
   </div>
 
   <ol id="list"></ol>
-  <p class="sample" id="sampleNote" hidden>Bunlar örnek şarkı, Kabin üretti. Kendi şarkını ekleyince setten çıkarlar. <button type="button" class="ln" id="bdGit">Şarkın yoksa bedava remix indir</button></p>
+  <p class="sample" id="sampleNote" hidden>Bunlar örnek şarkı, Kabin üretti. Kendi şarkını ekleyince çıkarlar. <button type="button" class="ln" id="bdGit">Şarkın yoksa bedava remix indir</button></p>
 
   <label class="drop" id="drop" for="file"><b>Şarkı ekle</b><span id="dropT">MP3, WAV, M4A veya FLAC. Şarkılar cihazından çıkmaz.</span><input type="file" id="file" multiple accept="audio/*,.mp3,.wav,.m4a,.flac,.ogg,.aac"></label>
-  <div class="row out"><button id="export" class="hot">Seti MP3 yap</button><p id="expT">Bütün set tek dosya olur, geçişler ve remixlerle.</p></div>
+  <div id="ark" hidden><h3 id="arkT"></h3><ul id="arkL"></ul></div>
+  <div class="row out"><button id="export">Zinciri MP3 yap</button><p id="expT">Bütün şarkılar geçişleriyle tek dosya olur.</p></div>
   </div>
 </section>
 </main>
+<div class="vd" id="vd" role="dialog" aria-modal="true" aria-labelledby="vdT" hidden>
+  <div class="vdk">
+    <div class="vds"><canvas id="vdC" width="1080" height="1920" aria-hidden="true"></canvas><video id="vdV" playsinline controls hidden></video></div>
+    <div class="vdi">
+      <h2 id="vdT"></h2><p id="vdS" role="status"></p>
+      <div class="prog" id="vdP"><i></i></div>
+      <button type="button" id="vdSave" class="hot" hidden>Videoyu kaydet</button>
+      <button type="button" id="vdMp3" hidden>Sadece sesini kaydet</button>
+      <button type="button" id="vdX">Vazgeç</button>
+    </div>
+  </div>
+</div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="dsp.js"></script>
 <script src="mix.js"></script>
