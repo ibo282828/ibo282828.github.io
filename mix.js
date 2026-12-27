@@ -54,7 +54,7 @@ function timeline(items, tracks, opt = {}) {
       if (type === 'drop') drops++;
       if (type === 'blend' || type === 'filter') { const plain = !STYLES[it.style].drums && !STYLES[prev.plan.style].drums; overlap = type === 'blend' && plain && it.len !== 'kisa' && prev.item.len !== 'kisa' ? 16 : 8; overlap = Math.min(overlap, Math.max(0, 4 * Math.floor((prev.plan.bars - (prev.overlap || 0) - 8) / 4))); if (overlap < 4) { overlap = 0; type = 'echo'; } }
       else semi = 0;
-      if (fixed) { type = fixed.type; overlap = fixed.overlap; semi = fixed.semiShift; }
+      if (fixed) { type = fixed.type || 'echo'; /* set ortasından başlatılan ya da önüne şarkı gelen parça */ overlap = fixed.overlap; semi = fixed.semiShift; }
     }
     if (fixed) p = fixed.plan;
     else { const o = { style: it.style, length: it.len, prevBpm: overlap ? prev.plan.endBpm : null, overlap, startDrop: type === 'drop', semi, seed: it.seed || i + 1 }; p = plan(an, o); if (overlap > p.bars / 2) { overlap = 4 * Math.floor(p.bars / 8); p = plan(an, { ...o, overlap }); } }

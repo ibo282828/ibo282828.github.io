@@ -66,7 +66,7 @@ function addFiles(files) {
     queue = queue.then(async () => {
       try {
         const ab = await f.arrayBuffer(), blob = new Blob([ab], { type: f.type }), b = await decode(ab); if (b.duration < 15) throw Error('kisa'); if (b.duration > 900) throw Error('uzun');
-        if (!t.an) { const [L, R] = chans(b); t.an = await anJob({ type: 'analyze', L, R }, p => { t.busy = p; const i = document.querySelector(`[data-t="${t.id}"] .prog i`); if (i) i.style.width = p * 100 + '%'; }); }
+        if (!t.an) { const [L, R] = chans(b); t.an = await anJob({ type: 'analyze', L, R }, p => { t.busy = Math.max(0.02, p); const i = document.querySelector(`[data-t="${t.id}"] .prog i`); if (i) i.style.width = p * 100 + '%'; }); }
         await putFile(t.id, blob); delete t.missing; delete t.busy; t.rev = t.rev || 0;
         for (const i of st.items) if (i.trackId === t.id && i.fresh) { delete i.fresh; const one = MIX.autoPlan([t], st.vibe, st.seed + st.items.indexOf(i) * 3, i.len)[0]; const used = st.items.filter(x => !x.fresh && x !== i).slice(-1)[0]; i.style = one.style; if (used && used.style === one.style && Object.keys(VIBES[st.vibe].w).length > 2) i.style = MIX.autoPlan([t], st.vibe, st.seed + 91, i.len)[0].style; }
       } catch (e) { delete t.busy; t.err = e.message === 'kisa' ? 'Çok kısa, en az 15 saniye olmalı' : e.message === 'uzun' ? '15 dakikadan uzun, daha kısa bir dosya seç' : 'Bu dosya açılamadı, başka biçimde dene'; }
