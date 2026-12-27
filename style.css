@@ -82,6 +82,11 @@ input[type=range]::-moz-range-thumb{width:26px;height:36px;border-radius:7px;bac
 .lk a,.ln{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;padding:8px 0;font-size:15px}
 .bk{text-align:right;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bk b{display:block;font-size:18px;font-weight:800}.bk span{color:var(--mut);font-size:15px;font-weight:600}
+#bdL ul{list-style:none;margin:0;padding:0}#bdL h3{margin:26px 0 0;font-size:20px;font-weight:850;font-stretch:108%}#bdL .note{margin:4px 0 6px}
+.adim{margin:18px 0 0;padding:14px 16px 14px 36px;background:var(--soft);border-radius:10px}.adim li{padding:3px 0 3px 2px}.adim li::marker{font-weight:850;color:var(--red)}
+.bd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:11px 0;border-top:1px solid var(--ln)}
+.bd .nm b{white-space:normal}.bd em{font-style:normal;font-weight:750;color:var(--red)}
+.al{display:flex;align-items:center;height:44px;padding:0 16px;border-radius:8px;background:var(--ink);color:var(--bg);font-weight:750;text-decoration:none}
 .jn{margin-left:40px;padding:5px 0 5px 12px;border-left:3px solid var(--ln);color:var(--mut);font-size:15px}
 .jn.hard{border-left-color:#ff4a2e;color:var(--ink)}
 .find input{width:100%;height:50px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);padding:0 14px;-webkit-appearance:none;appearance:none}
