@@ -1,1 +1,7 @@
-# ibo282828.github.io
+# Kabin
+
+Tarayıcıda çalışan DJ kabini. Şarkını eklersin; tempoyu, tonu ve nakaratı bulur, remix yapar, seti vuruşu vuruşuna miksler.
+
+- Şarkılar cihazdan çıkmaz, sunucu yoktur.
+- `dsp.js`: analiz, tempo esnetme, remix. `mix.js`: set planı ve geçişler. `katalog.js`: hazır setler ve şarkı kataloğu. `app.js`: canlı çalma ve arayüz.
+- MP3 kodlayıcı: [lamejs](https://github.com/zhuker/lamejs) (LGPL-3.0). `demos/` içindeki şarkılar bu proje için üretildi.
