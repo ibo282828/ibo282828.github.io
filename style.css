@@ -175,3 +175,29 @@ select option{background:var(--bg);color:var(--ink)}
 @media(max-width:480px){.ctl select{flex:1 1 96px;padding-left:10px}.ctl button{padding:0 11px}}
 @media(max-width:379px){.bar #skip svg{display:none}}
 .nojs{background:#ffe94a;color:#1b0906;padding:14px 16px;font-size:18px;line-height:1.35}.nojs b{display:block}
+
+/* YouTube çalar: video hep görünür kalır, üstüne hiçbir şey binmez */
+.yt .deck,.yt .bar,.yt .perf{display:none}
+.ytd{display:contents}
+.yts{position:sticky;top:0;z-index:20;background:#1b0906;color:#fff3ee}
+.ytv{width:100%;aspect-ratio:16/9;min-height:200px;max-height:max(200px,56vh);background:#000}
+.ytv iframe,#ytp{display:block;width:100%;height:100%;border:0}
+.ytb{display:flex;gap:8px;padding:8px 16px}
+.ytb button{height:48px;flex:1;border-radius:8px;background:#3a1b14;font-weight:700;white-space:nowrap}
+.ytb .big{background:var(--acc);color:#1b0906;font-weight:850;font-size:18px}
+.ytn{background:var(--g);color:var(--gi);padding:14px 16px 18px}
+.ytn h2{font-size:clamp(26px,7.4vw,40px);font-weight:850;font-stretch:112%;line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+.ytn>p{font-weight:600;line-height:1.35}
+.ytn h3{margin:18px 0 2px;font-size:17px;font-weight:800}
+.ytn .chips{margin-top:16px}.ytn .row{margin-top:8px}
+.ytn .chips button,.ytn .row button,.ytn .wide{background:var(--pad);color:var(--padi)}
+.ytn .chips button[aria-checked=true]{background:var(--acc);color:#1b0906}
+.ytn .wide{margin-top:18px}
+#yHint{background:var(--acc);color:#1b0906;font-weight:700;line-height:1.3;padding:10px 16px}
+.sg.cal{background:var(--soft);margin-inline:-10px;padding-inline:10px;border-radius:8px}
+.lk small{font-size:15px;color:var(--mut)}
+.ytf{padding:2px 0 6px}.ytf input,#ylk input{flex:1 1 200px;height:46px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);padding:0 12px}
+.ytf input::placeholder,#ylk input::placeholder{color:var(--mut);opacity:1}
+#ylk{margin-top:18px}#ylk label{display:block;font-size:18px;font-weight:800;margin-bottom:8px}
+@media(min-width:620px) and (max-width:979px){.ytb,.ytn{padding-inline:24px}}
+@media(min-width:980px){.ytd{display:block;grid-column:1;grid-row:1/4;overflow-y:auto;background:var(--g)}.yts{position:static}.ytv{max-height:62vh}.ytb{padding:10px 28px}.ytb button{flex:none;min-width:120px}.ytn{padding:18px 28px 28px}.ytn .wide{width:auto}}

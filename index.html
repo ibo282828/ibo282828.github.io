@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <title>Kabin</title>
-<meta name="claude:search" content="A Turkish-language auto DJ booth. Add your own songs and the page finds tempo, key and chorus, builds club, darbuka house, reggaeton, trap, slowed or sped-up remixes, orders the set and mixes it beat-matched. Includes ready-made Turkish club, wedding, 90s, rap and Anatolian rock setlists with tempo and key for 250+ remixes. Play live with drop, loop, echo and filter pads, then save the set as MP3. A spinning record and waveform on a red ground. Also: DJ app, automix, remix maker.">
+<meta name="claude:search" content="A Turkish-language auto DJ booth. Add your own songs and the page finds tempo, key and chorus, builds club, darbuka house, reggaeton, trap, slowed or sped-up remixes, orders the set and mixes it beat-matched. Includes ready-made Turkish club, wedding, 90s, rap and Anatolian rock setlists with tempo and key for 250+ remixes. Play the ready-made sets straight from YouTube, back to back with editable cut points. Play live with drop, loop, echo and filter pads, then save the set as MP3. A spinning record and waveform on a red ground. Also: DJ app, automix, remix maker.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap">
-<link rel="stylesheet" href="style.css">
-<meta name="description" content="Şarkını ekle, Kabin temposunu bulsun, remixini yapsın, vuruşu vuruşuna mikslesin.">
+<meta name="description" content="Şarkını ekle, Kabin temposunu bulsun, remixini yapsın, vuruşu vuruşuna mikslesin. Hazır Türkçe setler YouTube’dan arka arkaya çalar.">
 <meta name="theme-color" content="#ff4a2e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kabin">
 <link rel="apple-touch-icon" href="ikon-180.png">
 <link rel="icon" type="image/png" href="ikon-180.png">
 <link rel="manifest" href="kabin.webmanifest">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <noscript><p class="nojs"><b>Burası sadece önizleme, düğmeler çalışmaz.</b> Kabin'i web adresinden, Safari ya da Chrome ile aç.</p></noscript>
@@ -23,6 +23,18 @@
 </claude-header>
 
 <main>
+<section class="ytd" id="ytd" aria-label="YouTube çalar" hidden>
+  <div class="yts"><div class="ytv"><div id="ytp"></div></div>
+    <p id="yHint" role="status" hidden>Videonun üstündeki oynat tuşuna bir kez bas. Sonraki şarkılar kendiliğinden gelir.</p>
+    <div class="ytb"><button type="button" id="yPrev">Önceki</button><button type="button" id="yPlay" class="big">Çal</button><button type="button" id="yNext">Şimdi geç</button></div></div>
+  <div class="ytn">
+    <p id="yState"></p><h2 id="yT"></h2><p id="yMeta"></p><p id="yNx"></p>
+    <div class="chips" id="yLen" role="radiogroup" aria-label="Her şarkıdan ne kadar çalsın"></div>
+    <h3>Bu şarkının geçişi</h3><p id="yCut"></p>
+    <div class="row"><button type="button" id="yIn">Buradan başlasın</button><button type="button" id="yOut">Burada geçsin</button><button type="button" id="yRe">Sıfırla</button></div>
+    <button type="button" id="yClose" class="wide">YouTube'u kapat</button>
+  </div>
+</section>
 <section class="deck" aria-label="Çalar">
   <div class="now">
     <p id="state">Set hazır</p>
@@ -57,9 +69,10 @@
   <div id="p-hazir" role="tabpanel" aria-labelledby="tb-hazir" hidden>
     <div class="chips" id="packs" role="radiogroup" aria-label="Hazır set seç"></div>
     <div class="phead"><h2 id="pkT"></h2><p id="pkN"></p></div>
-    <div class="row pkb"><button type="button" id="pkGo" class="hot">Bu seti kur</button><button type="button" id="pkAdd">Dosyalarını ekle</button></div>
+    <div class="row pkb"><button type="button" id="pkYt" class="hot" hidden>YouTube'dan çal</button><button type="button" id="pkGo" class="hot">Bu seti kur</button><button type="button" id="pkAdd">Dosyalarını ekle</button></div>
     <p class="note" id="pkS"></p>
     <ol id="pkL"></ol>
+    <form id="ylk" hidden><label for="ylI">Listene YouTube'dan şarkı ekle</label><div class="row"><input id="ylI" inputmode="url" maxlength="200" placeholder="YouTube bağlantısını yapıştır" autocomplete="off" spellcheck="false"><button class="hot">Ekle</button></div></form>
     <p class="note src"></p>
   </div>
 
@@ -98,6 +111,7 @@
 <script src="dsp.js"></script>
 <script src="mix.js"></script>
 <script src="katalog.js"></script>
+<script src="yt.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
