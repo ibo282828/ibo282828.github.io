@@ -516,13 +516,15 @@ function paintKat() {
   if (foc && foc.startsWith('k-')) { const f = $(foc); if (f) f.focus({ preventScroll: true }); }
 }
 $('q').addEventListener('input', () => { lim = 40; open = null; paintPack(); }); $('more').onclick = () => { lim += 60; paintKat(); };
-document.querySelectorAll('.src').forEach(p => p.append('Şarkı, tempo ve ton bilgisi: ', el('a', { href: KATALOG.link, target: '_blank', rel: 'noopener', textContent: 'Sound of Türkiye, Dj Barış Özel, Eylül ve Kasım 2026' }), '. Meltem Hayırlı’nın şarkılarında tempo Shazam’dan. Dosyanı ekleyince Kabin tempoyu ve tonu kendisi ölçer.'));
+document.querySelectorAll('.src').forEach(p => p.append('Şarkı, tempo ve ton bilgisi: ', el('a', { href: KATALOG.link, target: '_blank', rel: 'noopener', textContent: 'Sound of Türkiye, Dj Barış Özel, Eylül, Ekim ve Kasım 2026' }), '. Haftanın tutanları: ', el('a', { href: 'https://spotify-top.com/charts/tr/daily', target: '_blank', rel: 'noopener', textContent: 'Spotify Türkiye listesi' }), '. Meltem Hayırlı’nın şarkılarında tempo Shazam’dan. Dosyanı ekleyince Kabin tempoyu ve tonu kendisi ölçer.'));
 
 /* ---------- DJ masası ---------- */
 async function sarkiSil(id) { const t = st.tracks[id]; if (!t || t.demo) return; st.items = st.items.filter(i => i.trackId !== id); delete st.tracks[id]; mem.delete(id); decoded.delete(id); DORT.unut(id); for (const k of await store('files', 'readonly', s => s.getAllKeys()) || []) if (k === id || k === 'd1_' + id || String(k).startsWith(`v1_${id}_`)) await store('files', 'readwrite', s => s.delete(k)); await store('meta', 'readwrite', s => s.delete('t_' + id)); if (cloud && cloudReady) cloud.doc('t_' + id).delete().catch(() => {}); hist = []; refresh(); save(); }
 function zincireEkle(id) { if (st.items.some(i => i.trackId === id)) return false; push(); if (!st.items.some(i => !st.tracks[i.trackId].demo)) st.items = []; st.items.push({ id: uid(), trackId: id, style: 'orijinal', len: st.len, tr: 'auto' }); refresh(); save(); return true; }
 const yzDepo = { small, kaynak: f => grabFile(f).then(r => { if (!r.ok) throw Error('inmedi'); return r.text(); }), oku: k => store('files', 'readonly', s => s.get(k)), yaz: (k, v) => store('files', 'readwrite', s => s.put(v, k)) }, AYIR = AYIR_KUR(yzDepo), DORT = DORT_KUR(yzDepo);
 M = MASA_KUR({ $, el, toast, mmss, E, st, initCtx, now, pcm, renJob, shot, small, reduced, DORT, parJob, saveTrack, addFiles, sarkiSil, zincireEkle, typing, unut: id => decoded.delete(id), zincirSus: () => { if (E.cur) { E.token++; stopAll(); refresh(); } }, birakildi: () => { over = 0; document.body.classList.remove('over'); } });
+
+const SETUP = SETUP_KUR({ $, el, toast, E, M, initCtx });
 
 /* ---------- Birleştir ---------- */
 const mp3Yap = async (L, R, ad) => { await mpJob({ type: 'mp3start', kbps: 256 }); return new Blob([id3(ad, st.dj || 'Kabin'), await mpJob({ type: 'mp3', L, R }), await mpJob({ type: 'mp3end' })], { type: 'audio/mpeg' }); };
@@ -544,7 +546,7 @@ let gor = '';
 function gorunum(m) {
   if (m === gor) return; const eski = gor; gor = m; if (Y.acik && m !== 'zincir') ytStop(); if (REC && eski) recStop();
   if (eski === 'zincir' && (E.cur || E.loading)) { E.token++; E.loading = false; stopAll(); refresh(); } if (eski === 'masa') M.susHepsi(); if (eski === 'birles') BR.sus(); if (eski === 'zincir' && small) { segs.clear(); decoded.clear(); }
-  $('masa').hidden = m !== 'masa'; $('birles').hidden = m !== 'birles'; document.querySelector('main').hidden = m !== 'zincir'; $('gM').hidden = m === 'masa';
+  $('masa').hidden = m !== 'masa'; $('birles').hidden = m !== 'birles'; document.querySelector('main').hidden = m !== 'zincir'; $('gM').hidden = m === 'masa'; $('mU').hidden = m !== 'masa';
   document.body.classList.toggle('ms', m === 'masa'); document.body.classList.toggle('bs', m === 'birles'); M.ac(m === 'masa'); BR.ac(m === 'birles'); try { localStorage.setItem('kabin-gorunum', m); } catch {} if (m === 'zincir') refresh(); if (eski) scrollTo(0, 0);
 }
 for (const [i, n] of [['gB', 'birles'], ['gZ', 'zincir'], ['gM', 'masa']]) $(i).onclick = () => gorunum(n);
@@ -560,6 +562,6 @@ async function boot() {
   $('dj').value = st.dj; if (PK.some(p => p.id === st.pack) || st.pack === 'benim' && st.mine.length) pk = st.pack; if (st.pack === 'bedava') pk = 'bedava'; showTab(Object.values(st.tracks).some(t => !t.demo) ? 'set' : 'hazir'); refresh(); connectCloud(); setTimeout(() => { if (TL[0] && !E.cur) prepare(TL[0]).catch(() => {}); }, 500);
   if (window.claude && claude.use) { claude.use('downloads').then(d => { dl = d; }); }
 }
-window.KABIN = { E, M, BR, AYIR, DORT, pcm, gorunum, addFiles, Y, st, showTab, packBuild, slots, renderSet, mixdown, dinle, klip, get TL() { return TL; } };
+window.KABIN = { E, M, BR, SETUP, AYIR, DORT, pcm, gorunum, addFiles, Y, st, showTab, packBuild, slots, renderSet, mixdown, dinle, klip, get TL() { return TL; } };
 boot();
 }

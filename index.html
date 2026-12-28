@@ -20,6 +20,7 @@
 <claude-header class="top">
   <h1>Kabin</h1>
   <button type="button" id="gM">Masaya dön</button>
+  <button type="button" id="mU">Setup</button>
   <label class="djn"><span class="vh">DJ adın</span><input id="dj" maxlength="24" placeholder="DJ adını yaz" autocomplete="off" spellcheck="false"></label>
 </claude-header>
 
@@ -80,11 +81,13 @@
       <div class="dk" id="dk0"></div>
       <div class="mk" aria-label="Mikser">
         <div class="gc"><button type="button" id="mG">Kabin geçirsin</button><button type="button" id="mS" aria-pressed="false">Arka arkaya çal</button></div>
+        <div class="tz" id="mTz" role="radiogroup" aria-label="Geçiş biçimi"></div>
         <div class="sr" id="mSr" hidden><p><span>Sırada</span><b id="mSn"></b><em id="mSk"></em></p><button type="button" id="mSx">Başkası</button><select id="mSb" aria-label="Her şarkıdan ne kadar çalsın"></select></div>
         <div class="ek"><div id="mx0"></div><div id="mx1"></div></div>
         <label class="xf"><b style="--c:#ffe94a">1</b><input type="range" id="mxf" min="-1" max="1" step="0.01" value="0" aria-label="Geçiş kolu: sola 1, sağa 2"><b style="--c:#8fd6ff">2</b></label>
         <div class="cb" role="group" aria-label="Canlı birleştir"><button type="button" id="mV0" aria-pressed="false">Söz 1 x Müzik 2</button><button type="button" id="mV1" aria-pressed="false">Müzik 1 x Söz 2</button></div>
         <div class="ma"><label class="mt"><span id="mTv">Tempo</span><input type="range" id="mT" min="-8" max="8" step="0.1" value="0" aria-label="Tempo, ikisi birlikte"></label><button type="button" id="mRec" hidden>Kaydet</button></div>
+        <div class="ku" id="mKu" role="group" aria-label="Kulaklıkta ne duyulsun"></div>
       </div>
       <div class="dk" id="dk1"></div>
     </div>
@@ -98,6 +101,8 @@
       <ol>
         <li><b>Üstteki sayaç</b> geçişe kaç saniye kaldığını ve o an ne yapacağını söyler. Sarı olunca yanındaki düğmeye bas ya da ışığı yanan düğmeyi masada kendin kullan. Geçiş bitince ne kadar tutturduğunu yazar.</li>
         <li><b>Kabin geçirsin</b>: geçişi o yapar. <b>Arka arkaya çal</b>: bütün şarkılarını en iyi uyan sıraya dizer, hepsini kendi geçer.</li>
+        <li><b>Geçiş biçimi</b>: <b>Uzun</b> iki şarkıyı 8 ölçü birlikte çalar. <b>Kısa</b> 4 ölçüde geçer. <b>Yankı</b> gideni yankıyla bitirir, en kolayı budur. <b>Kabin seçsin</b> dersen iki şarkıya bakıp karar verir.</li>
+        <li><b>Setup</b>: sağ üstte. DJ aletini bağlar, sıradaki şarkıyı kulaklıkta dinletir.</li>
         <li><b>Söz 1 x Müzik 2</b>: birinin sözünü öbürünün müziğine canlı bindirir. Dosyasını istersen <b>A x B dosyası yap</b>.</li>
         <li><b>Söz, Davul, Bas, Melodi</b>: üstüne basınca o parça susar ya da geri gelir. Altındaki <b>Sadece</b>'ye basınca yalnız onu duyarsın.</li>
         <li><b>Plak</b>: tutup çevirince scratch yapar, bırakınca şarkı vuruşunda sürer.</li>
@@ -199,6 +204,23 @@
   </div>
 </section>
 </main>
+<div class="su" id="su" role="dialog" aria-modal="true" aria-labelledby="suH" hidden>
+  <div class="suk">
+    <div class="sub"><h2 id="suH">Setup</h2><button type="button" id="suX">Kapat</button></div>
+    <p id="suD" role="status" hidden></p>
+    <div id="suM">
+      <h3 id="suN" aria-live="polite"></h3>
+      <p id="suT"></p>
+      <div class="row"><button type="button" id="suB" class="hot">Bağla</button><button type="button" id="suO" hidden>Tuşları öğret</button><button type="button" id="suA" class="hot" hidden>Bende yok, geç</button><button type="button" id="suF" hidden>Bitir</button><button type="button" id="suY" hidden>Çalarların yerini değiştir</button><button type="button" id="suS" hidden>Öğrettiklerimi sil</button></div>
+      <ul id="suL" hidden></ul>
+    </div>
+    <div id="suMy" hidden><h3>DJ aleti</h3><p>Bilgisayarda Chrome ya da Edge ile <a href="https://ibo282828.github.io/" target="_blank" rel="noopener">ibo282828.github.io</a> adresini aç, aleti oradan bağla. Bu tarayıcı USB’deki DJ aletini göremiyor. iPhone ve iPad’de hiçbir tarayıcı göremez.</p></div>
+    <h3>Kulaklık</h3>
+    <select id="suK" aria-label="Kulaklık nereye takılı"><option value="yok">Kulaklıkla dinleme kapalı</option><option value="alet">Kulaklık DJ aletinde</option><option value="cikis">Kulaklık ikinci ses çıkışında</option><option value="kablo">Bölücü kablo (sol hoparlör, sağ kulaklık)</option></select>
+    <select id="suK2" aria-label="Kulaklığın bağlı olduğu çıkış" hidden></select>
+    <p id="suKn"></p>
+  </div>
+</div>
 <div class="vd" id="vd" role="dialog" aria-modal="true" aria-labelledby="vdT" hidden>
   <div class="vdk">
     <div class="vds"><canvas id="vdC" width="1080" height="1920" aria-hidden="true"></canvas><video id="vdV" playsinline controls hidden></video></div>
@@ -217,6 +239,7 @@
 <script src="katalog.js"></script>
 <script src="yt.js"></script>
 <script src="masa.js"></script>
+<script src="setup.js"></script>
 <script src="ayir.js"></script>
 <script src="birles.js"></script>
 <script src="birles-ui.js"></script>
