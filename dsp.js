@@ -428,6 +428,6 @@ function render(L, R, an, p, progress = () => {}) {
   progress(1); return { L: oL, R: oR, lo, hi, pps };
 }
 
-root.DSP = { SR, S, KIT, kit, STYLES, NAMES, rng, clamp, lerp, svf, buf, noise, gainTo, fadeEnd, mtof, add, bassNote, reverb, limit, analyze, view, plan, target, fold, render, tAt, beatAt, keyName, camelot, keyCost };
+root.DSP = { SR, S, KIT, kit, STYLES, NAMES, rng, clamp, lerp, svf, buf, noise, gainTo, fadeEnd, mtof, add, bassNote, reverb, limit, analyze, view, plan, target, fold, render, tAt, beatAt, warp, keyName, camelot, keyCost };
 })(typeof globalThis !== 'undefined' ? globalThis : self);
 if (typeof module !== 'undefined') module.exports = globalThis.DSP;

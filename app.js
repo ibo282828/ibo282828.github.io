@@ -11,12 +11,12 @@ let toastT; const toast = (m, ms = 3200) => { const t = $('toast'); t.textConten
 
 /* ---------- durum ---------- */
 const st = { dj: '', tracks: {}, items: [], len: 'kisa', keyMatch: true, at: 0, pack: '', mine: [], yt: {}, yl: 'tam' };
-let TL = [], hist = [], openRow = null, exporting = null, M = { acik: false, susHepsi() {}, listele() {} };
+let TL = [], hist = [], openRow = null, exporting = null, M = { acik: false, susHepsi() {}, listele() {} }, BR = { acik: false, sus() {}, boya() {} };
 
 /* Dosyalar yandan gelir; tek dosyalık sürümde sayfanın içine gömülüdür (KABIN_FILES). */
 const grabFile = p => { const f = window.KABIN_FILES && window.KABIN_FILES[p]; if (f === undefined) return fetch(p); if (!/\.mp3$/.test(p)) return Promise.resolve(new Response(f)); const b = atob(f), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return Promise.resolve(new Response(u)); };
 /* ---------- işçiler ---------- */
-const workerSrc = Promise.all(['dsp.js', 'lame.js', 'worker.js'].map(f => grabFile(f).then(r => { if (!r.ok) throw Error(f); return r.text(); }))).then(t => URL.createObjectURL(new Blob([t.join('\n;\n')], { type: 'text/javascript' })));
+const workerSrc = Promise.all(['dsp.js', 'birles.js', 'lame.js', 'worker.js'].map(f => grabFile(f).then(r => { if (!r.ok) throw Error(f); return r.text(); }))).then(t => URL.createObjectURL(new Blob([t.join('\n;\n')], { type: 'text/javascript' })));
 workerSrc.catch(() => {});
 function pool() { let w, n = 0; const wait = new Map(); const get = async () => w || (w = new Worker(await workerSrc), w.onmessage = ({ data: d }) => { const p = wait.get(d.id); if (!p) return; if ('progress' in d) return p.prog && p.prog(d.progress); wait.delete(d.id); d.err ? p.no(Error(d.err)) : p.ok(d.ok); }, w.onerror = e => { for (const p of wait.values()) p.no(Error(e.message || 'işçi hatası')); wait.clear(); w = null; }, w);
   return async (msg, prog, tr = []) => { const k = await get(); return new Promise((ok, no) => { const id = ++n; wait.set(id, { ok, no, prog }); k.postMessage({ ...msg, id }, tr); }); }; }
@@ -59,7 +59,7 @@ const hash = s => { let h = 5381; for (const c of s) h = (Math.imul(h, 33) ^ c.c
 function nameOf(f) { let n = f.replace(/\.[a-z0-9]{2,4}$/i, '').replace(/_/g, ' ').replace(/^\s*\d{1,3}\s*[.\-)]\s+/, '').replace(/\s*[([](official|lyric|audio|video|clip|klip|hd|hq|320|128)[^)\]]*[)\]]/gi, '').trim(); if (n === n.toLocaleLowerCase('tr')) n = n.replace(/(^|[\s(-])(\p{L})/gu, (_, b, h) => b + h.toLocaleUpperCase('tr')); const m = n.split(/\s+[-–]\s+/); return m.length > 1 ? { artist: m[0].slice(0, 60), name: m.slice(1).join(' - ').slice(0, 80) } : { artist: '', name: (n || 'Adsız').slice(0, 80) }; }
 let queue = Promise.resolve();
 function addFiles(files, bd = false, cb) {
-  const mm = M.acik;
+  const mm = M.acik || BR.acik; if (BR.acik && !cb) cb = BR.geldi;
   const l = [...files].filter(f => /^audio|^video\/(mp4|webm)/.test(f.type) || /\.(mp3|wav|m4a|flac|ogg|aac|opus|aif|aiff)$/i.test(f.name)); if (!l.length) return toast('Bu dosya ses dosyası değil.');
   if (!mm) push(); const fresh = !mm && !st.items.some(i => !st.tracks[i.trackId].demo), ekle = id => { if (!mm && !st.items.some(i => i.trackId === id)) st.items.push({ id: uid(), trackId: id, style: 'orijinal', len: st.len, tr: 'auto' }); }; let yeni = 0; try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch {}
   if (fresh && !E.cur) st.items = []; if (!mm && (!st.pack || bd)) showTab('set');
@@ -76,7 +76,7 @@ function addFiles(files, bd = false, cb) {
       refresh(); save(t.an ? t : null);
     });
   }
-  queue = queue.then(() => { if (mm) return yeni && toast(yeni > 1 ? `${yeni} şarkı hazır. Birini 1’e, birini 2’ye koy.` : 'Şarkı hazır.', 4200); const ok = st.items.filter(i => { const t = st.tracks[i.trackId]; return t.an && !t.missing && !t.demo; }).length; if (bd) { if (packBuild('bedava', true) && !E.cur) toast(ok > 1 ? `${ok} şarkı bağlandı. Çal’a bas.` : 'Şarkı hazır. Bir tane daha ekle, Kabin bağlasın.', 4200); } else if (st.pack && slots(st.pack).some(s => trackFor(s))) packBuild(st.pack, true); else if (ok > 1 && !E.cur && fresh) { diz(); after(); toast(`${ok} şarkı bağlandı. Aradaki Geçişi dinle’ye bas.`, 4200); } });
+  queue = queue.then(() => { if (mm) return yeni && toast(yeni > 1 ? `${yeni} şarkı hazır.${M.acik ? ' Birini 1’e, birini 2’ye koy.' : ''}` : 'Şarkı hazır.', 4200); const ok = st.items.filter(i => { const t = st.tracks[i.trackId]; return t.an && !t.missing && !t.demo; }).length; if (bd) { if (packBuild('bedava', true) && !E.cur) toast(ok > 1 ? `${ok} şarkı bağlandı. Çal’a bas.` : 'Şarkı hazır. Bir tane daha ekle, Kabin bağlasın.', 4200); } else if (st.pack && slots(st.pack).some(s => trackFor(s))) packBuild(st.pack, true); else if (ok > 1 && !E.cur && fresh) { diz(); after(); toast(`${ok} şarkı bağlandı. Aradaki Geçişi dinle’ye bas.`, 4200); } });
   refresh();
 }
 
@@ -209,7 +209,7 @@ $('filter').addEventListener('change', () => { const a = +$('filter').value, t0 
 $('vol').addEventListener('input', e => E.vol && E.vol.gain.setTargetAtTime(+e.target.value, now(), 0.02));
 $('play').onclick = togglePlay; $('skip').onclick = skip;
 const typing = e => /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) && e.target.type !== 'range';
-addEventListener('keydown', e => { if (KV || M.acik || typing(e) || e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key; if (Y.acik) { if (k === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); Y.cal(); } else if (k === 'n' || k === 'N') Y.ileri(); return; } if (k >= '1' && k <= '8') { if (!e.repeat) press(k - 1); e.preventDefault(); } else if (k === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); togglePlay(); } else if (k === 'n' || k === 'N') skip(); });
+addEventListener('keydown', e => { if (KV || M.acik || BR.acik || typing(e) || e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key; if (Y.acik) { if (k === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); Y.cal(); } else if (k === 'n' || k === 'N') Y.ileri(); return; } if (k >= '1' && k <= '8') { if (!e.repeat) press(k - 1); e.preventDefault(); } else if (k === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); togglePlay(); } else if (k === 'n' || k === 'N') skip(); });
 addEventListener('keyup', e => { const i = +e.key - 1; if (i in E.holds) release(i); }); addEventListener('blur', releaseAll);
 
 /* ---------- canlı kayıt ve MP3 ---------- */
@@ -247,17 +247,23 @@ const canVid = !!window.MediaRecorder && !!HTMLCanvasElement.prototype.captureSt
 let KV = null;
 const sesB = (L, R) => { const b = new AudioBuffer({ length: L.length, numberOfChannels: 2, sampleRate: SR }); b.copyToChannel(L, 0); b.copyToChannel(R, 1); return b; };
 async function klip(id) {
-  if (exporting) return toast('Önce MP3 bitsin.'); initCtx(); E.ctx.resume(); ++E.token; E.loading = false; E.paused = false; stopAll(); refresh(); if (REC) recStop();
-  const tl = MIX.timeline(st.items, st.tracks, { keyMatch: st.keyMatch }), y = gecisYeri(tl, id); if (!y) return; const k = KV = { y, len: y.c1 - y.c0, geri: document.activeElement };
+  if (exporting) return toast('Önce MP3 bitsin.'); const tl = MIX.timeline(st.items, st.tracks, { keyMatch: st.keyMatch }), y = gecisYeri(tl, id); if (!y) return;
+  return video({ y, ad: `${y.a.track.name} x ${y.n.track.name}`, len: y.c1 - y.c0, sahne, kapak: y.sw - y.c0 + 1 }, `${y.a.track.name}, ${y.n.track.name}`, 'Geçiş hazırlanıyor.', async (k, bar) => {
+    k.pl = [y.a, y.n].map(e => plak(e, e === y.a ? '#ffe94a' : '#ff4a2e')); sahne(k, 0);
+    let q = 0; for (const e of [y.a, y.n]) { await prepare(e, p => KV === k && bar((q + p) / 3)); q++; } k.s = await Promise.all([y.a, y.n].map(e => prepare(e))); if (KV !== k) return null;
+    return mixdown(tl, y.c0, k.len);
+  });
+}
+/* k: {ad, len, sahne(k, t), kapak}. sesi(k, çubuk) videonun sesini [L, R] olarak verir. */
+async function video(o, baslik, bekle, sesi) {
+  if (exporting) return toast('Önce MP3 bitsin.'); initCtx(); E.ctx.resume(); ++E.token; E.loading = false; E.paused = false; stopAll(); refresh(); if (REC) recStop(); const k = KV = { ...o, geri: document.activeElement };
   $('vd').hidden = false; document.body.classList.add('vdon'); $('vdV').hidden = $('vdSave').hidden = $('vdMp3').hidden = true; $('vdC').hidden = false; $('vdP').hidden = false; $('vdX').textContent = 'Vazgeç'; $('vdX').focus();
-  $('vdT').textContent = `${y.a.track.name}, ${y.n.track.name}`; const bar = q => { $('vdP').firstChild.style.width = q * 100 + '%'; }, yaz = m => { $('vdS').textContent = m; }; bar(0); yaz('Geçiş hazırlanıyor.');
+  $('vdT').textContent = baslik; const bar = q => { $('vdP').firstChild.style.width = q * 100 + '%'; }, yaz = m => { $('vdS').textContent = m; }; bar(0); yaz(bekle);
   try {
     if (document.fonts) await Promise.race([document.fonts.load('900 100px Archivo'), new Promise(z => setTimeout(z, 1500))]).catch(() => {});
-    k.pl = [y.a, y.n].map(e => plak(e, e === y.a ? '#ffe94a' : '#ff4a2e')); sahne(k, 0);
-    let q = 0; for (const e of [y.a, y.n]) { await prepare(e, p => KV === k && bar((q + p) / 3)); q++; } k.s = await Promise.all([y.a, y.n].map(e => prepare(e))); if (KV !== k) return;
-    const [L, R] = await mixdown(tl, y.c0, k.len); if (KV !== k) return; const N = L.length, fi = SR * 0.02 | 0, fo = SR * 0.7 | 0; let tepe = 0.01; for (const c of [L, R]) for (let i = 0; i < N; i++) tepe = Math.max(tepe, Math.abs(c[i])); const kis = Math.min(1, 0.86 / tepe); for (const c of [L, R]) { for (let i = 0; i < N; i++) c[i] *= kis; for (let i = 0; i < fi; i++) c[i] *= i / fi; for (let i = 0; i < fo; i++) c[N - 1 - i] *= i / fo; } k.L = L; k.R = R;
+    const ses = await sesi(k, bar); if (KV !== k || !ses) return; const [L, R] = ses, N = L.length, fi = SR * 0.02 | 0, fo = SR * 0.7 | 0; let tepe = 0.01; for (const c of [L, R]) for (let i = 0; i < N; i++) tepe = Math.max(tepe, Math.abs(c[i])); const kis = Math.min(1, 0.86 / tepe); for (const c of [L, R]) { for (let i = 0; i < N; i++) c[i] *= kis; for (let i = 0; i < fi; i++) c[i] *= i / fi; for (let i = 0; i < fo; i++) c[N - 1 - i] *= i / fo; } k.L = L; k.R = R;
     if (canVid) { yaz('Video çekiliyor. Bu ekran açık kalsın.'); k.blob = await cek(k, bar); if (KV !== k) return; const v = $('vdV'); v.src = k.url = URL.createObjectURL(k.blob); v.hidden = false; $('vdC').hidden = true; $('vdSave').hidden = false; yaz(`${Math.round(k.len)} saniyelik dikey video hazır.`); }
-    else { bar(1); sahne(k, y.sw - y.c0 + 1); yaz('Bu tarayıcı video çekemiyor ama geçişin sesi hazır.'); }
+    else { bar(1); k.sahne(k, k.kapak); yaz('Bu tarayıcı video çekemiyor ama sesi hazır.'); }
     $('vdP').hidden = true; $('vdMp3').hidden = false; $('vdMp3').classList.toggle('hot', !canVid); $('vdX').textContent = 'Kapat'; $(canVid ? 'vdSave' : 'vdMp3').focus();
   } catch (e) { if (KV !== k) return; $('vdP').hidden = true; $('vdX').textContent = 'Kapat'; yaz(e.message === 'eksik' ? 'Bir şarkının dosyası bu cihazda yok.' : e.message === 'gizli' ? 'Ekran kapanınca çekim yarım kaldı. Kapat, tekrar dene.' : 'Olmadı. Kapat, tekrar dene.'); }
 }
@@ -269,13 +275,13 @@ function cek(k, bar) {
     src.connect(dst); src.connect(E.vol); let bitti = false, t0 = 0, f = -1; const kapat = h => { if (bitti) return; bitti = true; k.dur = null; document.removeEventListener('visibilitychange', gz); try { src.stop(); } catch {} if (r.state !== 'inactive') r.stop(); if (h) no(Error(h)); };
     const gz = () => document.hidden && kapat('gizli'); document.addEventListener('visibilitychange', gz); k.dur = () => kapat('iptal');
     r.ondataavailable = e => e.data.size && parts.push(e.data); r.onerror = () => kapat('kayit'); r.onstop = () => { vs.getTracks().forEach(t => t.stop()); const b = new Blob(parts, { type: mt.split(';')[0] }); if (!b.size) no(Error('bos')); else ok(b); };
-    const kare = () => { if (bitti) return; const t = E.ctx.currentTime - t0; if (t >= k.len + 0.05) return kapat(); requestAnimationFrame(kare); const n = Math.floor(Math.max(0, t) * 30); if (n !== f) { f = n; sahne(k, clamp(t, 0, k.len)); bar(clamp(t / k.len, 0, 1)); } };
-    sahne(k, 0); r.start(1000); t0 = E.ctx.currentTime + 0.12; src.start(t0); requestAnimationFrame(kare);
+    const kare = () => { if (bitti) return; const t = E.ctx.currentTime - t0; if (t >= k.len + 0.05) return kapat(); requestAnimationFrame(kare); const n = Math.floor(Math.max(0, t) * 30); if (n !== f) { f = n; k.sahne(k, clamp(t, 0, k.len)); bar(clamp(t / k.len, 0, 1)); } };
+    k.sahne(k, 0); r.start(1000); t0 = E.ctx.currentTime + 0.12; src.start(t0); requestAnimationFrame(kare);
   });
 }
 function klipKapat() { const k = KV; if (!k) return; KV = null; if (k.dur) k.dur(); $('vdV').pause(); $('vdV').removeAttribute('src'); if (k.url) URL.revokeObjectURL(k.url); $('vd').hidden = true; document.body.classList.remove('vdon'); refresh(); const g = k.geri && k.geri.id && $(k.geri.id); if (g) g.focus({ preventScroll: true }); }
 $('vdX').onclick = klipKapat; $('vd').addEventListener('keydown', e => { if (e.key === 'Escape') klipKapat(); if (e.key === 'Tab') { const b = [...$('vd').querySelectorAll('button,video')].filter(x => !x.hidden), i = b.indexOf(document.activeElement); e.preventDefault(); b[(i + (e.shiftKey ? b.length - 1 : 1)) % b.length].focus(); } });
-const klipAd = k => fname(`${k.y.a.track.name} x ${k.y.n.track.name}`);
+const klipAd = k => fname(k.ad);
 $('vdSave').onclick = () => KV && KV.blob && saveFile(klipAd(KV) + (KV.blob.type.includes('mp4') ? '.mp4' : '.webm'), KV.blob).catch(() => {});
 $('vdMp3').onclick = async () => { const k = KV, b = $('vdMp3'); if (!k || !k.L) return; b.disabled = true; try { if (!k.mp3) { await mpJob({ type: 'mp3start', kbps: 192 }); const o = [id3(klipAd(k), st.dj || 'Kabin'), await mpJob({ type: 'mp3', L: k.L.slice(), R: k.R.slice() }), await mpJob({ type: 'mp3end' })]; k.mp3 = new Blob(o, { type: 'audio/mpeg' }); } await saveFile(klipAd(k) + '.mp3', k.mp3); } catch {} b.disabled = false; };
 /* Video karesi: 1080x1920. Kırmızı sahnede birinci plak, basların yer değiştirdiği anda sarı sahnede ikincisi. */
@@ -324,7 +330,7 @@ $('dj').addEventListener('input', e => { st.dj = e.target.value.trim(); paintLab
 /* ---------- çizim ---------- */
 const colorOf = t => { const k = Object.keys(st.tracks).indexOf(t.id); return COL[(k < 0 ? 0 : k) % COL.length]; };
 function fixedMap() { const m = {}; for (const d of [E.cur, E.nxt]) if (d) m[d.e.item.id] = { plan: d.e.plan, type: d.e.type, overlap: d.e.overlap, semiShift: d.e.semiShift }; return m; }
-function refresh() { TL = MIX.timeline(st.items, st.tracks, { keyMatch: st.keyMatch, fixed: E.cur ? fixedMap() : null }); const k = TL.findIndex(x => E.cur && x.item.id === E.cur.e.item.id); E.idx = k; renderList(); paintPack(); paintLine(); paintBar(); paintNow(); M.listele(); }
+function refresh() { TL = MIX.timeline(st.items, st.tracks, { keyMatch: st.keyMatch, fixed: E.cur ? fixedMap() : null }); const k = TL.findIndex(x => E.cur && x.item.id === E.cur.e.item.id); E.idx = k; renderList(); paintPack(); paintLine(); paintBar(); paintNow(); M.listele(); BR.boya(); }
 function renderList() {
   const L = $('list'), foc = document.activeElement && document.activeElement.id, byId = Object.fromEntries(TL.map(e => [e.item.id, e])); L.replaceChildren();
   st.items.forEach((it, idx) => {
@@ -512,13 +518,18 @@ $('q').addEventListener('input', () => { lim = 40; open = null; paintPack(); });
 document.querySelectorAll('.src').forEach(p => p.append('Şarkı, tempo ve ton bilgisi: ', el('a', { href: KATALOG.link, target: '_blank', rel: 'noopener', textContent: 'Sound of Türkiye, Dj Barış Özel, Eylül ve Kasım 2026' }), '. Meltem Hayırlı’nın şarkılarında tempo Shazam’dan. Dosyanı ekleyince Kabin tempoyu ve tonu kendisi ölçer.'));
 
 /* ---------- DJ masası ---------- */
-async function sarkiSil(id) { const t = st.tracks[id]; if (!t || t.demo) return; st.items = st.items.filter(i => i.trackId !== id); delete st.tracks[id]; mem.delete(id); decoded.delete(id); await store('files', 'readwrite', s => s.delete(id)); await store('meta', 'readwrite', s => s.delete('t_' + id)); if (cloud && cloudReady) cloud.doc('t_' + id).delete().catch(() => {}); hist = []; refresh(); save(); }
+async function sarkiSil(id) { const t = st.tracks[id]; if (!t || t.demo) return; st.items = st.items.filter(i => i.trackId !== id); delete st.tracks[id]; mem.delete(id); decoded.delete(id); for (const k of await store('files', 'readonly', s => s.getAllKeys()) || []) if (k === id || String(k).startsWith(`v1_${id}_`)) await store('files', 'readwrite', s => s.delete(k)); await store('meta', 'readwrite', s => s.delete('t_' + id)); if (cloud && cloudReady) cloud.doc('t_' + id).delete().catch(() => {}); hist = []; refresh(); save(); }
 function zincireEkle(id) { if (st.items.some(i => i.trackId === id)) return false; push(); if (!st.items.some(i => !st.tracks[i.trackId].demo)) st.items = []; st.items.push({ id: uid(), trackId: id, style: 'orijinal', len: st.len, tr: 'auto' }); refresh(); save(); return true; }
 M = MASA_KUR({ $, el, toast, mmss, E, st, initCtx, now, pcm, renJob, shot, small, reduced, saveTrack, addFiles, sarkiSil, zincireEkle, typing, unut: id => decoded.delete(id), zincirSus: () => { if (E.cur) { E.token++; stopAll(); refresh(); } }, birakildi: () => { over = 0; document.body.classList.remove('over'); } });
 
+/* ---------- Birleştir ---------- */
+const mp3Yap = async (L, R, ad) => { await mpJob({ type: 'mp3start', kbps: 256 }); return new Blob([id3(ad, st.dj || 'Kabin'), await mpJob({ type: 'mp3', L, R }), await mpJob({ type: 'mp3end' })], { type: 'audio/mpeg' }); };
+const AYIR = AYIR_KUR({ small, kaynak: f => grabFile(f).then(r => { if (!r.ok) throw Error('inmedi'); return r.text(); }), oku: k => store('files', 'readonly', s => s.get(k)), yaz: (k, v) => store('files', 'readwrite', s => s.put(v, k)) });
+BR = BIRLES_KUR({ $, el, toast, mmss, E, st, initCtx, now, pcm, renJob, small, reduced, addFiles, saveFile, fname, mp3Yap, video, plak, satirla, AYIR, unut: id => decoded.delete(id), mesgul: () => !!exporting, zincirSus: () => { if (E.cur || E.loading) { E.token++; E.loading = false; stopAll(); refresh(); } } });
+
 /* ---------- dosya girişi ---------- */
 $('file').onchange = e => { addFiles(e.target.files, bdAdd); bdAdd = false; e.target.value = ''; };
-let over = 0; addEventListener('dragenter', e => { if ([...(e.dataTransfer?.types || [])].includes('Files')) { over++; document.body.classList.add('over'); } }); addEventListener('dragleave', () => { if (--over <= 0) { over = 0; document.body.classList.remove('over'); } }); addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', async e => { e.preventDefault(); over = 0; document.body.classList.remove('over'); const f = await topla(e.dataTransfer); if (f.length) addFiles(f, !M.acik && tab === 'hazir' && pk === 'bedava'); });
+let over = 0; addEventListener('dragenter', e => { if ([...(e.dataTransfer?.types || [])].includes('Files')) { over++; document.body.classList.add('over'); } }); addEventListener('dragleave', () => { if (--over <= 0) { over = 0; document.body.classList.remove('over'); } }); addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', async e => { e.preventDefault(); over = 0; document.body.classList.remove('over'); const f = await topla(e.dataTransfer); if (f.length) addFiles(f, !M.acik && !BR.acik && tab === 'hazir' && pk === 'bedava'); });
 /* Sürüklenen klasörlerin içindeki şarkıları da bulur. */
 async function topla(d) {
   if (!d) return []; const g = [...(d.items || [])].map(i => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean), hep = [...d.files]; if (!g.some(x => x.isDirectory)) return hep; const o = [];
@@ -527,13 +538,19 @@ async function topla(d) {
 }
 $('klasor').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
 
-/* ---------- görünüm: zincir ya da DJ masası ---------- */
-function gorunum(m) { const a = m === 'masa'; if (a && Y.acik) ytStop(); if (a !== M.acik) { if (REC) recStop(); if (a) { if (E.cur || E.loading) { E.token++; E.loading = false; stopAll(); refresh(); } if (small) { segs.clear(); decoded.clear(); } } else M.susHepsi(); } $('masa').hidden = !a; document.querySelector('main').hidden = a; $('gZ').setAttribute('aria-pressed', String(!a)); $('gM').setAttribute('aria-pressed', String(a)); document.body.classList.toggle('ms', a); M.ac(a); try { localStorage.setItem('kabin-gorunum', m); } catch {} if (!a) refresh(); }
-$('gZ').onclick = () => gorunum('zincir'); $('gM').onclick = () => gorunum('masa');
+/* ---------- görünüm: birleştir, zincir ya da DJ masası ---------- */
+let gor = '';
+function gorunum(m) {
+  if (m === gor) return; const eski = gor; gor = m; if (Y.acik && m !== 'zincir') ytStop(); if (REC && eski) recStop();
+  if (eski === 'zincir' && (E.cur || E.loading)) { E.token++; E.loading = false; stopAll(); refresh(); } if (eski === 'masa') M.susHepsi(); if (eski === 'birles') BR.sus(); if (eski === 'zincir' && small) { segs.clear(); decoded.clear(); }
+  $('masa').hidden = m !== 'masa'; $('birles').hidden = m !== 'birles'; document.querySelector('main').hidden = m !== 'zincir'; for (const [i, n] of [['gB', 'birles'], ['gZ', 'zincir'], ['gM', 'masa']]) $(i).setAttribute('aria-pressed', String(m === n));
+  document.body.classList.toggle('ms', m === 'masa'); document.body.classList.toggle('bs', m === 'birles'); M.ac(m === 'masa'); BR.ac(m === 'birles'); try { localStorage.setItem('kabin-gorunum', m); } catch {} if (m === 'zincir') refresh(); if (eski) scrollTo(0, 0);
+}
+for (const [i, n] of [['gB', 'birles'], ['gZ', 'zincir'], ['gM', 'masa']]) $(i).onclick = () => gorunum(n);
 
 /* ---------- açılış ---------- */
 async function boot() {
-  try { if (localStorage.getItem('kabin-gorunum') === 'masa') gorunum('masa'); } catch {}
+  { let g = 'birles'; try { const o = localStorage.getItem('kabin-gorunum'); if (o === 'masa' || o === 'zincir' && localStorage.getItem('kabin-birles')) g = o; } catch {} gorunum(g); }
   drawVinyl(null); requestAnimationFrame(frame);
   try { for (const t of await grabFile('demos/demos.json').then(r => r.json())) st.tracks[t.id] = t; } catch { toast('Örnek şarkılar yüklenemedi. Kendi şarkını ekleyebilirsin.'); }
   const keys = await store('meta', 'readonly', s => s.getAllKeys()) || [], vals = await store('meta', 'readonly', s => s.getAll()) || [], files = new Set(await store('files', 'readonly', s => s.getAllKeys()) || []); let set = null;
@@ -542,6 +559,6 @@ async function boot() {
   $('dj').value = st.dj; if (PK.some(p => p.id === st.pack) || st.pack === 'benim' && st.mine.length) pk = st.pack; if (st.pack === 'bedava') pk = 'bedava'; showTab(Object.values(st.tracks).some(t => !t.demo) ? 'set' : 'hazir'); refresh(); connectCloud(); setTimeout(() => { if (TL[0] && !E.cur) prepare(TL[0]).catch(() => {}); }, 500);
   if (window.claude && claude.use) { claude.use('downloads').then(d => { dl = d; }); }
 }
-window.KABIN = { E, M, gorunum, addFiles, Y, st, showTab, packBuild, slots, renderSet, mixdown, dinle, klip, get TL() { return TL; } };
+window.KABIN = { E, M, BR, AYIR, gorunum, addFiles, Y, st, showTab, packBuild, slots, renderSet, mixdown, dinle, klip, get TL() { return TL; } };
 boot();
 }

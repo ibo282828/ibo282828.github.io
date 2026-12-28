@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>Kabin</title>
-<meta name="claude:search" content="A Turkish-language DJ booth for chaining songs. Add your own songs and the page finds tempo, key and chorus, puts them in the smoothest order and joins them beat-matched, chorus to chorus. Tells you how well each pair fits, plays just the transition, and turns it into a vertical video for Reels and TikTok. Ready-made Turkish chains: Meltem Hayırlı style, trending now, new remixes, songs everyone knows, plus remixes DJs give away for free. A two-deck DJ desk with beat-locked loops, hot cues, beat jump, EQ, crossfader and effects for playing by hand. Also: DJ app, automix, transitions, mashup.">
+<meta name="claude:search" content="A Turkish-language DJ booth that makes A x B mashups. Pick two of your own songs; an on-device AI separates the vocal of one, and the page lays it over the music of the other with tempo, key and bars matched. Lists popular Turkish mashups as examples, exports MP3 and vertical video. Also chains songs with automatic transitions and has a two-deck DJ desk with loops, hot cues, EQ and effects. Also: vocal remover, acapella, automix, DJ app.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Şarkılarını ekle, Kabin tempoyu ve tonu bulsun, en rahat sıraya dizip birbirine bağlasın. Geçişi dinle, dikey videosunu çek, paylaş.">
+<meta name="description" content="İki şarkı seç, Kabin birinin sözünü öbürünün müziğine oturtsun. Dinle, MP3 indir, dikey videosunu çek. Zincir ve DJ masası da içinde.">
 <meta name="theme-color" content="#ff4a2e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kabin">
@@ -19,9 +19,50 @@
 <noscript><p class="nojs"><b>Burası sadece önizleme, düğmeler çalışmaz.</b> Kabin'i web adresinden, Safari ya da Chrome ile aç.</p></noscript>
 <claude-header class="top">
   <h1>Kabin</h1>
-  <div class="mdl" role="group" aria-label="Görünüm"><button type="button" id="gZ" aria-pressed="true">Zincir</button><button type="button" id="gM" aria-pressed="false">DJ masası</button></div>
+  <div class="mdl" role="group" aria-label="Görünüm"><button type="button" id="gB" aria-pressed="false">Birleştir</button><button type="button" id="gZ" aria-pressed="true">Zincir</button><button type="button" id="gM" aria-pressed="false">DJ masası</button></div>
   <label class="djn"><span class="vh">DJ adın</span><input id="dj" maxlength="24" placeholder="DJ adını yaz" autocomplete="off" spellcheck="false"></label>
 </claude-header>
+
+<section id="birles" aria-label="Birleştir" hidden>
+  <div class="bh">
+    <button type="button" class="by" id="bA"><span>Sözü bundan</span><b>Şarkı seç</b><em></em></button>
+    <div class="bx"><i aria-hidden="true">x</i><button type="button" id="bX">Yer değiştir</button></div>
+    <button type="button" class="by" id="bB"><span>Müziği bundan</span><b>Şarkı seç</b><em></em></button>
+    <p id="bU"></p>
+    <div class="chips" id="bLen" role="radiogroup" aria-label="Uzunluk"></div>
+    <button type="button" id="bGo">Birleştir</button>
+    <div class="prog" id="bP" hidden><i></i></div>
+    <p id="bS" role="status" hidden></p>
+    <div class="pk" id="bPk" aria-hidden="true"><i></i><i></i></div>
+    <div id="bR" hidden>
+      <canvas id="bW" role="slider" tabindex="0" aria-label="Birleşimin içinde ileri veya geri git" aria-valuemin="0" aria-valuemax="100"></canvas>
+      <div class="bt"><span id="bN"></span><span id="bT"></span></div>
+      <div class="bc"><button type="button" id="bCal">Çal</button><button type="button" id="bVid">Videosunu çek</button><button type="button" id="bMp3">MP3 indir</button><button type="button" id="bEkle">Şarkılarıma ekle</button></div>
+      <details class="bi"><summary>İnce ayar</summary>
+        <label class="ba"><span>Sözün sesi</span><input type="range" id="bSes" min="0.4" max="1.8" step="0.02" value="1"></label>
+        <div class="ba"><span>Sözün yeri: <b id="bKy">Yerinde</b></span><div class="row"><button type="button" id="bErk">Bir vuruş erken</button><button type="button" id="bGec">Bir vuruş geç</button></div></div>
+        <div class="ba"><span>Sözün bölümü</span><button type="button" id="bBol">Başka bölüm dene</button></div>
+      </details>
+    </div>
+  </div>
+  <div class="bl">
+    <div class="mh" id="bLh"><h2>Şarkıların</h2><button type="button" id="bAdd" class="hot">Şarkı ekle</button></div>
+    <p class="note" id="bYok">Henüz şarkı yok. Bilgisayarındaki ya da telefonundaki MP3'leri ekle, reklam girmez, internet de gerekmez.</p>
+    <ul id="bL"></ul>
+    <details class="yrd"><summary>Şarkıları nereden alayım?</summary>
+      <ul>
+        <li><a href="https://muud.com.tr/" target="_blank" rel="noopener">Muud Premium</a>: ayda 250 şarkıyı bilgisayara MP3 olarak indirirsin.</li>
+        <li>iTunes Store: şarkıyı tek tek satın alırsın, dosya senin olur.</li>
+        <li>Spotify olmaz. Şarkıyı dosya olarak vermiyor, kuralları da başka şarkıyla karıştırmayı yasaklıyor.</li>
+      </ul>
+    </details>
+    <div id="bEs" hidden><h2>Sende en iyi tutanlar</h2><ul id="bE"></ul></div>
+    <h2>İnternette tutanlar</h2>
+    <p class="note">Bunları başkaları yaptı ve çok dinlendi. İki şarkıyı da ekle, kendi sürümünü yap.</p>
+    <ul id="bTu"></ul>
+    <p class="note">Sözü müzikten ayıran yapay zekâ bu cihazda çalışır, şarkın hiçbir yere gönderilmez. Model: <a href="https://github.com/kuielab/mdx-net-submission" target="_blank" rel="noopener">KUIELab MDX-Net</a>, motor: <a href="https://onnxruntime.ai/" target="_blank" rel="noopener">ONNX Runtime Web</a>. İzlenmeler YouTube'dan, 28 Aralık 2026. Birleşimi yayınlamak şarkı sahiplerinin iznini ister.</p>
+  </div>
+</section>
 
 <section id="masa" aria-label="DJ masası" hidden>
   <canvas id="mW" role="img" aria-label="İki şarkının dalgası üst üste. Sürükleyerek ileri geri alabilirsin."></canvas>
@@ -160,6 +201,9 @@
 <script src="katalog.js"></script>
 <script src="yt.js"></script>
 <script src="masa.js"></script>
+<script src="ayir.js"></script>
+<script src="birles.js"></script>
+<script src="birles-ui.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
