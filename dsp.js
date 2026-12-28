@@ -291,15 +291,19 @@ const tAt = (T, beat) => { const i = clamp(Math.floor(beat), 0, T.length - 2); r
 function beatAt(T, t) { let a = 0, b = T.length - 1; if (t <= 0) return 0; if (t >= T[b]) return b; while (b - a > 1) { const m = (a + b) >> 1; if (T[m] <= t) a = m; else b = m; } return a + (t - T[a]) / (T[b] - T[a]); }
 
 /* ---------- WSOLA: perdeyi bozmadan tempo değiştirir ---------- */
-function wsola(L, R, inPos, len, oL, oR, o0, xf) {
+/* cap: [çıkış, kaynak] örnek çiftleri. Vuruşun geldiği karelerde kayma en çok 2 ms, yoksa iki şarkının davulu üst üste binmez. */
+function wsola(L, R, inPos, len, oL, oR, o0, xf, cap = []) {
   const N = 2048, H = 1024, SE = 620, TOL = 260, hann = wsola.w || (wsola.w = Float32Array.from({ length: N }, (_, i) => 0.5 - 0.5 * Math.cos(TAU * i / N)));
   const tl = new Float32Array(len), tr = new Float32Array(len), nIn = L.length; let prev = null;
-  const at = i => i >= 0 && i < nIn ? L[i] + R[i] : 0;
+  const at = i => i >= 0 && i < nIn ? L[i] + R[i] : 0; let ci = 0, son = -1;
   for (let k = 0; (k - 1) * H < len; k++) {
     const o = (k - 1) * H, ideal = Math.round(inPos(o + H) - H); let pos = ideal;
+    while (ci < cap.length && cap[ci][0] < o - 1400) ci++; const c0 = cap[ci], vur = c0 && c0[0] < o + N; // bu kare bir vuruşu taşıyor
     if (prev !== null) {
       const nat = prev + H;
-      if (Math.abs(nat - ideal) <= TOL) pos = nat;
+      if (vur && son === ci) pos = nat;
+      else if (vur) { const h = Math.round(c0[1] + o - c0[0]); son = ci; pos = h; if (Math.abs(nat - h) <= 30) pos = nat; else { let bs = -1e9; for (let d = -110; d <= 110; d += 2) { const p = h + d; let c = 0, e = 1e-9; for (let i = 0; i < H; i += 4) { const a = at(nat + i), b = at(p + i); c += a * b; e += b * b; } const s = c / Math.sqrt(e) * (1 - 0.1 * Math.abs(d) / 110); if (s > bs) { bs = s; pos = p; } } } }
+      else if (Math.abs(nat - ideal) <= TOL) pos = nat;
       else {
         let bs = -1e9, bp = ideal;
         const score = (p, st) => { let c = 0, e = 1e-9; for (let i = 0; i < H; i += st) { const a = at(nat + i), b = at(p + i); c += a * b; e += b * b; } return c / Math.sqrt(e) * (1 - 0.12 * Math.abs(p - ideal) / SE); };
@@ -315,13 +319,16 @@ function wsola(L, R, inPos, len, oL, oR, o0, xf) {
   const n = Math.min(len, oL.length - o0);
   for (let i = 0; i < n; i++) { const g = i < xf ? i / xf : i > len - xf ? (len - i) / xf : 1; if (o0 + i >= 0) { oL[o0 + i] += tl[i] * g; oR[o0 + i] += tr[i] * g; } }
 }
+/* Bu yerde davul var mı: hemen sonrasındaki enerji, hemen öncesinin kaç katı (kalın ve tiz ayrı bakılır) */
+function darbe(L, R, k) { const g = (a, b) => { let s = 1e-7, d = 1e-7; for (let i = Math.max(1, a); i < b && i < L.length; i += 2) { const x = L[i] + R[i], y = x - L[i - 1] - R[i - 1]; s += x * x; d += y * y; } return [s / (b - a), d / (b - a)]; }, o = g(k - 1700, k - 200), n = g(k, k + 1500); return Math.max(n[0] / o[0], n[1] / o[1]); }
 /* runs: [{o: çıkış vuruşu, n: vuruş sayısı, s: kaynak vuruşu}] */
 function warp(L, R, v, T, runs, semi) {
   const pf = Math.pow(2, semi / 12), D = T[T.length - 1], outN = Math.round(D * SR), midN = Math.round(D * pf * SR) + 8, xf = 280;
   const mL = new Float32Array(midN), mR = new Float32Array(midN), src = b => { const i = clamp(Math.floor(b), 0, v.bs.length - 2); return v.bs[i] + (v.bs[i + 1] - v.bs[i]) * (b - i); };
   for (const r of runs) {
     const t0 = tAt(T, r.o), t1 = r.o + r.n >= T.length - 1 ? D : tAt(T, r.o + r.n), a = Math.round(t0 * pf * SR) - (r.o > 0 ? xf / 2 : 0), b = Math.round(t1 * pf * SR) + xf / 2;
-    wsola(L, R, m => { const ob = beatRaw(T, (a + m) / SR / pf); return src(v.dn + r.s + ob - r.o) * SR; }, b - a, mL, mR, a, xf);
+    const cap = []; for (let q = 0; q <= r.n; q += 0.5) { const k = src(v.dn + r.s + q) * SR; if (darbe(L, R, k | 0) > (q % 1 ? 1.7 : 1.3)) cap.push([tAt(T, r.o + q) * pf * SR - a, k]); }
+    wsola(L, R, m => { const ob = beatRaw(T, (a + m) / SR / pf); return src(v.dn + r.s + ob - r.o) * SR; }, b - a, mL, mR, a, xf, cap);
   }
   if (semi === 0) return [mL.subarray(0, outN), mR.subarray(0, outN)].map(x => Float32Array.from(x));
   const o = [new Float32Array(outN), new Float32Array(outN)]; [mL, mR].forEach((m, c) => { const d = o[c]; for (let i = 0; i < outN; i++) { const p = i * pf, j = p | 0, f = p - j, y0 = m[j - 1] || 0, y1 = m[j] || 0, y2 = m[j + 1] || 0, y3 = m[j + 2] || 0; d[i] = y1 + 0.5 * f * (y2 - y0 + f * (2 * y0 - 5 * y1 + 4 * y2 - y3 + f * (3 * (y1 - y2) + y3 - y0))); } });

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Kabin</title>
-<meta name="claude:search" content="A Turkish-language DJ booth for chaining songs. Add your own songs and the page finds tempo, key and chorus, puts them in the smoothest order and joins them beat-matched, chorus to chorus. Tells you how well each pair fits, plays just the transition, and turns it into a vertical video for Reels and TikTok. Ready-made Turkish chains: Meltem Hayırlı style, trending now, new remixes, songs everyone knows, plus remixes DJs give away for free. Also: DJ app, automix, transitions, mashup.">
+<meta name="claude:search" content="A Turkish-language DJ booth for chaining songs. Add your own songs and the page finds tempo, key and chorus, puts them in the smoothest order and joins them beat-matched, chorus to chorus. Tells you how well each pair fits, plays just the transition, and turns it into a vertical video for Reels and TikTok. Ready-made Turkish chains: Meltem Hayırlı style, trending now, new remixes, songs everyone knows, plus remixes DJs give away for free. A two-deck DJ desk with beat-locked loops, hot cues, beat jump, EQ, crossfader and effects for playing by hand. Also: DJ app, automix, transitions, mashup.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Şarkılarını ekle, Kabin tempoyu ve tonu bulsun, en rahat sıraya dizip birbirine bağlasın. Geçişi dinle, dikey videosunu çek, paylaş.">
 <meta name="theme-color" content="#ff4a2e">
@@ -19,8 +19,41 @@
 <noscript><p class="nojs"><b>Burası sadece önizleme, düğmeler çalışmaz.</b> Kabin'i web adresinden, Safari ya da Chrome ile aç.</p></noscript>
 <claude-header class="top">
   <h1>Kabin</h1>
+  <div class="mdl" role="group" aria-label="Görünüm"><button type="button" id="gZ" aria-pressed="true">Zincir</button><button type="button" id="gM" aria-pressed="false">DJ masası</button></div>
   <label class="djn"><span class="vh">DJ adın</span><input id="dj" maxlength="24" placeholder="DJ adını yaz" autocomplete="off" spellcheck="false"></label>
 </claude-header>
+
+<section id="masa" aria-label="DJ masası" hidden>
+  <canvas id="mW" role="img" aria-label="İki şarkının dalgası üst üste. Sürükleyerek ileri geri alabilirsin."></canvas>
+  <div class="mg">
+    <div class="dk" id="dk0"></div>
+    <div class="mk" aria-label="Mikser">
+      <div class="ek"><div id="mx0"></div><div id="mx1"></div></div>
+      <label class="xf"><b style="--c:#ffe94a">1</b><input type="range" id="mxf" min="-1" max="1" step="0.01" value="0" aria-label="Crossfader: sola Deck 1, sağa Deck 2"><b style="--c:#8fd6ff">2</b></label>
+      <button type="button" id="mG">Kabin geçirsin</button>
+      <div class="ma"><label class="mt"><span id="mTv">Tempo</span><input type="range" id="mT" min="-8" max="8" step="0.1" value="0" aria-label="Tempo, iki deck birlikte"></label><button type="button" id="mRec" hidden>Kaydet</button></div>
+    </div>
+    <div class="dk" id="dk1"></div>
+  </div>
+  <div class="mb">
+    <div class="mh"><h2>Şarkıların</h2><div class="row"><button type="button" id="mAdd" class="hot">Şarkı ekle</button><button type="button" id="mKl">Klasör ekle</button><button type="button" id="mE" hidden>Düzenle</button></div></div>
+    <p id="mN" role="status"></p>
+    <label class="find"><span class="vh">Şarkılarında ara</span><input id="mQ" type="search" placeholder="Şarkılarında ara" autocomplete="off" spellcheck="false"></label>
+    <ul id="mL"></ul>
+    <details class="yrd"><summary>Nasıl kullanılır?</summary>
+      <ol>
+        <li>Listeden bir şarkıyı <b>1</b>'e, sıradakini <b>2</b>'ye koy. İkincinin temposu birinciye kendiliğinden uyar.</li>
+        <li>Birini çal. Öbürünü çalınca ölçü başını bekler, vuruşlar üst üste gelir.</li>
+        <li><b>Loop</b>: 4'e basınca o 4 vuruş döner, bir daha basınca devam eder. Alt sıradakiler bastığın sürece döner.</li>
+        <li><b>İşaret</b>: giriş ve nakarat hazır durur, basınca oraya atlar. Boş pede basınca bulunduğun yeri saklar.</li>
+        <li><b>Atla</b>: vuruşu bozmadan ileri ya da geri gider. <b>Efekt</b>: yankı, drop, fren.</li>
+        <li>Geçişi kendin yapacaksan alttaki kolu yavaşça öbür tarafa çek ve ilk şarkının basını kıs. İstemezsen <b>Kabin geçirsin</b>'e bas.</li>
+      </ol>
+      <p class="kis">Klavye: <b>A</b> ve <b>J</b> çalar, <b>1 2 3 4 Q W E R</b> ve <b>7 8 9 0 U I O P</b> pedler, <b>S D</b> ve <b>K L</b> loop boyu, <b>ok tuşları</b> geçiş kolu, <b>boşluk</b> Kabin geçirsin.</p>
+    </details>
+  </div>
+  <input type="file" id="klasor" webkitdirectory multiple hidden>
+</section>
 
 <main>
 <section class="ytd" id="ytd" aria-label="YouTube çalar" hidden>
@@ -126,6 +159,7 @@
 <script src="mix.js"></script>
 <script src="katalog.js"></script>
 <script src="yt.js"></script>
+<script src="masa.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
