@@ -212,7 +212,7 @@ async function surAc() {
 }
 function baskasi() { const S = M.sur, n = D.find(d => d.t && !d.on && !S.cal.has(d.t.id)); if (n) S.atla.add(n.t.id); else if (S.sira[0]) S.atla.add(S.sira[0]); if (n && n.yuk) { n.tk++; n.yuk = 0; n.t = null; } S.degis = true; S.im = ''; surdur(); }
 function surBoya() {
-  const S = M.sur, a = asil(), n = a && oteki(a), t = !S.on ? null : n && n.t && !n.on && !S.cal.has(n.t.id) ? n.t : st.tracks[S.sira[0]]; $('mS').setAttribute('aria-pressed', String(S.on)); $('mS').textContent = S.on ? 'Arka arkaya çalıyor' : 'Arka arkaya çal'; $('mSr').hidden = !S.on;
+  const S = M.sur, a = asil(), n = a && oteki(a), t = !S.on ? null : n && n.t && !n.on && !S.cal.has(n.t.id) ? n.t : st.tracks[S.sira[0]]; $('mS').setAttribute('aria-pressed', String(S.on)); $('mS').textContent = S.on ? 'Arka arkaya açık' : 'Arka arkaya çal'; $('mSr').hidden = !S.on;
   if (S.on) { const u = t && t.an && a && a.t !== t ? BAGLA.karar(uyar(t, a)) : ''; $('mSn').textContent = t ? t.name : 'Şarkı kalmadı'; $('mSk').textContent = [t && t.artist, u].filter(Boolean).join(', '); $('mSb').value = S.boy; }
 }
 const uyar = (t, d) => { const c = camelot(t.an.key, t.an.mode), b = hedef(d), k = [1, 2, 0.5].sort((x, y) => Math.abs(Math.log2(b / (t.an.bpm * x))) - Math.abs(Math.log2(b / (t.an.bpm * y))))[0]; return BAGLA.uyum({ b: Math.round(b), k: anahtar(d) }, { b: Math.round(t.an.bpm * k), k: c.n + c.l }); };
