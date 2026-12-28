@@ -292,8 +292,9 @@ function beatAt(T, t) { let a = 0, b = T.length - 1; if (t <= 0) return 0; if (t
 
 /* ---------- WSOLA: perdeyi bozmadan tempo değiştirir ---------- */
 /* cap: [çıkış, kaynak] örnek çiftleri. Vuruşun geldiği karelerde kayma en çok 2 ms, yoksa iki şarkının davulu üst üste binmez. */
-function wsola(L, R, inPos, len, oL, oR, o0, xf, cap = []) {
-  const N = 2048, H = 1024, SE = 620, TOL = 260, hann = wsola.w || (wsola.w = Float32Array.from({ length: N }, (_, i) => 0.5 - 0.5 * Math.cos(TAU * i / N)));
+const pencere = () => wsola.w || (wsola.w = Float32Array.from({ length: 2048 }, (_, i) => 0.5 - 0.5 * Math.cos(TAU * i / 2048)));
+function wsola(L, R, inPos, len, oL, oR, o0, xf, cap = [], yol = null) {
+  const N = 2048, H = 1024, SE = 620, TOL = 260, hann = pencere();
   const tl = new Float32Array(len), tr = new Float32Array(len), nIn = L.length; let prev = null;
   const at = i => i >= 0 && i < nIn ? L[i] + R[i] : 0; let ci = 0, son = -1;
   for (let k = 0; (k - 1) * H < len; k++) {
@@ -314,7 +315,7 @@ function wsola(L, R, inPos, len, oL, oR, o0, xf, cap = []) {
     }
     const a = Math.max(0, -o, -pos), b = Math.min(N, len - o, nIn - pos);
     for (let i = a; i < b; i++) { const w = hann[i]; tl[o + i] += L[pos + i] * w; tr[o + i] += R[pos + i] * w; }
-    prev = pos;
+    prev = pos; if (yol) yol.push(pos);
   }
   const n = Math.min(len, oL.length - o0);
   for (let i = 0; i < n; i++) { const g = i < xf ? i / xf : i > len - xf ? (len - i) / xf : 1; if (o0 + i >= 0) { oL[o0 + i] += tl[i] * g; oR[o0 + i] += tr[i] * g; } }
@@ -322,17 +323,41 @@ function wsola(L, R, inPos, len, oL, oR, o0, xf, cap = []) {
 /* Bu yerde davul var mı: hemen sonrasındaki enerji, hemen öncesinin kaç katı (kalın ve tiz ayrı bakılır) */
 function darbe(L, R, k) { const g = (a, b) => { let s = 1e-7, d = 1e-7; for (let i = Math.max(1, a); i < b && i < L.length; i += 2) { const x = L[i] + R[i], y = x - L[i - 1] - R[i - 1]; s += x * x; d += y * y; } return [s / (b - a), d / (b - a)]; }, o = g(k - 1700, k - 200), n = g(k, k + 1500); return Math.max(n[0] / o[0], n[1] / o[1]); }
 /* runs: [{o: çıkış vuruşu, n: vuruş sayısı, s: kaynak vuruşu}] */
-function warp(L, R, v, T, runs, semi) {
+function warp(L, R, v, T, runs, semi, iz = null) {
   const pf = Math.pow(2, semi / 12), D = T[T.length - 1], outN = Math.round(D * SR), midN = Math.round(D * pf * SR) + 8, xf = 280;
   const mL = new Float32Array(midN), mR = new Float32Array(midN), src = b => { const i = clamp(Math.floor(b), 0, v.bs.length - 2); return v.bs[i] + (v.bs[i + 1] - v.bs[i]) * (b - i); };
   for (const r of runs) {
     const t0 = tAt(T, r.o), t1 = r.o + r.n >= T.length - 1 ? D : tAt(T, r.o + r.n), a = Math.round(t0 * pf * SR) - (r.o > 0 ? xf / 2 : 0), b = Math.round(t1 * pf * SR) + xf / 2;
     const cap = []; for (let q = 0; q <= r.n; q += 0.5) { const k = src(v.dn + r.s + q) * SR; if (darbe(L, R, k | 0) > (q % 1 ? 1.7 : 1.3)) cap.push([tAt(T, r.o + q) * pf * SR - a, k]); }
-    wsola(L, R, m => { const ob = beatRaw(T, (a + m) / SR / pf); return src(v.dn + r.s + ob - r.o) * SR; }, b - a, mL, mR, a, xf, cap);
+    wsola(L, R, m => { const ob = beatRaw(T, (a + m) / SR / pf); return src(v.dn + r.s + ob - r.o) * SR; }, b - a, mL, mR, a, xf, cap, iz && (iz.push({ a, len: b - a, pos: [] }), iz[iz.length - 1].pos));
   }
-  if (semi === 0) return [mL.subarray(0, outN), mR.subarray(0, outN)].map(x => Float32Array.from(x));
-  const o = [new Float32Array(outN), new Float32Array(outN)]; [mL, mR].forEach((m, c) => { const d = o[c]; for (let i = 0; i < outN; i++) { const p = i * pf, j = p | 0, f = p - j, y0 = m[j - 1] || 0, y1 = m[j] || 0, y2 = m[j + 1] || 0, y3 = m[j + 2] || 0; d[i] = y1 + 0.5 * f * (y2 - y0 + f * (2 * y0 - 5 * y1 + 4 * y2 - y3 + f * (3 * (y1 - y2) + y3 - y0))); } });
+  return tonla([mL, mR], outN, semi);
+}
+function tonla(m, outN, semi) {
+  if (semi === 0) return m.map(x => Float32Array.from(x.subarray(0, outN)));
+  const pf = Math.pow(2, semi / 12), o = m.map(() => new Float32Array(outN)); m.forEach((m, c) => { const d = o[c]; for (let i = 0; i < outN; i++) { const p = i * pf, j = p | 0, f = p - j, y0 = m[j - 1] || 0, y1 = m[j] || 0, y2 = m[j + 1] || 0, y3 = m[j + 2] || 0; d[i] = y1 + 0.5 * f * (y2 - y0 + f * (2 * y0 - 5 * y1 + 4 * y2 - y3 + f * (3 * (y1 - y2) + y3 - y0))); } });
   return o;
+}
+/* Şarkının bir parçası (0 söz, 1 davul, 2 bas), hazır mikse örneği örneğine oturur: aynı kesim yolu, aynı ton, aynı seviye.
+   Bu yüzden dört parça açıkken duyulan şey şarkının kendisidir. m: {n, T, p: [Uint8Array 3 x 1024 x T, zamanda farklı]} */
+const PN = 4096; let pf_;
+function parcaKare(kareler, T, s, kare) { // her kare için 1024 maske
+  const o = new Uint8Array(kare * 1024); kareler.forEach((u, i) => { for (let f = 0; f < 1024; f++) { let v = 0; const b = (s * 1024 + f) * T; for (let t = 0; t < T; t++) { v = (v + u[b + t]) & 15; const k = i * T + t; if (k < kare) o[k * 1024 + f] = v; } } }); return o;
+}
+function parca(L, R, m, s, yol, tek) {
+  if (!pf_) { const cw = new Float64Array(PN / 2), sw = new Float64Array(PN / 2), tr = new Uint16Array(PN); for (let i = 0; i < PN / 2; i++) { cw[i] = Math.cos(TAU * i / PN); sw[i] = -Math.sin(TAU * i / PN); } for (let i = 0; i < PN; i++) { let r = 0; for (let b = 0; b < 12; b++) r |= (i >> b & 1) << (11 - b); tr[i] = r; } pf_ = { cw, sw, tr, w: Float64Array.from({ length: PN }, (_, i) => 0.5 - 0.5 * Math.cos(TAU * i / PN)), a: new Float64Array(PN), b: new Float64Array(PN), c: new Float64Array(PN), d: new Float64Array(PN) }; }
+  const { cw, sw, tr, w, a, b, c, d } = pf_, fft = (re, im) => { for (let s = 2; s <= PN; s <<= 1) { const h = s >> 1, k = PN / s; for (let i = 0; i < PN; i += s) for (let j = 0, t = 0; j < h; j++, t += k) { const p = i + j, q = p + h, x = re[q] * cw[t] - im[q] * sw[t], y = re[q] * sw[t] + im[q] * cw[t]; re[q] = re[p] - x; im[q] = im[p] - y; re[p] += x; im[p] += y; } } };
+  const n = L.length, kare = Math.floor((n + 5120) / 1024) + 1, M = parcaKare(m.p, m.T, s, kare), x = [new Float32Array(n), new Float32Array(n)];
+  for (let t = 0; t < kare; t++) {
+    const o = t * 1024 - PN, k = t * 1024; let top = 0, u = 0; for (let f = 0; f < 1024; f++) { const v = M[k + f]; top += v; if (f > 743) u += v; } if (!top) continue; u /= 280 * 15;
+    for (let i = 0; i < PN; i++) { const q = o + i, j = tr[i], v = q >= 0 && q < n ? w[i] : 0; a[j] = v ? L[q] * v : 0; b[j] = v ? R[q] * v : 0; } fft(a, b);
+    for (let i = 0; i < PN; i++) { const f = i <= 2048 ? i : PN - i, g = f < 1024 ? M[k + f] / 15 : u, j = tr[i]; c[j] = a[i] * g; d[j] = -b[i] * g; } fft(c, d);
+    const e = Math.min(PN, n - o); for (let i = Math.max(0, -o); i < e; i++) { const v = w[i] / (1.5 * PN); x[0][o + i] += c[i] * v; x[1][o + i] -= d[i] * v; }
+  }
+  if (tek) { for (let i = 0; i < n; i++) x[0][i] = (x[0][i] + x[1][i]) / 2; x.length = 1; }
+  const N = 2048, H = 1024, hn = pencere(), y = x.map(() => new Float32Array(yol.midN));
+  for (const r of yol.iz) { const g = x.map(() => new Float32Array(r.len)); r.pos.forEach((pos, k) => { const o = (k - 1) * H, i0 = Math.max(0, -o, -pos), i1 = Math.min(N, r.len - o, n - pos); for (let c = 0; c < x.length; c++) for (let i = i0; i < i1; i++) g[c][o + i] += x[c][pos + i] * hn[i]; }); const e = Math.min(r.len, yol.midN - r.a); for (let c = 0; c < x.length; c++) for (let i = 0; i < e; i++) if (r.a + i >= 0) y[c][r.a + i] += g[c][i] * (i < 280 ? i / 280 : i > r.len - 280 ? (r.len - i) / 280 : 1); }
+  const z = tonla(y, yol.outN, yol.semi); for (const q of z) { for (let j = 0; j < q.length; j++) { const B = j >> 5, f = (j & 31) / 32; q[j] *= yol.g0 * (yol.sm[B] + (yol.sm[B + 1] - yol.sm[B]) * f); } const e = Math.min(q.length, 400); for (let i = 0; i < e; i++) q[q.length - 1 - i] *= i / e; } return z;
 }
 let brI = 0;
 function beatRaw(T, t) { const n = T.length - 1; if (t < 0) return t / (T[1] - T[0]); if (brI >= n || T[brI] > t) brI = 0; while (brI < n - 1 && T[brI + 1] <= t) brI++; return brI + (t - T[brI]) / (T[brI + 1] - T[brI]); }
@@ -365,6 +390,7 @@ function limit(L, R, ceil = 0.93) {
   let c = 1; for (let b = 0; b < n; b++) { c = Math.min(mn[b], c + (1 - c) * 0.012); mn[b] = c; }
   const sm = new Float32Array(n + 1).fill(1); for (let b = 0; b < n; b++) { let s = 0, k0 = 0; for (let k = -3; k <= 3; k++) { s += mn[clamp(b + k, 0, n - 1)]; k0++; } sm[b] = s / k0; } sm[n] = sm[n - 1];
   for (let b = 0; b < n; b++) for (let i = 0; i < B; i++) { const j = b * B + i; if (j >= L.length) break; const k = lerp(sm[b], sm[b + 1], i / B); L[j] = clamp(L[j] * k, -0.98, 0.98); R[j] = clamp(R[j] * k, -0.98, 0.98); }
+  return sm;
 }
 
 /* ---------- davul desenleri: [adım(1/16), ses, seviye, pan] ---------- */
@@ -379,7 +405,7 @@ const BASS = { house: [[2, 1.6], [6, 1.6], [10, 1.6], [14, 1.4]], house2: [[2, 1
 /* ---------- parça kur ---------- */
 function render(L, R, an, p, progress = () => {}) {
   const v = view(an, p.f), st = STYLES[p.style], T = p.T; brI = 0;
-  let [oL, oR] = warp(L, R, v, T, toRuns(p, v), p.semi); progress(0.5);
+  const iz = p.style === 'orijinal' ? [] : null; let [oL, oR] = warp(L, R, v, T, toRuns(p, v), p.semi, iz); progress(0.5);
   const n = oL.length, g0 = (st.drums ? 0.2 : 0.27) / Math.max(0.02, an.top); for (let i = 0; i < n; i++) { oL[i] *= g0; oR[i] *= g0; }
   const blockAt = s => { const bar = beatRaw(T, s / SR) / 4; let b = p.blocks[0]; for (const x of p.blocks) if (bar >= x.at) b = x; return [b, clamp((bar - b.at) / b.bars, 0, 1)]; };
   if (st.drums) {
@@ -421,13 +447,13 @@ function render(L, R, an, p, progress = () => {}) {
   } else if (p.style === 'slowed') { for (const c of [oL, oR]) svf(c, 'lp', 9000); reverb(oL, oR, () => 0.55, 0.9, 160); for (let i = 0; i < n; i++) { oL[i] *= 0.92; oR[i] *= 0.92; } }
   else if (p.style === 'hizli') { for (const c of [oL, oR]) { const h = Float32Array.from(c); svf(h, 'hp', 5000); for (let i = 0; i < n; i++) c[i] += h[i] * 0.35; } }
   progress(0.9);
-  limit(oL, oR); const e = Math.min(n, 400); for (let i = 0; i < e; i++) { oL[n - 1 - i] *= i / e; oR[n - 1 - i] *= i / e; }
+  const sm = limit(oL, oR); const e = Math.min(n, 400); for (let i = 0; i < e; i++) { oL[n - 1 - i] *= i / e; oR[n - 1 - i] *= i / e; }
   // çizim için tepe değerler: 80/sn, düşük ve yüksek bant
   const pps = 80, hopP = SR / pps, m = Math.floor(n / hopP), lo = new Uint8Array(m), hi = new Uint8Array(m); let y = 0; const k = 1 - Math.exp(-TAU * 180 / SR);
   for (let i = 0; i < m; i++) { let a = 0, b = 0; for (let j = Math.floor(i * hopP), q = Math.floor((i + 1) * hopP); j < q; j++) { const x = (oL[j] + oR[j]) * 0.5; y += k * (x - y); a = Math.max(a, Math.abs(y)); b = Math.max(b, Math.abs(x - y)); } lo[i] = Math.min(255, a * 300); hi[i] = Math.min(255, b * 300); }
-  progress(1); return { L: oL, R: oR, lo, hi, pps };
+  progress(1); return { L: oL, R: oR, lo, hi, pps, yol: iz && { iz: iz.map(r => ({ ...r, pos: Int32Array.from(r.pos) })), midN: Math.round(T[T.length - 1] * Math.pow(2, p.semi / 12) * SR) + 8, outN: n, semi: p.semi, g0, sm } };
 }
 
-root.DSP = { SR, S, KIT, kit, STYLES, NAMES, rng, clamp, lerp, svf, buf, noise, gainTo, fadeEnd, mtof, add, bassNote, reverb, limit, analyze, view, plan, target, fold, render, tAt, beatAt, warp, keyName, camelot, keyCost };
+root.DSP = { SR, S, KIT, kit, STYLES, NAMES, rng, clamp, lerp, svf, buf, noise, gainTo, fadeEnd, mtof, add, bassNote, reverb, limit, analyze, view, plan, target, fold, render, tAt, beatAt, warp, parca, keyName, camelot, keyCost };
 })(typeof globalThis !== 'undefined' ? globalThis : self);
 if (typeof module !== 'undefined') module.exports = globalThis.DSP;

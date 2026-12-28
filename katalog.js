@@ -12,11 +12,11 @@ function uyum(a, b) {
 }
 function hazirla(L) { const say = {}; L.forEach((s, i) => { s.i = i; s.s = duz(s.t.replace(/\(.*?\)/g, '')); say[s.s] = (say[s.s] || 0) + 1; }); L.forEach(s => { s.n = say[s.s]; }); return L; }
 const kisi = s => s.a.split(/,| & | x /i).map(duz).filter(Boolean);
-/* Havuzdan en akıcı sırayı bulur. n: şarkı sayısı, bas/son: tempo yolu, hepsi: havuzdaki her şarkı girsin. */
-function diz(H, { n = 10, bas, son, hepsi = false, en = 400 } = {}) {
-  if (hepsi) n = H.length; n = Math.min(n, new Set(H.map(s => hepsi ? s.i : s.s)).size); if (!n) return []; const kis = H.map(kisi), W = hepsi ? 0.08 : 0.12; if (hepsi && bas == null) { bas = Math.min(...H.map(s => s.b)); son = Math.max(...H.map(s => s.b)); }
-  const yol = q => bas == null ? null : bas + (son - bas) * (n < 2 ? 0 : q / (n - 1)); let B = [{ p: [], c: 0 }];
-  for (let q = 0; q < n; q++) {
+/* Havuzdan en akıcı sırayı bulur. n: şarkı sayısı, bas/son: tempo yolu, hepsi: havuzdaki her şarkı girsin, ilk: baştaki şarkının sırası sabit. */
+function diz(H, { n = 10, bas, son, hepsi = false, en = 400, ilk } = {}) {
+  if (hepsi) n = H.length; n = Math.min(n, new Set(H.map(s => hepsi ? s.i : s.s)).size); if (!n) return []; const kis = H.map(kisi), W = hepsi ? 0.08 : 0.12; if (hepsi && bas == null) { bas = ilk != null ? H[ilk].b : Math.min(...H.map(s => s.b)); son = Math.max(...H.map(s => s.b)); }
+  const yol = q => bas == null ? null : bas + (son - bas) * (n < 2 ? 0 : q / (n - 1)); let B = [{ p: ilk != null ? [ilk] : [], c: 0 }];
+  for (let q = ilk != null ? 1 : 0; q < n; q++) {
     const N = []; for (const st of B) H.forEach((s, j) => {
       if (st.p.some(k => hepsi ? k === j : H[k].s === s.s)) return; let c = st.c - (hepsi ? 0 : Math.min(s.n, 6) * 0.09); const h = yol(q); if (h != null) c += Math.abs(s.b - h) * W;
       if (q) c += uyum(H[st.p[q - 1]], s).puan; if (!hepsi) for (const k of st.p) { if (kis[k].some(a => kis[j].includes(a))) c += 2.5; if (s.r && H[k].r === s.r) c += 0.5; } N.push({ p: [...st.p, j], c }); });

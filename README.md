@@ -1,11 +1,11 @@
 # Kabin
 
-Tarayıcıda çalışan DJ kabini. **Birleştir** iki şarkıdan bir "A x B" yapar: yapay zekâ birinin sözünü ayırır, öbürünün müziğine tempo ve ton uydurarak oturtur. **Zincir** şarkıları nakarattan nakarata birbirine bağlar. **DJ masası**'nda kendin çalarsın: iki deck, vuruşa oturan loop'lar, işaretler, atlama, efektler, mikser.
+Tek ekranlı, tarayıcıda çalışan Türkçe DJ uygulaması: iki deck, mikser, üst üste dalgalar ve şarkı listesi. Üstteki sayaç geçişe kaç saniye kaldığını ve o an ne yapılacağını söyler. İstersen geçişi Kabin yapar ya da bütün şarkılarını arka arkaya kendi çalar. Her şarkının sözünü, davulunu, basını ve melodisini ayrı ayrı susturup tek başına dinleyebilirsin.
 
 - Şarkılar cihazdan çıkmaz, sunucu yoktur.
 - Bedava indir bölümü, DJ'lerin kendi sayfalarında bedava verdiği remixleri listeler. Kabin dosya barındırmaz, sayfayı açar; indirdiğini eklersin.
 - Hazır zincirler YouTube'dan dinlenebilir: `yt.js`, YouTube'un kendi oynatıcısını sırayla çalıştırır. İndirme ve kopyalama yoktur, reklam YouTube'a aittir.
-- `dsp.js`: analiz ve tempo eşleme. `mix.js`: geçiş planı. `katalog.js`: hazır zincirler ve şarkı kataloğu. `app.js`: çalma, geçiş videosu ve arayüz. `masa.js`: DJ masası.
-- Söz ayırma cihazda çalışır: `ayir.js`, `ayir-w.js` ve `ses/`. İlk kullanımda `ses/` içinden 30-44 MB iner, sonra saklanır. `birles.js` eşleştirme ve kurgu, `birles-ui.js` ekranı.
-- Ses ayırma modeli [KUIELab MDX-Net](https://github.com/kuielab/mdx-net-submission) (MIT), çalıştırıcı [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) (MIT). Lisans metinleri `ses/LISANS.txt` içinde.
+- `dsp.js`: analiz ve tempo eşleme. `mix.js`: geçiş planı. `katalog.js`: hazır zincirler ve şarkı kataloğu. `masa.js`: masa, geçiş yardımcısı, arka arkaya çalma. `app.js`: şarkı listesi, miks dosyası, geçiş videosu.
+- Parçalara ayırma cihazda çalışır: `ayir.js`, `dort-w.js` (söz, davul, bas, melodi), `ayir-w.js` (A x B dosyası için söz) ve `ses/`. İlk kullanımda iner (masa için yaklaşık 54 MB), sonra saklanır. `birles.js` ile `birles-ui.js`: "A x B dosyası yap".
+- Modeller: [Spleeter](https://github.com/deezer/spleeter) (MIT) ve [KUIELab MDX-Net](https://github.com/kuielab/mdx-net-submission) (MIT), çalıştırıcı [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) (MIT). Lisans metinleri `ses/LISANS.txt` içinde.
 - MP3 kodlayıcı: [lamejs](https://github.com/zhuker/lamejs) (LGPL-3.0). `demos/` içindeki şarkılar bu proje için üretildi.
