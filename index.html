@@ -87,6 +87,7 @@
         <label class="xf"><b style="--c:#ffe94a">1</b><input type="range" id="mxf" min="-1" max="1" step="0.01" value="0" aria-label="Geçiş kolu: sola 1, sağa 2"><b style="--c:#8fd6ff">2</b></label>
         <div class="cb" role="group" aria-label="Canlı birleştir"><button type="button" id="mV0" aria-pressed="false">Söz 1 x Müzik 2</button><button type="button" id="mV1" aria-pressed="false">Müzik 1 x Söz 2</button></div>
         <div class="ma"><label class="mt"><span id="mTv">Tempo</span><input type="range" id="mT" min="-8" max="8" step="0.1" value="0" aria-label="Tempo, ikisi birlikte"></label><button type="button" id="mRec" hidden>Kaydet</button></div>
+        <div class="cl"><button type="button" id="mDn">Geçiş çalış</button><button type="button" id="mKo">Tam masayı aç</button></div>
         <div class="ku" id="mKu" role="group" aria-label="Kulaklıkta ne duyulsun"></div>
       </div>
       <div class="dk" id="dk1"></div>
@@ -99,6 +100,8 @@
     <ul id="mL"></ul>
     <details class="yrd"><summary>Nasıl kullanılır?</summary>
       <ol>
+        <li><b>Kolay masa</b>: iki iş yaparsın. Vakti gelince öbür şarkıyı çal, sonra kolu ona çek. Basları ve kolun başlangıç yerini Kabin ayarlar. Alışınca <b>Tam masayı aç</b>: düğmeler, loop, işaret ve efektler gelir.</li>
+        <li><b>Geçiş çalış</b>: şarkının sonunu beklemezsin, geçişe on saniye kala başlar. Bitince nasıl olduğunu yazar, <b>Bir daha</b>’ya basıp tekrar edersin.</li>
         <li><b>Üstteki sayaç</b> geçişe kaç saniye kaldığını ve o an ne yapacağını söyler. Sarı olunca yanındaki düğmeye bas ya da ışığı yanan düğmeyi masada kendin kullan. Geçiş bitince ne kadar tutturduğunu yazar.</li>
         <li><b>Kabin geçirsin</b>: geçişi o yapar. <b>Arka arkaya çal</b>: bütün şarkılarını en iyi uyan sıraya dizer, hepsini kendi geçer.</li>
         <li><b>Geçiş biçimi</b>: <b>Uzun</b> iki şarkıyı 8 ölçü birlikte çalar. <b>Kısa</b> 4 ölçüde geçer. <b>Yankı</b> gideni yankıyla bitirir, en kolayı budur. <b>Kabin seçsin</b> dersen iki şarkıya bakıp karar verir.</li>
