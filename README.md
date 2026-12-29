@@ -2,6 +2,7 @@
 
 Tek ekranlı, tarayıcıda çalışan Türkçe DJ uygulaması: iki deck, mikser, üst üste dalgalar ve şarkı listesi. Üstteki sayaç geçişe kaç saniye kaldığını ve o an ne yapılacağını söyler. İstersen geçişi Kabin yapar ya da bütün şarkılarını arka arkaya kendi çalar. Her şarkının sözünü, davulunu, basını ve melodisini ayrı ayrı susturup tek başına dinleyebilirsin.
 
+- "Söz önden" kulüp geçişidir: çalan şarkı susar, yeni şarkı bir ölçü yalnız sözüyle girer, sonra hepsi birden vurur. Sırası geldiğinde önce Sustur'a, sonra Vur'a basılır. Örnek şarkıların ayrılmış hali `demos/*.parca` dosyalarında, kendi şarkılarında yapay zekâ ayırır.
 - Kolay masa ile açılır: öbür şarkıyı vaktinde çal, kolu çek. Basları Kabin değiştirir. "Tam masayı aç" bütün düğmeleri getirir. "Geçiş çalış" geçişi on saniye kala başlatır, sonunda nasıl olduğunu söyler.
 - Şarkılar cihazdan çıkmaz, sunucu yoktur.
 - Bedava indir bölümü, DJ'lerin kendi sayfalarında bedava verdiği remixleri listeler. Kabin dosya barındırmaz, sayfayı açar; indirdiğini eklersin.

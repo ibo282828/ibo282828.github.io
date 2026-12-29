@@ -21,8 +21,8 @@ function isciKur(url) { let n = 0; const w = new Worker(url), B = new Map(); w.o
 const sureli = (p, ms) => { let t; return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no(hata('sure')), ms); })]).finally(() => clearTimeout(t)); };
 async function ekranKarti() { if (!GPU) return false; let z = ''; try { z = localStorage.getItem('kabin-gpu'); } catch {} if (z === '0') return false; try { if (!navigator.gpu) return false; const a = await sureli(navigator.gpu.requestAdapter({ powerPreference: 'high-performance' }), 4000); return !!a && (z === '1' || !(a.isFallbackAdapter || a.info && a.info.isFallbackAdapter)); } catch { return false; } }
 async function kurBir(gpu, onP) {
-  const L = D[gpu ? 'gpu' : 'wasm'], top = L.reduce((s, x) => s + x[1], MODEL[1]); let n = 0; const ek = k => { n += k; onP('indir', Math.min(1, n / top), top); };
-  const [w, js, mjs, wasm, model] = await Promise.all([kaynak(ISCI), ...L.map(x => indir(x, ek)), indir(MODEL, ek)]); onP('ac', 1, top);
+  const L = D[gpu ? 'gpu' : 'wasm'], top = L.reduce((s, x) => s + x[1], MODEL[1]); let n = 0, koptu = false; const ek = k => { if (koptu) return; n += k; onP('indir', Math.min(1, n / top), top); };
+  const [w, js, mjs, wasm, model] = await Promise.all([kaynak(ISCI), ...L.map(x => indir(x, ek)), indir(MODEL, ek)]).catch(e => { koptu = true; throw e; }); onP('ac', 1, top); // biri inemezse süren öbür indirme hata yazısını silmesin
   const u = URL.createObjectURL(new Blob([js, '\n;\n', w], { type: 'text/javascript' })), cekirdek = Math.max(1, navigator.hardwareConcurrency || 2), say = gpu || small ? 1 : Math.min(cok, Math.max(1, Math.floor(cekirdek / 2)), Math.max(1, Math.floor((navigator.deviceMemory || 8) / 2))), g = Array.from({ length: say }, () => isciKur(u));
   try { await Promise.all(g.map(f => sureli(f({ type: 'kur', gpu, az: small, mjs, wasm: wasm.slice().buffer, model: model.slice().buffer }), 60000))); if (gpu) await sureli(g[0](dene()), 30000); }
   catch (e) { g.forEach(f => f.kapat()); throw e; } finally { URL.revokeObjectURL(u); } isci = g; tur = gpu ? 'webgpu' : 'wasm';
@@ -67,10 +67,12 @@ return { hazirla, vokal, kapat, get tur() { return Q.tur; }, get isci() { return
 };
 
 /* Dörtlü ayırıcı (DJ masası): bütün şarkının söz, davul, bas ve melodi maskeleri. Hızlı, sonuç küçük ve saklanır. */
-self.DORT_KUR = ({ small, oku, yaz, kaynak }) => {
+self.DORT_KUR = ({ small, oku, yaz, kaynak, hazir }) => {
 const T = small ? 128 : 512, HOP = 1024, N = 4096, Q = MOTOR_KUR({ small, kaynak, isci: 'dort-w.js', model: ['dort-ayir.onnx', 39428613, ['dort-ayir.1.onnx', 19714307], ['dort-ayir.2.onnx', 19714306]], cok: 3 }), ad = id => `d1_${id}`, bellek = new Map(), suren = new Map();
 const koy = (id, m) => { bellek.delete(id); bellek.set(id, m); while (bellek.size > 4) bellek.delete(bellek.keys().next().value); return m; };
-async function varMi(id) { if (bellek.has(id)) return koy(id, bellek.get(id)); const k = await oku(ad(id)); return k && k.p && k.p.length ? koy(id, k) : null; }
+async function varMi(id) { if (bellek.has(id)) return koy(id, bellek.get(id)); const k = await oku(ad(id)); if (k && k.p && k.p.length) return koy(id, k); const h = hazir && await hazir(id).catch(() => null); return h ? koy(id, ac(h)) : null; }
+/* Örnek şarkıların önceden ayrılmış hali: uzunluk, kare, parça sayısı, her parçanın boyu ve sıkışık mı */
+function ac(b) { const v = new DataView(b), say = v.getUint32(8), p = []; let i = 12 + say * 5; for (let j = 0; j < say; j++) { const l = v.getUint32(12 + j * 5); p.push({ z: new Uint8Array(b.slice(i, i + l)), k: !!v.getUint8(16 + j * 5), T: v.getUint32(4) }); i += l; } return { n: v.getUint32(0), T: v.getUint32(4), p, hazir: true }; }
 /* onP('indir', oran, bayt) | onP('ac') | onP('ayir', oran, kalan saniye). Aynı şarkı iki kez istenirse tek iş yapılır. */
 function ayir(id, pcm, onP = () => {}) {
   if (suren.has(id)) { const s = suren.get(id); s.dinle.push(onP); return s.p; } const dinle = [onP], de = (...a) => dinle.forEach(f => f(...a)), is = { dinle, iptal: false };
