@@ -68,22 +68,25 @@ return { hazirla, vokal, kapat, get tur() { return Q.tur; }, get isci() { return
 
 /* Dörtlü ayırıcı (DJ masası): bütün şarkının söz, davul, bas ve melodi maskeleri. Hızlı, sonuç küçük ve saklanır. */
 self.DORT_KUR = ({ small, oku, yaz, kaynak, hazir }) => {
-const T = small ? 128 : 512, HOP = 1024, N = 4096, Q = MOTOR_KUR({ small, kaynak, isci: 'dort-w.js', model: ['dort-ayir.onnx', 39428613, ['dort-ayir.1.onnx', 19714307], ['dort-ayir.2.onnx', 19714306]], cok: 3 }), ad = id => `d1_${id}`, bellek = new Map(), suren = new Map();
+const T = small ? 128 : 512, HOP = 1024, N = 4096, Q = MOTOR_KUR({ small, kaynak, isci: 'dort-w.js', model: ['dort-ayir.onnx', 39428613, ['dort-ayir.1.onnx', 19714307], ['dort-ayir.2.onnx', 19714306]], cok: 3 }), ad = id => `d1_${id}`, bellek = new Map(), suren = new Map(); let onde = 0, acik = 0, sirada = [];
+const yol = () => { if (!onde) { sirada.forEach(f => f()); sirada = []; } };
 const koy = (id, m) => { bellek.delete(id); bellek.set(id, m); while (bellek.size > 4) bellek.delete(bellek.keys().next().value); return m; };
 async function varMi(id) { if (bellek.has(id)) return koy(id, bellek.get(id)); const k = await oku(ad(id)); if (k && k.p && k.p.length) return koy(id, k); const h = hazir && await hazir(id).catch(() => null); return h ? koy(id, ac(h)) : null; }
 /* Örnek şarkıların önceden ayrılmış hali: uzunluk, kare, parça sayısı, her parçanın boyu ve sıkışık mı */
 function ac(b) { const v = new DataView(b), say = v.getUint32(8), p = []; let i = 12 + say * 5; for (let j = 0; j < say; j++) { const l = v.getUint32(12 + j * 5); p.push({ z: new Uint8Array(b.slice(i, i + l)), k: !!v.getUint8(16 + j * 5), T: v.getUint32(4) }); i += l; } return { n: v.getUint32(0), T: v.getUint32(4), p, hazir: true }; }
-/* onP('indir', oran, bayt) | onP('ac') | onP('ayir', oran, kalan saniye). Aynı şarkı iki kez istenirse tek iş yapılır. */
-function ayir(id, pcm, onP = () => {}) {
-  if (suren.has(id)) { const s = suren.get(id); s.dinle.push(onP); return s.p; } const dinle = [onP], de = (...a) => dinle.forEach(f => f(...a)), is = { dinle, iptal: false };
+/* onP('indir', oran, bayt) | onP('ac') | onP('ayir', oran, kalan saniye). Aynı şarkı iki kez istenirse tek iş yapılır.
+   arka: sıradaki şarkılar için. Masadaki şarkı istenince durup ona yol verir, işçilerin yarısını kullanır. */
+function ayir(id, pcm, onP = () => {}, arka = false) {
+  if (suren.has(id)) { const s = suren.get(id); s.dinle.push(onP); if (!arka && s.arka) { s.arka = false; onde++; sirada.forEach(f => f()); sirada = []; } return s.p; } const dinle = [onP], de = (...a) => dinle.forEach(f => f(...a)), is = { dinle, iptal: false, arka }; if (!arka) onde++;
+  const bekle = async () => { while (is.arka && onde && !is.iptal) await new Promise(ok => sirada.push(ok)); };
   is.p = (async () => {
-    const h = await varMi(id); if (h) return h; const [L, R] = await pcm(); await Q.hazirla(de); if (is.iptal) throw Error('iptal'); Q.tut();
+    const h = await varMi(id); if (h) return h; await bekle(); const [L, R] = await pcm(); await Q.hazirla(de); if (is.iptal) throw Error('iptal'); Q.tut(); acik++;
     const n = L.length, kare = Math.floor((n + 5120) / HOP) + 1, say = Math.ceil(kare / T), p = new Array(say), q = Array.from({ length: say }, (_, i) => i), t0 = performance.now(); let bit = 0; de('ayir', 0, 0);
     const kes = (x, i) => { const o = new Float32Array(T * HOP + 3072), a = i * T * HOP - N, s = Math.max(0, a); if (s < n) o.set(x.subarray(s, Math.min(n, a + o.length)), s - a); return o; };
-    try { await Promise.all(Q.isci.map(async f => { while (q.length) { if (is.iptal) throw Error('iptal'); const i = q.shift(), l = kes(L, i), r = kes(R, i); p[i] = await f({ type: 'p', L: l, R: r, T }, [l.buffer, r.buffer]); bit++; de('ayir', bit / say, (performance.now() - t0) / bit * (say - bit) / 1000); } })); }
-    catch (e) { if (e.message !== 'iptal') Q.kapat(); throw e; } finally { if (small) Q.kapat(); else Q.birak(); }
+    try { await Promise.all(Q.isci.map(async (f, w) => { while (q.length) { await bekle(); while (is.arka && w >= Math.ceil(Q.isci.length / 2) && q.length) await new Promise(ok => setTimeout(ok, 200)); if (is.iptal) throw Error('iptal'); if (!q.length) return; const i = q.shift(), l = kes(L, i), r = kes(R, i); p[i] = await f({ type: 'p', L: l, R: r, T }, [l.buffer, r.buffer]); bit++; de('ayir', bit / say, (performance.now() - t0) / bit * (say - bit) / 1000); } })); }
+    catch (e) { if (e.message !== 'iptal') Q.kapat(); throw e; } finally { if (!--acik) { if (small) Q.kapat(); else Q.birak(); } }
     const m = { n, T, p }; yaz(ad(id), m); return koy(id, m);
-  })(); suren.set(id, is); is.p.catch(() => {}).then(() => suren.delete(id)); return is.p;
+  })(); suren.set(id, is); is.p.catch(() => {}).then(() => { suren.delete(id); if (!is.arka) { onde--; yol(); } }); return is.p;
 }
-return { ayir, varMi, iptal: id => { const s = suren.get(id); if (s) s.iptal = true; }, unut: id => bellek.delete(id), kapat: Q.kapat, get isci() { return Q.isci.length; }, suruyor: id => suren.has(id) };
+return { ayir, varMi, iptal: id => { const s = suren.get(id); if (s) { s.iptal = true; sirada.forEach(f => f()); sirada = []; } }, unut: id => bellek.delete(id), kapat: Q.kapat, get isci() { return Q.isci.length; }, suruyor: id => suren.has(id) };
 };

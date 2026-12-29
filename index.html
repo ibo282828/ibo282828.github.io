@@ -5,7 +5,7 @@
 <title>Kabin</title>
 <meta name="claude:search" content="A Turkish-language DJ app on one screen: two drawn turntable decks, a mixer, stacked waveforms and a song library. A coach counts down the seconds to the next transition and says what to press; it can also mix by itself, song after song. An on-device AI splits each song into vocal, drums, bass and melody to mute or solo. Has loops, hot cues, scratching, live A x B mashups, and MP3 and video export.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Telefonda ve bilgisayarda çalışan Türkçe DJ masası. Şarkılarını at, Kabin arka arkaya bağlasın ya da geçişin saniyesini söylesin. Sadece sözü, bası, davulu dinle, iki şarkıyı birleştir.">
+<meta name="description" content="Telefonda ve bilgisayarda çalışan Türkçe DJ masası. Şarkılarını at, Kabin hepsini art arda çalsın, geçişleri o yapsın. Sadece sözü, bası, davulu dinle, iki şarkıyı birleştir.">
 <meta name="theme-color" content="#ff4a2e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kabin">
@@ -20,6 +20,7 @@
 <claude-header class="top">
   <h1>Kabin</h1>
   <button type="button" id="gM">Masaya dön</button>
+  <div id="ust"></div>
   <button type="button" id="mU">Setup</button>
   <label class="djn"><span class="vh">DJ adın</span><input id="dj" maxlength="24" placeholder="DJ adını yaz" autocomplete="off" spellcheck="false"></label>
 </claude-header>
@@ -80,34 +81,42 @@
     <div class="mg">
       <div class="dk" id="dk0"></div>
       <div class="mk" aria-label="Mikser">
-        <div class="gc"><button type="button" id="mG">Kabin geçirsin</button><button type="button" id="mS" aria-pressed="false">Arka arkaya çal</button></div>
+        <div class="gc"><button type="button" id="mG">Kabin geçirsin</button><button type="button" id="mS" aria-pressed="false">Hepsini çal</button></div>
         <div class="tz" id="mTz" role="radiogroup" aria-label="Geçiş biçimi"></div>
         <div class="sr" id="mSr" hidden><p><span>Sırada</span><b id="mSn"></b><em id="mSk"></em></p><button type="button" id="mSx">Başkası</button><select id="mSb" aria-label="Her şarkıdan ne kadar çalsın"></select></div>
         <div class="ek"><div id="mx0"></div><div id="mx1"></div></div>
         <label class="xf"><b style="--c:#ffe94a">1</b><input type="range" id="mxf" min="-1" max="1" step="0.01" value="0" aria-label="Geçiş kolu: sola 1, sağa 2"><b style="--c:#8fd6ff">2</b></label>
         <div class="cb" role="group" aria-label="Canlı birleştir"><button type="button" id="mV0" aria-pressed="false">Söz 1 x Müzik 2</button><button type="button" id="mV1" aria-pressed="false">Müzik 1 x Söz 2</button></div>
-        <div class="ma"><label class="mt"><span id="mTv">Tempo</span><input type="range" id="mT" min="-8" max="8" step="0.1" value="0" aria-label="Tempo, ikisi birlikte"></label><button type="button" id="mRec" hidden>Kaydet</button></div>
-        <div class="cl"><button type="button" id="mDn">Geçiş çalış</button><button type="button" id="mKo">Tam masayı aç</button></div>
+        <div class="ma" id="mMa"><label class="mt"><span id="mTv">Tempo</span><input type="range" id="mT" min="-8" max="8" step="0.1" value="0" aria-label="Tempo, ikisi birlikte"></label><button type="button" id="mRec" hidden>Kaydet</button></div>
+        <div class="cl" id="mCl"><button type="button" id="mDn">Geçiş çalış</button><button type="button" id="mKo">Tam masa</button></div>
         <div class="ku" id="mKu" role="group" aria-label="Kulaklıkta ne duyulsun"></div>
       </div>
       <div class="dk" id="dk1"></div>
     </div>
   </div>
   <div class="mb">
-    <div class="mh"><h2>Şarkıların</h2><div class="row"><button type="button" id="mAdd" class="hot">Şarkı ekle</button><button type="button" id="mKl">Klasör ekle</button><button type="button" id="mE" hidden>Düzenle</button><button type="button" id="gB">A x B dosyası yap</button><button type="button" id="gZ">Miks dosyası yap</button></div></div>
-    <p id="mN" role="status"></p>
-    <label class="find"><span class="vh">Şarkılarında ara</span><input id="mQ" type="search" placeholder="Şarkılarında ara" autocomplete="off" spellcheck="false"></label>
+    <div class="mh"><h2>Şarkıların <em id="mSay"></em></h2><div id="mGr" role="radiogroup" aria-label="Hangi şarkılar"></div>
+      <label class="find"><span class="vh">Şarkılarında ara</span><input id="mQ" type="search" placeholder="Ara" autocomplete="off" spellcheck="false"></label>
+      <div class="row"><button type="button" id="mDiz" hidden>Kabin dizsin</button><button type="button" id="mAdd" class="hot">Şarkı ekle</button><button type="button" id="mKl">Klasör ekle</button><details id="mDg"><summary>Diğer</summary><div><button type="button" id="mE" hidden>Şarkı sil</button><button type="button" id="gB">A x B dosyası yap</button><button type="button" id="gZ">Miks dosyası yap</button></div></details></div></div>
+    <p id="mN" role="status"></p><div class="prog" id="mP" hidden><i></i></div>
+    <div id="mKay">
+    <div id="mH"></div>
     <ul id="mL"></ul>
+    <p id="mBos" hidden></p>
     <details class="yrd"><summary>Nasıl kullanılır?</summary>
       <ol>
-        <li><b>Kolay masa</b>: iki iş yaparsın. Vakti gelince öbür şarkıyı çal, sonra kolu ona çek. Basları ve kolun başlangıç yerini Kabin ayarlar. Alışınca <b>Tam masayı aç</b>: düğmeler, loop, işaret ve efektler gelir.</li>
-        <li><b>Geçiş çalış</b>: şarkının sonunu beklemezsin, geçişe on saniye kala başlar. Bitince nasıl olduğunu yazar, <b>Bir daha</b>’ya basıp tekrar edersin.</li>
-        <li><b>Üstteki sayaç</b> geçişe kaç saniye kaldığını ve o an ne yapacağını söyler. Sarı olunca yanındaki düğmeye bas ya da ışığı yanan düğmeyi masada kendin kullan. Geçiş bitince ne kadar tutturduğunu yazar.</li>
-        <li><b>Kabin geçirsin</b>: geçişi o yapar. <b>Arka arkaya çal</b>: bütün şarkılarını en iyi uyan sıraya dizer, hepsini kendi geçer.</li>
+        <li><b>Şarkı ekle</b> ya da <b>Klasör ekle</b>: yüzlerce şarkıyı birden seçebilirsin. Her birinin temposu ve tonu bir kez ölçülür, bu sürerken çalmaya başlayabilirsin.</li>
+        <li><b>Hepsini çal</b>: bütün şarkılarını en iyi uyan sıraya dizer ve art arda çalar. Her geçişi o iki şarkıya göre ayarlar. <b>Şimdi geç</b> beklemeden geçer, <b>Başkası</b> sıradakini değiştirir.</li>
+        <li><b>Listede 1 ve 2</b>: şarkıyı o deck'e koyar. Çalan deck'e bırakırsan öbürüne gider. Yeni şarkı konunca geçiş hemen ona göre ayarlanır. Bilgisayarda çift tıklamak ya da sürüklemek de olur.</li>
+        <li><b>Sıra senin</b>: şarkıyı basılı tutup yukarı aşağı sürükle, istediğin yere bırak. En üste koyduğun sıradaki şarkı olur. <b>Hepsini çal</b> senin sıranla gider, geçişleri Kabin ayarlar. <b>Kabin dizsin</b> dersen en iyi uyan sıraya döner, kendi sıran saklanır.</li>
+        <li><b>Öne al</b>: şarkıyı sıradaki yapar. Liste başlıklarına basınca BPM'e, tona ya da ada göre dizilir. O haldeyken bir şarkıyı sürüklersen gördüğün sıra senin sıran olur.</li>
+        <li><b>Kendin geçmek istersen</b>: vakti gelince öbür şarkıyı çal, sonra kolu ona çek. Basları Kabin ayarlar. Alışınca <b>Tam masa</b>'yı aç: düğmeler, loop, işaret ve efektler gelir.</li>
+        <li><b>Üstteki sayaç</b> geçişe kaç saniye kaldığını ve ne yapacağını söyler. Sarı olunca yanındaki düğmeye bas. <b>Kabin geçirsin</b> dersen o geçişi o yapar.</li>
+        <li><b>Geçiş çalış</b>: şarkının sonunu beklemezsin, geçişe on saniye kala başlar. Bitince nasıl olduğunu yazar.</li>
         <li><b>Söz önden</b>: kulüpte en çok tutan geçiş. <b>Sustur</b>’a basarsın, çalan şarkının önce davulu, sonra bası gider. Boşlukta yeni şarkının sözü tek başına girer. <b>Vur</b>’a basınca müziği bütün gücüyle gelir. Vur’a geç basarsan söz o kadar uzar, yine ölçü başında vurur. Vuracağı yeri değiştirmek için sıradaki şarkının dalgasına bas.</li>
         <li><b>Öbür geçişler</b>: <b>Uzun</b> iki şarkıyı 8 ölçü birlikte çalar. <b>Kısa</b> 4 ölçüde geçer. <b>Yankı</b> gideni yankıyla bitirir, en kolayı budur. <b>Kabin seçsin</b> dersen iki şarkıya bakıp karar verir.</li>
         <li><b>Setup</b>: sağ üstte. DJ aletini bağlar, sıradaki şarkıyı kulaklıkta dinletir.</li>
-        <li><b>Söz 1 x Müzik 2</b>: birinin sözünü öbürünün müziğine canlı bindirir. Dosyasını istersen <b>A x B dosyası yap</b>.</li>
+        <li><b>Söz 1 x Müzik 2</b>: birinin sözünü öbürünün müziğine canlı bindirir. Dosyasını istersen <b>Diğer</b>'den <b>A x B dosyası yap</b>.</li>
         <li><b>Söz, Davul, Bas, Melodi</b>: üstüne basınca o parça susar ya da geri gelir. Altındaki <b>Sadece</b>'ye basınca yalnız onu duyarsın.</li>
         <li><b>Plak</b>: tutup çevirince scratch yapar, bırakınca şarkı vuruşunda sürer.</li>
         <li><b>Loop</b>: 4'e basınca o 4 vuruş döner, bir daha basınca devam eder. Alt sıradakiler bastığın sürece döner.</li>
@@ -117,6 +126,7 @@
       <p class="kis">Klavye: <b>A</b> ve <b>J</b> çalar, <b>Z X C V</b> ve <b>B N M Ö</b> söz, davul, bas, melodi (<b>Shift</b> ile sadece o), <b>1 2 3 4 Q W E R</b> ve <b>7 8 9 0 U I O P</b> pedler, <b>S D</b> ve <b>K L</b> loop boyu, <b>ok tuşları</b> geçiş kolu, <b>boşluk</b> sayacın düğmesi, <b>G</b> Kabin geçirsin.</p>
       <p class="kis2">Parçaları ayıran yapay zekâ bu cihazda çalışır, şarkın hiçbir yere gönderilmez. Model: <a href="https://github.com/deezer/spleeter" target="_blank" rel="noopener">Spleeter</a>, motor: <a href="https://github.com/microsoft/onnxruntime" target="_blank" rel="noopener">ONNX Runtime Web</a>.</p>
     </details>
+    </div>
   </div>
   <input type="file" id="klasor" webkitdirectory multiple hidden>
 </section>

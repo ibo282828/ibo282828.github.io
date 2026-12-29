@@ -56,7 +56,7 @@ const deckNo = (x, p) => x.d === 'port' ? p.deck : x.d;
 const secili = () => { const L = [...document.querySelectorAll('#mL li')].filter(li => !li.classList.contains('var') && li.querySelector('.koy:not(:disabled)')); return { L, li: L.find(l => l.dataset.t === gezId) || null }; };
 function gez(n) { const { L, li } = secili(); if (!L.length) return; const i = li ? clamp(L.indexOf(li) + n, 0, L.length - 1) : n > 0 ? 0 : L.length - 1; gezId = L[i].dataset.t; gezBoya(true); }
 function gezBoya(git) { for (const l of document.querySelectorAll('#mL li')) { const v = l.dataset.t === gezId; l.classList.toggle('gz', v); if (v && git) l.scrollIntoView({ block: 'nearest' }); } }
-function koy(d) { const { L, li } = secili(), x = li || L[0]; if (!x) return toast('Listede konacak şarkı yok.'); if (gezId) $('mW').scrollIntoView({ block: 'nearest' }); gezId = ''; gezBoya(); M.yukle(d.no, x.dataset.t); }
+function koy(d) { const { L, li } = secili(), x = li || L[0]; if (!x) return toast('Listede konacak şarkı yok.'); if (gezId) $('mW').scrollIntoView({ block: 'nearest' }); gezId = ''; gezBoya(); M.koy(d.no, x.dataset.t); }
 /* Alet kolu ekrandakinden farklı yerdeyse ses sıçramasın: kol ekrandaki değere uğrayınca devralır. İlk harekette alet esastır. */
 function kavra(k, v, simdiki, esik = 0.05) {
   const e = uy[k], x = uy[k] = { v, tut: true }; if (!e) return true; if (e.tut && Math.abs(e.yaz - simdiki) < 0.02 || Math.abs(v - simdiki) < esik || (e.v - simdiki) * (v - simdiki) <= 0) return true;
@@ -65,7 +65,7 @@ function kavra(k, v, simdiki, esik = 0.05) {
 function kolVer(k, v, simdiki, yaz) { if (!kavra(k, v, simdiki)) return; yaz(v); uy[k].yaz = v; }
 const sifir = v => Math.abs(v) < 0.04 ? 0 : v;
 const IS = {
-  cal: d => M.cal(d), geriSar: d => M.geriSar(d), sync(d) { if (!d.t || !d.on && M.sur.cal.has(d.t.id)) { M.siraKur(); const id = M.sur.sira[0]; return id ? M.yukle(d.no, id) : koy(d); } toast(d.sync ? 'Tempo zaten eşli, vuruşlar kilitli.' : 'Bu ikisinin temposu birbirine uzak, eşlenmez.', 2200); },
+  cal: d => M.cal(d), geriSar: d => M.geriSar(d), sync(d) { if (!d.t || !d.on && M.sur.cal.has(d.t.id)) { M.siraKur(); const id = M.sur.sira[0]; return id ? M.koy(d.no, id) : koy(d); } toast(d.sync ? 'Tempo zaten eşli, vuruşlar kilitli.' : 'Bu ikisinin temposu birbirine uzak, eşlenmez.', 2200); },
   cue(d) { if (!d.b) return M.cal(d); if (d.on) { M.dur(d); d.pos0 = d.cu != null && d.cuT === d.t.id ? d.cu : d.bas; return M.boya(); } d.cu = d.pos0; d.cuT = d.t.id; toast('Başlangıç burası oldu.', 1500); },
   basa(d) { if (d.b) M.git(d, d.bas); }, loopBas: d => M.loopBas(d), loopSon: d => M.loopSon(d), loop4: d => d.loop ? M.loopCik(d) : M.loop(d, 4), loopN: (d, x) => M.loop(d, x.n), yari: d => M.loopBoy(d, 0.5), kat: d => M.loopBoy(d, 2), atla: (d, x) => M.atla(d, x.n),
   yukle: koy, kulak: d => kulakBas(d), mod(d, x) { d.amod = x.m; d.amodI = x.i; if (x.m !== 'parca') M.modSec(d, x.m); M.sec = d.no; M.boya(); },
