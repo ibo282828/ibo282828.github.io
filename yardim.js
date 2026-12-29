@@ -8,27 +8,25 @@ const dokunmatik = matchMedia('(hover:none)');
 const deck = e => e.closest('#dk1,#mx1') ? 1 : 0, satir = e => { const li = e.closest('.mr'); return li && li.dataset.t; }, sari = (a, b) => e => deck(e) ? b : a;
 const A = [
   ['#mS', () => M.sur.on ? 'Hepsi çalıyor' : 'Hepsini çal', () => M.sur.on ? 'Şarkılar sırayla gidiyor. Basarsan çalan şarkı sürer, gerisi sana kalır.' : 'Listeyi baştan sona art arda çalar, bütün geçişleri Kabin yapar.'],
-  ['#mG', 'Kabin geçirsin', 'Bu geçişi baştan sona Kabin yapar, sen izlersin. Sonrakiler yine senin.', 'G'],
-  ['#mTz [data-v=kabin]', 'Kabin seçsin', 'İki şarkıya bakar, en uygun geçişi seçer. Kararsızsan bu kalsın.'],
-  ['#mTz [data-v=soz]', 'Söz önden', 'Çalan şarkı susar, yenisi önce sözüyle girer, sonra bütün müziğiyle vurur. Kulüpte en çok tutan geçiş.'],
-  ['#mTz [data-v=uzun]', 'Uzun geçiş', 'İki şarkı 8 ölçü birlikte çalar. Birbirine uyan şarkılarda en güzeli.'],
-  ['#mTz [data-v=kisa]', 'Kısa geçiş', 'İki şarkı 4 ölçü birlikte çalar. Çabuk geçmek istediğinde.'],
-  ['#mTz [data-v=yanki]', 'Yankıyla geçiş', 'Giden şarkı yankılanıp kaybolur, yenisi tam vuruşta başlar. Uymayan şarkılarda en güvenlisi.'],
+  ['#mG', () => $('mG').textContent, 'Sıradaki şarkıya şimdi geçer. Girişi, basları ve kolu Kabin ayarlar.', 'G'],
+  ['#mTz button', e => M.TARZ[e.dataset.v][0], e => `${M.TARZ[e.dataset.v][1]} ${M.TARZ[e.dataset.v][2]}`], ['#mTa,#mTb', 'Geçiş nasıl olsun?', 'Bir şarkıdan öbürüne nasıl geçileceğini buradan seçersin.'],
   ['#mSx', 'Başka şarkı', 'Sıradaki şarkıyı atlar, yerine en iyi uyan başka bir şarkı koyar.'],
   ['#mSb', 'Her şarkı ne kadar çalsın?', 'Yalnız nakaratı, iki dakikası ya da tamamı.'],
-  ['.xf', 'Geçiş kolu', 'Soldayken yalnız 1, sağdayken yalnız 2 duyulur. Ortada ikisi birden çalar.', '← →'],
-  ['#kcO', () => $('kcO').textContent, 'Şu an yapman gereken şey. Sarı olunca tam vaktidir.', 'boşluk'],
+  ['.xf', 'Geçiş kolu', () => M.kolay ? 'Elinle geçmek istersen öbür tarafa çek. Geri çekersen vazgeçersin.' : 'Soldayken yalnız 1, sağdayken yalnız 2 duyulur. Ortada ikisi birden çalar.', '← →'],
+  ['#kcN button', e => (e.querySelector('b') || e).textContent, 'Şarkının geçişe en uygun yeri. Seçersen orada kendi geçer, bir daha basarsan seçim kalkar.'],
+  ['#kcN', 'Nerede geçsin', 'Kırmızı yerler geçişe en uygun olanlar.'],
+  ['#kcO', () => $('kcO').textContent, () => !M.kolay ? 'Şu an yapman gereken şey. Sarı olunca tam vaktidir.' : $('kcO').textContent === 'Vazgeç' ? 'Geçişi iptal eder, çalan şarkı sürer.' : $('kcO').textContent === 'Geri dön' ? 'Eski şarkıya döner, yenisi susar.' : /geç/i.test($('kcO').textContent) ? 'İstediğin an bas. Erken de olsa geç de olsa denk gelir.' : 'Sıradaki iş bu.', 'boşluk'],
   ['#kc', 'Geçiş yardımcısı', 'Geçişe ne kadar kaldığını ve ne yapacağını söyler. Buraya bakman yeter.'],
-  ['#mW', 'Dalgalar', 'Üstteki 1, alttaki 2. Beyaz çizgi şu an duyduğun yer, dik çizgiler vuruşlar. Sürüklersen şarkı ileri geri gider.'],
-  ['.mc', e => `Deck ${deck(e) + 1}: çal ya da durdur`, 'Vuruşu bekleyip öbür şarkıyla aynı anda girer, elle denk getirmen gerekmez.', sari('A', 'J')],
+  ['#mW', 'Dalgalar', 'Üstteki 1, alttaki 2. Beyaz çizgi şu an duyduğun yer. Sürüklersen şarkı ileri geri gider.'],
+  ['.mc', e => `Deck ${deck(e) + 1}: çal ya da durdur`, () => M.kolay && M.D.some(d => d.on) ? 'Çalmayan tarafa basarsan ona geçer, çalana basarsan durur.' : 'Şarkıyı çalar. Öbür şarkı çalıyorsa onunla aynı vuruşta başlar.', sari('A', 'J')],
   ['.oz', 'Şarkının tamamı', 'İstediğin yere bas, oradan çalar. Kırmızı bölüm geçişin yapılacağı yer.'],
   ['.pl', 'Plak', 'Tutup çevirince scratch yapar. Bırakınca şarkı vuruşunda sürer.'],
   ['.pz .sd', e => `Yalnız ${parca(e)}`, 'Öbür parçaları susturur, yalnız bunu duyarsın. Bir daha basınca hepsi döner.'],
   ['.pz button', e => parca(e)[0].toLocaleUpperCase('tr') + parca(e).slice(1), e => `Basınca ${{ söz: 'sanatçının sesi', davul: 'davul', bas: 'bas', melodi: 'melodi' }[parca(e)]} susar, bir daha basınca geri gelir.${small ? '' : ' Shift ile basarsan yalnız onu duyarsın.'}`],
-  ['.dh', 'Deck', 'Bu tarafta duran şarkı. Hızı (BPM), tonu ve kalan süresi burada yazar. Listeden buraya sürükleyebilirsin.'],
-  ['#mDn', 'Geçiş çalış', 'Şarkının sonunu beklemeden geçiş denersin: on saniye kala başlar, bitince nasıl olduğunu yazar.'],
+  ['.dh', 'Deck', 'Bu tarafta duran şarkı. Listeden buraya sürükleyebilirsin.'],
+  ['#mDn', 'Geçiş çalış', 'Şarkının sonunu beklemeden geçiş denersin, güzel yere on saniye kala başlar.'],
   ['#mRec', 'Kaydet', 'Çaldığını baştan sona kaydeder. Durdurunca dosyasını indirirsin.'],
-  ['#mKo', () => M.kolay ? 'Tam masa' : 'Kolay masa', () => M.kolay ? 'Tiz, orta, bas düğmelerini, loop’u, işaretleri ve efektleri açar. Alışınca dene.' : 'Az düğmeli hale döner. Kabin baslara kendisi bakar.'],
+  ['#mKo', () => M.kolay ? 'Tam masa' : 'Kolay masa', () => M.kolay ? 'Bütün düğmeleri açar: loop, efekt, tiz ve bas. Alışınca dene.' : 'Az düğmeli hale döner.'],
   ['#mU', 'Setup', 'Pioneer gibi bir DJ aletini bağlar, sıradaki şarkıyı kulaklığında dinletir.'],
   ['#dj', 'DJ adın', 'Miks dosyalarının ve videoların üstünde görünür.'],
   ['#mAdd', 'Şarkı ekle', 'Cihazındaki şarkı dosyalarını seç. Yüzlercesini birden seçebilirsin, hiçbiri internete gönderilmez.'],
@@ -39,8 +37,8 @@ const A = [
   ['#mDg summary', 'Diğer', 'Şarkı silmek, iki şarkıyı tek dosyada birleştirmek ya da bütün seti MP3 yapmak için.'],
   ['#mDiz', () => $('mDiz').textContent, () => M.sur.elle ? 'Şarkıları en iyi uyan sıraya dizer. Kendi sıran saklanır, geri dönebilirsin.' : 'Elinle dizdiğin sıraya geri döner.'],
   ['#mGr [data-g=hep]', 'Hepsi', 'Bütün şarkıların, çalınacakları sırayla.'], ['#mGr [data-g=sira]', 'Sırada', 'Daha çalmamış olanlar, çalınacakları sırayla.'], ['#mGr [data-g=caldi]', 'Çaldı', 'Bu gece çaldıkların. Listeyi kopyalayıp paylaşabilirsin.'], ['#mGr [data-g=uyan]', 'Uyanlar', 'Şu an çalana en iyi uyan şarkılar, en uyumlusu üstte.'],
-  ['#ozY', 'Setinin özeti', 'Şarkıların toplam süresi ve birbirine zor oturan geçişlerin sayısı. Zor olanları Kabin yankıyla geçer, belli olmaz.'],
-  ['#ozD', 'Zor geçişleri düzelt', 'Senin sıranı korur, yalnız kötü oturan şarkıları daha iyi bir yere kaydırır. Geri alabilirsin.'],
+  ['#ozY', 'Setinin özeti', 'Toplam süre ve birbirine zor oturan şarkıların sayısı. Kabin onları yankıyla geçer.'],
+  ['#ozD', 'Zor geçişleri düzelt', 'Yalnız kötü oturan şarkıların yerini değiştirir. Geri alabilirsin.'],
   ['#ozT', 'Kısa tur', 'Bir dakikada masayı gezdirir.'],
   ['#ozK', 'Listeyi kopyala', 'Çaldığın şarkıları sırasıyla kopyalar. Mesajına ya da paylaşımına yapıştırırsın.'],
   ['#mH .h5', 'Ton', 'Şarkının müzikal rengi. Sayılar aynıysa ya da yan yanaysa iki şarkı birbirine yakışır.'], ['#mH .h4', 'BPM', 'Dakikadaki vuruş, yani hız. Yakın sayılar kolay birleşir.'], ['#mH .h7', () => $('mH').children[7].textContent, 'Şarkının kendinden öncekine ne kadar yakıştığı. Hız ve tona bakar.'],
@@ -63,7 +61,7 @@ const ip = $('ipc'); let ipT = 0, ipE = null, ipZ = 0, basE = null, basX = -99, 
 function konum(k, r) { const g = k.getBoundingClientRect(), alt = r.bottom + 10 + g.height < innerHeight - 6; k.style.left = Math.max(8, Math.min(r.left + r.width / 2 - g.width / 2, innerWidth - g.width - 8)) + 'px'; k.style.top = (alt ? r.bottom + 10 : Math.max(8, r.top - g.height - 10)) + 'px'; }
 function ipAc(x) { ipE = x.e; ip.replaceChildren(el('b', { textContent: x.b }), x.k && !small ? el('kbd', { textContent: x.k }) : '', el('span', { textContent: x.c })); ip.hidden = false; konum(ip, x.e.getBoundingClientRect()); }
 function ipKapat() { clearTimeout(ipT); if (!ip.hidden) ipZ = performance.now(); ip.hidden = true; ipE = null; }
-document.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse' || !acik || !M.acik || anlat || e.buttons || !$('mnu').hidden || turN >= 0) return; const x = bul(e.target); if (!x || x.e.matches('.mr')) { basE = null; return ipKapat(); } if (x.e === basE || Math.hypot(e.clientX - basX, e.clientY - basY) < 6) return; basE = null; if (x.e === ipE) return; const hizli = performance.now() - ipZ < 250 || !ip.hidden; ipKapat(); ipT = setTimeout(() => { const y = bul(e.target); if (y && y.e.isConnected && y.e !== basE) ipAc(y); }, x.e.closest('#mL') ? 900 : hizli ? 90 : 550); });
+document.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse' || !acik || !M.acik || anlat || e.buttons || !$('mnu').hidden || turN >= 0) return; const x = bul(e.target); if (!x || x.e.matches('.mr,#mTz button')) { basE = null; return ipKapat(); } if (x.e === basE || Math.hypot(e.clientX - basX, e.clientY - basY) < 6) return; basE = null; if (x.e === ipE) return; const hizli = performance.now() - ipZ < 250 || !ip.hidden; ipKapat(); ipT = setTimeout(() => { const y = bul(e.target); if (y && y.e.isConnected && y.e !== basE) ipAc(y); }, x.e.closest('#mL') ? 900 : hizli ? 90 : 550); });
 document.addEventListener('pointerdown', e => { const x = bul(e.target); basE = x && x.e; basX = e.clientX; basY = e.clientY; }, true); for (const [n, h] of [['pointerdown', document], ['keydown', document], ['wheel', document], ['dragstart', document]]) h.addEventListener(n, ipKapat, { passive: true, capture: true }); document.documentElement.addEventListener('mouseleave', ipKapat);
 
 /* ---------- telefonda: "dokun, anlatayım". Açıkken düğmeler iş yapmaz, kendini anlatır. ---------- */
@@ -77,8 +75,9 @@ const TUR = [
   [() => 'mAdd', 'Şarkılarını ekle', 'Cihazındaki dosyaları seç, 200 şarkı da olur. Hızlarını ve tonlarını Kabin ölçer.'],
   [() => 'mL', 'Sırayı kur', small ? 'Kabin en iyi uyan sıraya dizer. Beğenmezsen şarkıyı basılı tutup sürükle. Dokunursan menüsü açılır.' : 'Kabin en iyi uyan sıraya dizer. Beğenmezsen şarkıyı tutup sürükle. Sağ tıklarsan menüsü açılır.'],
   [() => 'mS', 'Hepsini çal', 'Şarkılar art arda gider, geçişleri Kabin yapar. İstersen hiçbir şeye dokunma.'],
-  [() => 'kc', 'Gözün burada olsun', 'Geçişe kaç saniye kaldığını ve sıradaki işi burası söyler. Düğmesi sarı olunca basarsan geçişi sen yapmış olursun.'],
-  [() => 'mDn', 'Elini alıştır', 'Geçiş çalış, seni bir geçişin on saniye öncesine götürür. İstediğin kadar tekrar et.'],
+  [() => 'kc', 'Tek düğme: Geç', 'İstediğin an bas, erken de olsa geç de olsa denk gelir. Şarkının en güzel geçiş yerleri de burada yazar.'],
+  [() => 'mTz', 'Geçiş nasıl olsun?', 'Yavaş mı, hızlı mı, yankılı mı? Seçince ne olacağı altında yazar. Kararsızsan Otomatik kalsın.'],
+  [() => 'mDn', 'Elini alıştır', 'Geçiş çalış, seni güzel bir yerin on saniye öncesine götürür. Erken bas, geç bas, dene.'],
   [() => 'yY', 'Takılırsan', small ? 'Buradaki Dokun, anlatayım’ı aç, sonra merak ettiğin düğmeye dokun.' : 'Fareyi bir düğmenin üstünde beklet, ne işe yaradığı yazar. Gerisi burada.'],
 ]; let turN = -1; const tk = $('tur'), th = $('turH');
 function turKonum() { if (turN < 0) return; const e = $(TUR[turN][0]()); if (!e || !e.getClientRects().length) return; let r = e.getBoundingClientRect(); if (r.height > 260) r = new DOMRect(r.left, Math.max(r.top, 0), r.width, Math.min(200, innerHeight - Math.max(r.top, 0) - 20)); th.style.cssText = `left:${r.left - 6}px;top:${r.top - 6}px;width:${r.width + 12}px;height:${r.height + 12}px`; konum(tk, r); }
