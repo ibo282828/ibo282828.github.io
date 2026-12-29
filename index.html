@@ -85,7 +85,7 @@
       <div class="mk" aria-label="Mikser">
         <div class="gc"><button type="button" id="mG">Kabin geçirsin</button><button type="button" id="mS" data-alt="Listen baştan sona kendi çalar" aria-pressed="false">Hepsini çal</button></div>
         <div class="tzk"><p class="tzb" id="mTb">Geçiş nasıl olsun?</p><div class="tz" id="mTz" role="radiogroup" aria-labelledby="mTb" aria-describedby="mTa"></div><p class="ack" id="mTa"></p></div>
-        <div class="sr" id="mSr" hidden><p><span>Sırada</span><b id="mSn"></b><em id="mSk"></em></p><button type="button" id="mSx">Başka şarkı</button><select id="mSb" aria-label="Her şarkıdan ne kadar çalsın"></select></div>
+        <div class="sr" id="mSr" hidden><p><span>Sırada</span><b id="mSn"></b><em id="mSk"></em></p><button type="button" id="mSx">Başka şarkı</button><select id="mSb" aria-label="Şarkılar ne kadar çalsın" aria-describedby="mSa"></select><p class="ack" id="mSa"></p></div>
         <div class="ek"><div id="mx0"></div><div id="mx1"></div></div>
         <label class="xf"><b style="--c:#ffe94a">1</b><input type="range" id="mxf" min="-1" max="1" step="0.01" value="0" aria-label="Geçiş kolu: sola 1, sağa 2"><b style="--c:#8fd6ff">2</b><span class="ack">Elinle geçmek istersen öbür tarafa çek.</span></label>
         <div class="cb" role="group" aria-label="Canlı birleştir"><button type="button" id="mV0" aria-pressed="false">Söz 1 x Müzik 2</button><button type="button" id="mV1" aria-pressed="false">Müzik 1 x Söz 2</button></div>
@@ -201,13 +201,23 @@
   <div class="suk">
     <div class="sub"><h2 id="yrdH">Yardım</h2><button type="button" id="yrdX">Kapat</button></div>
     <div class="yrh"><button type="button" id="yrdK"><b>Kısa tur</b><span>Bir dakikada bütün masa</span></button><button type="button" id="yrdD"><b>Dokun, anlatayım</b><span>Merak ettiğin düğmeye dokun</span></button></div>
+    <label class="yrt"><input type="checkbox" id="yrdO"><span>Şarkı çalarken öneri göster</span></label>
     <label class="yrt"><input type="checkbox" id="yrdT"><span>Fareyi üstünde bekletince düğmeleri anlat</span></label>
     <details name="yk" open><summary>İlk setini çal</summary>
       <ol>
         <li><b>Şarkı ekle</b> ya da <b>Klasör ekle</b>. Yüzlercesini birden seçebilirsin.</li>
         <li><b>Hepsini çal</b>. Şarkılar art arda gider, geçişleri Kabin yapar.</li>
         <li>Beklemek istemezsen <b>Şimdi geç</b>, sıradakini beğenmezsen <b>Başka şarkı</b>.</li>
-      </ol></details>
+      </ol>
+      <p class="kis2">Nerede geçeceğini kulüpteki gibi seçer. Setin başında şarkılar uzun çalar, ortam ısınır. Sonra nakarat çalar çalmaz ortada geçer, geçişler hızlanır. Arada bir şarkıyı uzun bırakıp nefes aldırır.</p></details>
+    <details name="yk"><summary>Yeşil yanan düğme: öneriler</summary>
+      <ul>
+        <li>Şarkı çalarken Kabin şarkıya bakar, güzel bir an gelince düğmeyi <b>yeşil</b> yakar: “Bası kapat”, “Sözü kapat, kalabalık söylesin” gibi.</li>
+        <li>Yeşil düğmeye bas. Erken bassan da tam yerinde olur.</li>
+        <li>Birkaç saniye sonra geri açmanı söyler. Unutursan Kabin açar.</li>
+        <li>İstemezsen basma, şarkı olduğu gibi sürer.</li>
+        <li>Ses kısık ya da bir düğme kapalı kalırsa onu da hatırlatır.</li>
+      </ul></details>
     <details name="yk"><summary>Tek tuşla geç</summary>
       <ul>
         <li><b>Geç</b>’e istediğin an bas. Erken de bassan geç de bassan denk gelir.</li>
@@ -310,11 +320,13 @@
     </div>
   </div>
 </div>
+<div id="onr" role="region" aria-label="Öneri" hidden><b id="onS" aria-hidden="true"></b><p aria-live="polite"><b id="onI"></b><span id="onA"></span></p><button type="button" id="onY">Yap<kbd aria-hidden="true">Y</kbd></button><button type="button" id="onX" aria-label="Bu öneriyi geç">×</button></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="dsp.js"></script>
 <script src="mix.js"></script>
 <script src="katalog.js"></script>
 <script src="yt.js"></script>
+<script src="oneri.js"></script>
 <script src="masa.js"></script>
 <script src="setup.js"></script>
 <script src="sarki.js"></script>

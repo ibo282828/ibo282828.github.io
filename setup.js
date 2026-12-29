@@ -144,7 +144,7 @@ function surgu(x, d, k, q) {
 const PAR = { cal: d => d.on ? 1 : 0, cue: d => d.b && !d.on ? 1 : 0, sync: d => d.b && d.sync ? 1 : 0, kulak: d => KU.d[d.no] ? 1 : 0, kulakAna: () => KU.ana ? 1 : 0, loopBas: d => d.im != null ? 2 : d.loop ? 1 : 0, loop: d => d.loop ? 1 : 0, dolu: d => d.b ? 1 : 0, sur: () => M.sur.on ? 1 : 0, oto: () => M.oto ? 1 : 0, yap: () => $('kc').classList.contains('simdi') ? 2 : 0 };
 let yan = 0, simdiki = [];
 function isik(d, ad, i, m) {
-  if (ad === 'mod') return (d.amodI != null ? d.amodI : 0) === i ? 1 : 0; if (ad === 'ped') { if (!d.b) return 0; if (m === 'parca') return i < 4 ? (d.pk[i] ? 1 : 0) : d.pk.filter(Boolean).length === 1 && d.pk[i & 3] ? 1 : 0; if (m === 'isaret') return i < 7 ? (d.isr[i] ? 1 : 0) : M.sil ? 2 : 0; if (m === 'loop') return i < 4 ? (d.loop && d.loop.l === [1, 4, 8, 16][i] ? 1 : 0) : 0; return 0; }
+  if (ad === 'mod') return (d.amodI != null ? d.amodI : 0) === i ? 1 : 0; if (ad === 'ped') { if (!d.b) return 0; if (m === 'parca') return i < 4 && M.oneri.yanar(d, i) ? 2 : i < 4 ? (d.pk[i] ? 1 : 0) : d.pk.filter(Boolean).length === 1 && d.pk[i & 3] ? 1 : 0; if (m === 'isaret') return i < 7 ? (d.isr[i] ? 1 : 0) : M.sil ? 2 : 0; if (m === 'loop') return i < 4 ? (d.loop && d.loop.l === [1, 4, 8, 16][i] ? 1 : 0) : 0; return 0; }
   const v = PAR[ad](d); return v || !(ad === 'cal' && simdiki.includes(d.no)) ? v : 2;
 }
 function isikla() {

@@ -11,7 +11,8 @@ const A = [
   ['#mG', () => $('mG').textContent, 'Sıradaki şarkıya şimdi geçer. Girişi, basları ve kolu Kabin ayarlar.', 'G'],
   ['#mTz button', e => M.TARZ[e.dataset.v][0], e => `${M.TARZ[e.dataset.v][1]} ${M.TARZ[e.dataset.v][2]}`], ['#mTa,#mTb', 'Geçiş nasıl olsun?', 'Bir şarkıdan öbürüne nasıl geçileceğini buradan seçersin.'],
   ['#mSx', 'Başka şarkı', 'Sıradaki şarkıyı atlar, yerine en iyi uyan başka bir şarkı koyar.'],
-  ['#mSb', 'Her şarkı ne kadar çalsın?', 'Yalnız nakaratı, iki dakikası ya da tamamı.'],
+  ['#mSb,#mSa', 'Şarkılar ne kadar çalsın?', 'Kabin’e bırakırsan önce ortamı ısıtır, sonra şarkıları nakarattan sonra değiştirir.'],
+  ['#onY', () => $('onY').firstChild.textContent, 'Önerilen hareketi yapar. Erken bassan da tam yerinde olur.', 'Y'], ['#onX', 'Bu öneriyi geç', 'Öneriyi kapatır. Hiç istemezsen Yardım’dan kapatırsın.'], ['#onr', 'Öneri', 'Şarkının güzel bir anı geliyor. İstersen yap, istemezsen kendi kaybolur.'],
   ['.xf', 'Geçiş kolu', () => M.kolay ? 'Elinle geçmek istersen öbür tarafa çek. Geri çekersen vazgeçersin.' : 'Soldayken yalnız 1, sağdayken yalnız 2 duyulur. Ortada ikisi birden çalar.', '← →'],
   ['#kcN button', e => (e.querySelector('b') || e).textContent, 'Şarkının geçişe en uygun yeri. Seçersen orada kendi geçer, bir daha basarsan seçim kalkar.'],
   ['#kcN', 'Nerede geçsin', 'Kırmızı yerler geçişe en uygun olanlar.'],
@@ -74,7 +75,7 @@ const YUT = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', '
 const TUR = [
   [() => 'mAdd', 'Şarkılarını ekle', 'Cihazındaki dosyaları seç, 200 şarkı da olur. Hızlarını ve tonlarını Kabin ölçer.'],
   [() => 'mL', 'Sırayı kur', small ? 'Kabin en iyi uyan sıraya dizer. Beğenmezsen şarkıyı basılı tutup sürükle. Dokunursan menüsü açılır.' : 'Kabin en iyi uyan sıraya dizer. Beğenmezsen şarkıyı tutup sürükle. Sağ tıklarsan menüsü açılır.'],
-  [() => 'mS', 'Hepsini çal', 'Şarkılar art arda gider, geçişleri Kabin yapar. İstersen hiçbir şeye dokunma.'],
+  [() => 'mS', 'Hepsini çal', 'Şarkılar art arda gider, geçişleri Kabin yapar. Çalarken bir düğme yeşil yanarsa bas, güzel bir an geliyordur.'],
   [() => 'kc', 'Tek düğme: Geç', 'İstediğin an bas, erken de olsa geç de olsa denk gelir. Şarkının en güzel geçiş yerleri de burada yazar.'],
   [() => 'mTz', 'Geçiş nasıl olsun?', 'Yavaş mı, hızlı mı, yankılı mı? Seçince ne olacağı altında yazar. Kararsızsan Otomatik kalsın.'],
   [() => 'mDn', 'Elini alıştır', 'Geçiş çalış, seni güzel bir yerin on saniye öncesine götürür. Erken bas, geç bas, dene.'],
@@ -86,8 +87,8 @@ $('turI').onclick = () => turGit(turN + 1); $('turX').onclick = () => turGit(-1)
 const tur = () => { kapat(); M.gorHep(); yaz('kabin-tur', '1'); turGit(0); };
 
 /* ---------- yardım sayfası ---------- */
-const Y = $('yrd'); let once = null; function ac() { once = document.activeElement; Y.hidden = false; $('yrdT').checked = acik; $('yrdT').parentNode.hidden = dokunmatik.matches; $('yrdD').hidden = !dokunmatik.matches && !small; $('yrdX').focus({ preventScroll: true }); Y.scrollTop = 0; } function kapat() { if (Y.hidden) return; Y.hidden = true; if (once && once.isConnected) once.focus({ preventScroll: true }); once = null; }
-$('yY').onclick = ac; $('yrdX').onclick = kapat; Y.addEventListener('click', e => { if (e.target === Y) kapat(); }); $('yrdK').onclick = tur; $('yrdD').onclick = () => { kapat(); anlatAc(true); }; $('yrdT').onchange = e => { acik = e.target.checked; yaz('kabin-ipucu', acik ? '1' : '0'); };
+const Y = $('yrd'); let once = null; function ac() { once = document.activeElement; Y.hidden = false; $('yrdT').checked = acik; $('yrdO').checked = M.oneri.ayar(); $('yrdT').parentNode.hidden = dokunmatik.matches; $('yrdD').hidden = !dokunmatik.matches && !small; $('yrdX').focus({ preventScroll: true }); Y.scrollTop = 0; } function kapat() { if (Y.hidden) return; Y.hidden = true; if (once && once.isConnected) once.focus({ preventScroll: true }); once = null; }
+$('yY').onclick = ac; $('yrdX').onclick = kapat; Y.addEventListener('click', e => { if (e.target === Y) kapat(); }); $('yrdK').onclick = tur; $('yrdD').onclick = () => { kapat(); anlatAc(true); }; $('yrdO').onchange = e => M.oneri.ayar(e.target.checked); $('yrdT').onchange = e => { acik = e.target.checked; yaz('kabin-ipucu', acik ? '1' : '0'); };
 Y.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') return kapat(); if (e.key !== 'Tab') return; const F = [...Y.querySelectorAll('button,input,summary,a')].filter(x => x.getClientRects().length), i = F.indexOf(document.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); F[F.length - 1].focus(); } else if (!e.shiftKey && i === F.length - 1) { e.preventDefault(); F[0].focus(); } });
 return { ac, kapat, tur, turGit, anlatAc, bul, A, get turN() { return turN; }, turGordu: () => oku('kabin-tur', '') === '1' };
 };
