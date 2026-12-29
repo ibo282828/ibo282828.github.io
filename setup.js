@@ -183,5 +183,5 @@ setInterval(isikla, 100); addEventListener('pagehide', kapat); KU.mod = KU.mod =
 /* Daha önce izin verildiyse alet kendiliğinden bağlanır. */
 if (MIDI && oku('kabin-setup', 0) && navigator.permissions) navigator.permissions.query({ name: 'midi', sysex: true }).then(r => { if (r.state === 'granted') baglan(); }, () => {});
 new MutationObserver(() => { if (gezId) gezBoya(); }).observe($('mL'), { childList: true }); boya(); kulakBoya();
-return { gelen, baglan, ac, KU, kulakMod, get bagli() { return bagli; }, get ogr() { return ogr; }, gezId: () => gezId, tara };
+return { gelen, baglan, ac, KU, kulakMod, kulakGiris: () => { if (KU.mod === 'yok') return null; kulakKurGraf(); return kg.cue; }, get bagli() { return bagli; }, get ogr() { return ogr; }, gezId: () => gezId, tara };
 };
