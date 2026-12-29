@@ -7,6 +7,10 @@ const dokunmatik = matchMedia('(hover:none)');
 /* [seçici, başlık, cümle, klavye]. İlk tutan satır kullanılır, dar olan üstte durur. Başlık ve cümle işlev de olabilir. */
 const deck = e => e.closest('#dk1,#mx1') ? 1 : 0, satir = e => { const li = e.closest('.mr'); return li && li.dataset.t; }, sari = (a, b) => e => deck(e) ? b : a;
 const A = [
+  ['#mSh', () => M.sahne ? 'Masaya dön' : 'Sahne', () => M.sahne ? 'Bildiğin masaya döner, müzik sürer.' : 'Aletinin çizimini açar. Sırası gelen tuş yeşil yanar, ne yapacağın altında yazar.'],
+  ['#shK', 'Şimdi', 'Yeşil olunca sıra sende: yazan tuşu yazan saniyede kullan.'], ['#shL', 'Sonra', 'Sıradaki hareketler ve kaç dakika sonra geleceği.'], ['.shp', 'Kim yaptı?', 'Zamanında yaptıkların senin, kaçırdıkların Kabin’in hanesine yazılır.'],
+  ['#shYo button', e => e.textContent, e => ['Yalnız geçişlerdeki temel hareketler.', 'Geçişler, bas değişimi ve şarkı içinde birkaç hareket.', 'Kulaklık, plak ve kalabalık hareketleri de eklenir.'][[...e.parentNode.children].indexOf(e)]],
+  ['#shBs', () => $('shBs').textContent, () => $('shBs').textContent === 'Seti bırak' ? 'Çalan şarkı sürer ama Kabin karışmaz, alet tamamen sende olur.' : 'Şarkılar art arda çalar, hareketleri sırayla söyler.'], ['#shLi', 'Şarkılar', 'Listeyi açar. Aletinde BROWSE’u çevirince de açılır.'], ['#shAt', 'Sıradaki harekete atla', 'Çalışırken beklemezsin, sıradaki hareketin biraz öncesine gider.'], ['#shV', 'Vazgeç', 'Başlamak üzere olan geçişi iptal eder.'], ['#shD', 'Alet seç', 'Aletin yokken hangisinin çizimi dursun?'],
   ['#mS', () => M.sur.on ? 'Hepsi çalıyor' : 'Hepsini çal', () => M.sur.on ? 'Şarkılar sırayla gidiyor. Basarsan çalan şarkı sürer, gerisi sana kalır.' : 'Listeyi baştan sona art arda çalar, bütün geçişleri Kabin yapar.'],
   ['#mG', () => $('mG').textContent, 'Sıradaki şarkıya şimdi geçer. Girişi, basları ve kolu Kabin ayarlar.', 'G'],
   ['#mTz button', e => M.TARZ[e.dataset.v][0], e => `${M.TARZ[e.dataset.v][1]} ${M.TARZ[e.dataset.v][2]}`], ['#mTa,#mTb', 'Geçiş nasıl olsun?', 'Bir şarkıdan öbürüne nasıl geçileceğini buradan seçersin.'],

@@ -35,7 +35,7 @@ const eqDb = v => v < 0 ? v * v * -34 : v * 6;
 function uygula(d) {
   if (!d.in) return; [d.low, d.mid, d.high].forEach((n, i) => { if (i > 1 || !M.oto || M.oto.yanki) git1(n.gain, d.kes[i] ? -34 : eqDb(d.eq[i])); });
   const x = Math.abs(d.fl) < 0.04 ? 0 : d.fl; git1(d.lp.frequency, x < 0 ? 20000 * Math.pow(0.009, -x) : 20000); git1(d.hp.frequency, x > 0 ? 20 * Math.pow(260, x) : 20);
-  git1(d.fad.gain, d.vol * d.vol);
+  git1(d.fad.gain, d.vol * d.vol * (1 + (d.trm || 0) * 0.5));
   const o = M.oto, xf = o && o.el && d === o.a && now() < o.tm ? yan(d) : M.xf, y = d.no ? -xf : xf; git1(d.xg.gain, y <= 0 ? 1 : Math.cos(Math.min(1, y) * Math.PI / 2), now(), document.hidden ? 0.3 : 0.012);
 }
 /* Şarkının kendisi melodinin sesini, üstüne eklenen üç parça da farkı taşır. */
@@ -129,7 +129,7 @@ function geriSar(d) {
   sustur(d, t); d.on = false; d.bek = false; d.pos0 = Math.min(d.n - 1, Math.floor(p + 0.02)); boya();
 }
 const EFEKT = [
-  { n: 'Yankı', tut: d => { if (!calmali(d)) return null; yankila(d); git1(d.snd.gain, 0.7, now(), 0.004); return () => git1(d.snd.gain, 0, now(), 0.01); } },
+  { n: 'Yankı', tut: d => { if (!calmali(d)) return null; yankila(d); git1(d.snd.gain, M.derin || 0.7, now(), 0.004); return () => git1(d.snd.gain, 0, now(), 0.01); } },
   { n: 'Reverb', tut: d => { if (!calmali(d)) return null; git1(d.rev.gain, 0.5, now(), 0.02); return () => git1(d.rev.gain, 0, now(), 0.03); } },
   { n: 'Kes kes', tut: d => { if (!calmali(d)) return null; const g = d.gate.gain, q = 0.25 / bps(d), t = vurus(d, 0.5); g.cancelScheduledValues(0); for (let i = 0; i < 160; i++) g.setTargetAtTime(i % 2 ? 1 : 0, t + (i + 1) * q, 0.002); return () => git1(g, 1, now(), 0.003); } },
   { n: 'Geri sar', h: 'dokun', bas: geriSar },
@@ -344,7 +344,7 @@ async function oturt(a) {
 function surdur() {
   const S = M.sur; if (!S.on || M.oto || M.vur) return; const A = D.filter(d => d.on); if (A.length !== 1) return; const a = A[0], n = oteki(a); if (a.cz || n.cz || a.cik) return;
   if (!a.sync) { const h = hedef(a); if (!n.t || S.cal.has(n.t.id)) { M.bpm = M.taban = a.oz = h; a.sync = true; mikserBoya(); } } if (otur === a.tk) return; if (a.otr !== a.tk && oturUygun(a) && yer(a) - (a.basl || 0) > 6) { if (Math.abs(a.oz / M.bpm - 1) > 0.004) return void oturt(a); a.otr = a.tk; } siraKur();
-  if (!n.yuk && (!n.t || S.cal.has(n.t.id) || S.degis)) { S.degis = false; const id = S.sira[0]; if (!id) return; S.atla.delete(id); yukle(n.no, id).then(surBoya); return surBoya(); }
+  if (!n.yuk && (!n.t || S.cal.has(n.t.id) || S.degis)) { if (!S.degis && M.sahneBekle && M.sahneBekle(a)) return; S.degis = false; const id = S.sira[0]; if (!id) return; S.atla.delete(id); yukle(n.no, id).then(surBoya); return surBoya(); }
   if (!n.b) { if (!a.loop && a.n - yer(a) < 24) loop(a, 8); return; } planla(); gecYeri(a, sozlu(a, n) ? 6.5 : 0.25); const p = yer(a); if (p >= a.cikB - (sozlu(a, n) ? 12.5 : 8) || a.loop && a.n - p < 40) { if (!a.loop || a.loop.l >= 4) gecir(a.loop || a.cikB < p + 0.3 ? null : a.cikB); }
 }
 async function surAc() {
@@ -821,7 +821,7 @@ let altL = false; function altBoya() {
 }
 $('altM').onclick = () => scrollTo({ top: 0, behavior: reduced && reduced.matches ? 'auto' : 'smooth' }); $('altL').onclick = () => document.querySelector('.mb').scrollIntoView({ behavior: reduced && reduced.matches ? 'auto' : 'smooth' }); $('altO').onclick = () => $('kcO').click();
 function kare() {
-  if (!M.acik) return; const on = D.some(d => d.on), k = say++ % 10 === 0; if (on || k || D.some(d => d.kirli || d.sur || d.cz)) ciz(); for (const d of D) { d.kirli = false; if (d.b && (!reduced || !reduced.matches || d.cz)) d.u.pt.style.transform = `rotate(${(gorYer(d) * 60 / d.bpm / TUR * 360 % 360).toFixed(1)}deg)`; let v = 0; if (d.olc && d.on) { d.olc.getFloatTimeDomainData(vuB); for (let i = 0; i < 1024; i += 3) { const x = Math.abs(vuB[i]); if (x > v) v = x; } } d.vu = Math.max(Math.sqrt(v), (d.vu || 0) - 0.03); d.u.vu.style.transform = `scaleY(${(1 - Math.min(1, d.vu)).toFixed(3)})`; }
+  if (!M.acik) return; const on = D.some(d => d.on), k = say++ % 10 === 0; if (M.sahne) M.sahneKare(); if (on || k || D.some(d => d.kirli || d.sur || d.cz)) ciz(); for (const d of D) { d.kirli = false; if (d.b && (!reduced || !reduced.matches || d.cz)) d.u.pt.style.transform = `rotate(${(gorYer(d) * 60 / d.bpm / TUR * 360 % 360).toFixed(1)}deg)`; let v = 0; if (d.olc && d.on) { d.olc.getFloatTimeDomainData(vuB); for (let i = 0; i < 1024; i += 3) { const x = Math.abs(vuB[i]); if (x > v) v = x; } } d.vu = Math.max(Math.sqrt(v), (d.vu || 0) - 0.03); d.u.vu.style.transform = `scaleY(${(1 - Math.min(1, d.vu)).toFixed(3)})`; }
   if (k) { kocBoya(); altBoya(); } if (k && !$('kcN').hidden && $('kcW').offsetParent) { const d = D.find(d => d.on); if (d && d.b) ozet(d, $('kcW'), 'ozN'); } if (k) for (const d of D) { ozet(d); d.u.pl.style.setProperty('--q', d.b ? (gorYer(d) / d.n).toFixed(4) : 0); const p = d.b ? (d.n - yer(d)) / bps(d) : 0, bk = d.on && d.bek && now() < d.t0; if (d.bek && now() >= d.t0) d.bek = false; d.u.kal.textContent = !d.b ? '' : bk ? String(Math.ceil((d.t0 - now()) * bps(d))) : '-' + mmss(p); const r = d.t && satirlar.get(d.t.id); if (r) r.li.style.setProperty('--q', d.b ? (gorYer(d) / d.n * 100).toFixed(1) + '%' : '0%'); d.u.kal.classList.toggle('az', d.on && !d.loop && p < 20); d.u.cal.classList.toggle('bk', bk); }
 }
 /* dalgayı sürükle: bırakınca en yakın vuruşa oturur */
@@ -838,13 +838,17 @@ let tabla = false; addEventListener('keydown', e => { if (e.key === 'Tab') tabla
 addEventListener('keydown', e => {
   if (M.acik && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.code === 'KeyZ' && !api.typing(e)) { e.preventDefault(); return geriAl(); }
   if (e.key === 'Escape' && M.dinlenen) return M.dinleDur();
-  if (!M.acik || !$('su').hidden || !$('yrd').hidden || !$('dzn').hidden || api.typing(e) || e.metaKey || e.ctrlKey || e.altKey) return; const c = e.code; if (M.kolay && (PK_[c] || /^Key[SDKL]$/.test(c))) return; if (PK_[c]) { e.preventDefault(); if (!e.repeat) pedBas(D[PK_[c][0]], PK_[c][1]); return; }
+  if (!M.acik || !$('su').hidden || !$('yrd').hidden || !$('dzn').hidden || api.typing(e) || e.metaKey || e.ctrlKey || e.altKey) return; const c = e.code; if (M.sahne && M.sahneTus(e)) return; if (M.kolay && (PK_[c] || /^Key[SDKL]$/.test(c))) return; if (PK_[c]) { e.preventDefault(); if (!e.repeat) pedBas(D[PK_[c][0]], PK_[c][1]); return; }
   if (PZ[c]) { e.preventDefault(); if (!e.repeat) (e.shiftKey ? sadece : parcaBas)(D[PZ[c][0]], PZ[c][1]); return; }
   if (c === 'ArrowLeft' || c === 'ArrowRight') { if (e.target.type === 'range' || e.target.className === 'oz') return; e.preventDefault(); return kolKoy(M.xf + (c === 'ArrowLeft' ? -0.1 : 0.1)); }
   if (KD[c] && !e.repeat) { if (c === 'Space' && e.target.tagName === 'BUTTON' && tabla) return; if (e.target.tagName === 'BUTTON') e.target.blur(); e.preventDefault(); KD[c](); }
 });
 addEventListener('keyup', e => { if (PK_[e.code]) pedBirak(D[PK_[e.code][0]], PK_[e.code][1]); }); addEventListener('blur', () => D.forEach(d => { birak(d); pedBoya(d); }));
-Object.assign(M, { TARZ, siralaUc, zorDuzelt, zorSay, geriAl, geriEkle, seciliAl, uyanlar, neden, satirDin, kapakYaz, kapakGeldi, tonu, basamak, calanaUy, pedAd, gorunum: () => LS.gor, satirTaze: id => { satirlar.delete(id); boya(); listele(); }, listeTaze() { M.sur.im = ''; M.sur.z = -1e9; M.sur.sira = []; M.sur.son = null; siraKur(); listele(); surBoya(); }, gorHep() { LS.gor = 'hep'; listele(); }, sirala, dizDegis, koy, hamSes, cevir, sirayaAl, planKur, planla, girisYeri, girisDevri, cikisYeri, evre, nakaratSon, yerler, denk, vazgec, sonDon, yerSec, hazirS, parcala, parcaBas, sadece, plakTut, geriSar, surAc, surdur, siraKur, baskasi, sesler, yukle, cal, dur, loop, loopCik, loopBoy, takil, atla, git, isaret, tempo, gecir, yer, kare, listele, boya, hiz, hedef,
+/* DJ aletindeki efekt tuşu: çalan şarkıya bir vuruşluk yankı atar. */
+function puf(d) { if (!d || !d.on || d.cik) return; yankila(d); const t = now(); d.snd.gain.cancelScheduledValues(t); d.snd.gain.setTargetAtTime(M.derin || 0.7, t, 0.004); d.snd.gain.setTargetAtTime(0, t + 1 / bps(d), 0.02); }
+/* DJ aletindeki FX SELECT: geçişin türünü sırayla değiştirir. */
+function tarzGez(n) { const k = Object.keys(TARZ), y = k[mod(k.indexOf(M.tarz) + n, k.length)]; $('mTz').children[k.indexOf(y)].click(); if (M.tarz === y) toast(`Geçiş: ${TARZ[y][0]}. ${TARZ[y][1]}`, 2200); }
+Object.assign(M, { puf, tarzGez, tarzAyarla: k => $('mTz').children[Object.keys(TARZ).indexOf(k)].click(), vuruslar, parcaUygula, TARZ, siralaUc, zorDuzelt, zorSay, geriAl, geriEkle, seciliAl, uyanlar, neden, satirDin, kapakYaz, kapakGeldi, tonu, basamak, calanaUy, pedAd, gorunum: () => LS.gor, satirTaze: id => { satirlar.delete(id); boya(); listele(); }, listeTaze() { M.sur.im = ''; M.sur.z = -1e9; M.sur.sira = []; M.sur.son = null; siraKur(); listele(); surBoya(); }, gorHep() { LS.gor = 'hep'; listele(); }, sirala, dizDegis, koy, hamSes, cevir, sirayaAl, planKur, planla, girisYeri, girisDevri, cikisYeri, evre, nakaratSon, yerler, denk, vazgec, sonDon, yerSec, hazirS, parcala, parcaBas, sadece, plakTut, geriSar, surAc, surdur, siraKur, baskasi, sesler, yukle, cal, dur, loop, loopCik, loopBoy, takil, atla, git, isaret, tempo, gecir, yer, kare, listele, boya, hiz, hedef,
   uygula, mikserBoya, dugum, pedBas, pedBirak, loopBas, loopSon, kolKoy, modSec, isaretSil, boyu, dene, kolaySec, vurYeri, vuruslar, vurBasla, vurKoy, vurIptal,
   kocBoya, koc, bindir, adimYap, susHepsi() { M.oto = M.ist = M.don = null; M.gec = null; M.bin = null; M.kol = null; M.bekle = null; M.calis = null; if (M.vur) { const { a, n } = M.vur; M.vur = null; vurSil(a); vurSil(n); } M.sur.on = false; D.forEach(d => { clearTimeout(d.gt); dur(d); }); },
   ac(a) { M.acik = a; if (a) { sonKaynak = ''; boya(); listele(); } } });

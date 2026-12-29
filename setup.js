@@ -10,16 +10,16 @@ const oku = (k, y) => { try { const v = localStorage.getItem(k); return v ? JSON
 const NO = 0x90, CC = 0xB0, TUR = 1.8; // plağın bir turu, saniye
 const PEDMOD = ['isaret', 'efekt', 'atla', 'parca', 'loop', 'efekt', 'loop', 'atla'], MODT = '1B 1E 20 22 69 6B 6D 6F';
 /* Her modelin kendi belgesinden. k: deck tuşları, g: bütün aletin tuşları, pm: ped sayfaları, tek: Shift'li ped aynı kanalda 8 sonrası, kat: tek mikser şeridi iki deck'e bakar, ana: kulaklıkta ana ses tuşu, es: SYNC tuşu, lp: loop ışığı, iki: yalnız deck 1 ve 2, sf: ped sayfalarının numarası, pn: ped sayısı, vu ve dl: ses ve dolu ışığı var mı. */
-const YUR = '10:loopBas 11:loopSon 14:loop4 4D:loop4 50:bos 51:yari 53:kat', SER = '14:loop4 12:yari 13:kat', LS1 = ' 9658:sonraYap 9659:uyan 9642:dinle', FXS = ' 9447:yap 9547:yap 9448:gecir 9548:gecir 9449:sur 9549:sur', FXT = ' 9447:yap 9443:gecir', GRI = ' 9665:geri 9666:geriAl', L34 = ' 9648:yukle0 9649:yukle1', ATL = ' 5E:atla-4 5F:atla4';
+const YUR = '10:loopBas 11:loopSon 14:loop4 4D:loop4 50:bos 51:yari 53:kat', SER = '14:loop4 12:yari 13:kat', LS1 = ' 9658:sonraYap 9659:uyan 9642:dinle', FXS = ' 9447:yap 9547:yap 9448:gecir 9548:gecir 9449:sur 9549:sur', FXT = ' 9447:yap 9443:gecir', GRI = ' 9665:geri 9666:geriAl', L34 = ' 9648:yukle0 9649:yukle1', ATL = ' 5E:atla-4 5F:atla4', FXB = ' 9463:tarz1 9464:tarz-1 944A:yer0 944B:yer1';
 const PSB = ['isaret', 'loop', 'atla', 'parca', 'isaret', 'loop', 'loop', 'efekt'];
 const DDJ = {
-  FLX4: { iki: 1, k: YUR.replace('14:loop4 ', '') + ' 0E:geriSar', g: '9600:sur 9601:gecir 9447:yap 9547:yap 9443:gecir 9543:gecir 9642:dinle 9668:sonraYap 967A:uyan 9609:geriAl', aile: 'flx4', lp: 0x11, dl: 0 },
-  400: { iki: 1, dl: 0, k: YUR + ' 47:geriSar', g: '9642:dinle 9668:sonraYap 967A:uyan 9678:geriAl' + FXT, aile: 'd400', lp: 0x11 },
-  200: { iki: 1, liste: 0, vu: 0, dl: 0, k: '47:geriSar', g: '9659:gecir 965A:yap', pm: ['isaret'], aile: 'sade' },
-  FLX2: { iki: 1, liste: 0, vu: 0, dl: 0, k: '47:geriSar', g: '9601:gecir 9609:yap', pm: ['isaret', 'efekt', 'loop', 'parca'], sf: [0, 1, 6, 3], mt: '', aile: 'sade' },
-  SB3: { k: SER + ' 47:geriSar 61:loopBas 62:loopSon', g: LS1 + FXS + L34 + ' 9463:geriAl 9563:geriAl', pm: ['isaret', 'efekt', 'atla', 'parca', 'atla', 'loop', 'loop', 'efekt'], mt: '1B 1E 20 22 69 6B 6D 6E', tek: 1, kat: 1, ana: 0x5B, dl: 0, aile: 'sb', lp: 0x14 },
+  FLX4: { iki: 1, k: YUR.replace('14:loop4 ', '') + ' 0E:geriSar', g: '9600:sur 9601:gecir 9447:yap 9547:yap 9443:gecir 9543:gecir 9642:dinle 9668:sonraYap 967A:uyan 9609:geriAl' + FXB, aile: 'flx4', lp: 0x11, dl: 0, dr: [0xB402] },
+  400: { iki: 1, dl: 0, k: YUR + ' 47:geriSar', g: '9642:dinle 9668:sonraYap 967A:uyan 9678:geriAl' + FXT + FXB, aile: 'd400', lp: 0x11, dr: [0xB402] },
+  200: { iki: 1, liste: 0, vu: 0, dl: 0, tr: 0, k: '47:geriSar', g: '9659:gecir 965A:yap', pm: ['isaret'], aile: 'sade' },
+  FLX2: { iki: 1, liste: 0, vu: 0, dl: 0, tr: 0, k: '47:geriSar', g: '9601:gecir 9609:yap', pm: ['isaret', 'efekt', 'loop', 'parca'], sf: [0, 1, 6, 3], mt: '', aile: 'sade' },
+  SB3: { k: SER + ' 47:geriSar 61:loopBas 62:loopSon', g: LS1 + FXS + L34 + ' 9463:geriAl 9563:geriAl', pm: ['isaret', 'efekt', 'atla', 'parca', 'atla', 'loop', 'loop', 'efekt'], mt: '1B 1E 20 22 69 6B 6D 6E', tek: 1, kat: 1, ana: 0x5B, dl: 0, aile: 'sb', lp: 0x14, dr: [0xB402, 0xB502] },
   SB2: { pn: 4, dl: 0, k: '47:geriSar 35:dokun', g: LS1 + FXS + L34 + ' 9463:geriAl 9563:geriAl', pm: PSB, tek: 1, kat: 1, ana: 0, mix: 0x05, aile: 'sb' },
-  SB: { pn: 4, vu: 0, dl: 0, k: '47:geriSar 35:dokun', g: LS1 + FXS + GRI, pm: PSB, tek: 1, ana: 0, mix: 0x05, aile: 'sb' },
+  SB: { pn: 4, vu: 0, dl: 0, tr: 0, k: '47:geriSar 35:dokun', g: LS1 + FXS + GRI, pm: PSB, tek: 1, ana: 0, mix: 0x05, aile: 'sb' },
   SX2: { k: SER + ' 47:geriSar 61:loopBas 62:loopSon 10:loopBas 11:loopSon', g: LS1 + FXS + GRI + L34 + ' 9667:sonraYap', pm: ['isaret', 'loop', 'atla', 'parca', 'isaret', 'loop', 'loop', 'efekt'], tek: 1, aile: 'sx', lp: 0x14 },
   SX3: { k: SER + ' 47:geriSar 61:loopBas 62:loopSon 10:loopBas 11:loopSon', g: LS1 + FXS + GRI + L34 + ' 9667:sonraYap', pm: ['isaret', 'loop', 'atla', 'parca', 'isaret', 'loop', 'loop', 'efekt'], mt: '1B 1E 20 22 69 6B 6D 6E', tek: 1, es: 0x5D, aile: 'sx', lp: 0x14 },
   REV1: { k: SER + ' 47:geriSar 10:loopBas 11:loopSon', g: LS1 + FXS + L34 + ' 9662:geriAl', pm: ['isaret', 'loop', 'atla', 'parca', 'atla', 'loop', 'efekt', 'efekt'], kat: 1, shift: 0x963F, vu: 0, dl: 0, aile: 'sb', lp: 0x14 },
@@ -29,24 +29,24 @@ const DDJ = {
   800: { k: YUR + ' 47:geriSar' + ATL, g: '9642:dinle 965D:sonraYap 966D:sonraYap 967A:uyan 9668:sonraYap' + FXT + GRI + L34, kat: 1, aile: 'buyuk', lp: 0x11 },
   1000: { k: '10:loopBas 11:loopSon 14:loop4 4D:bos 50:bos 51:yari 53:kat 47:geriSar' + ATL, g: '965D:dinle 966D:dinle 965E:dinle 966F:dinle 967A:uyan 9668:sonraYap' + FXT + GRI + L34, bas: 0, aile: 'buyuk', lp: 0x14 },
 };
-const gorev = y => { const m = /^(yukle|atla|parca|loopN)(-?\d+)$/.exec(y); return !m ? { a: y } : m[1] === 'yukle' ? { a: 'yukle', d: +m[2] } : m[1] === 'parca' ? { a: 'parca', i: +m[2] } : { a: m[1], n: +m[2] }; };
+const gorev = y => { const m = /^(yukle|atla|parca|loopN|yer|tarz)(-?\d+)$/.exec(y); return !m ? { a: y } : m[1] === 'yer' ? { a: 'yer', i: +m[2] } : m[1] === 'yukle' ? { a: 'yukle', d: +m[2] } : m[1] === 'parca' ? { a: 'parca', i: +m[2] } : { a: m[1], n: +m[2] }; };
 const satir = (t, f) => { for (const x of (t || '').split(' ')) if (x) { const [k, y] = x.split(':'); f(parseInt(k, 16), gorev(y)); } };
 const dmodel = ad => { const m = /DDJ-?\s?(FLX10|FLX2|FLX4|FLX6|GRV6|REV1|SB3|SB2|SB|SX2|SX3|1000|800|400|200)(?!\d)/i.exec(ad); return m && m[1].toUpperCase(); };
 function ddj(ad) {
-  const M_ = DDJ[dmodel(ad)] || { k: '47:geriSar', g: '', ana: 0, pm: [], aile: 'ddj' }, H = {}, I = [], pm = M_.pm || PEDMOD, mt = (M_.mt == null ? MODT : M_.mt).split(' ').filter(Boolean).map(x => parseInt(x, 16)), es = M_.es || 0x58, ana = M_.ana == null ? 0x63 : M_.ana; // H: gelen, I: ışık
+  const M_ = DDJ[dmodel(ad)] || { k: '47:geriSar', g: '', ana: 0, tr: 0, pm: [], aile: 'ddj' }, H = {}, I = [], pm = M_.pm || PEDMOD, mt = (M_.mt == null ? MODT : M_.mt).split(' ').filter(Boolean).map(x => parseInt(x, 16)), es = M_.es || 0x58, ana = M_.ana == null ? 0x63 : M_.ana; // H: gelen, I: ışık
   for (let n = 0; n < (M_.iki ? 2 : 4); n++) {
     const d = n & 1, N = NO + n, C = CC + n, t = (k, a, x) => { H[K(N, k)] = { a, d, ...x }; }, c = (k, a, x) => { H[K(C, k)] = { a, d, ...x }; }, S = j => (M_.sf ? M_.sf[j] : j) * 16;
     t(0x0B, 'cal'); t(0x0C, 'cue'); t(0x48, 'basa'); t(es, 'sync'); if (!M_.shift) t(0x3F, 'shift'); t(0x36, 'dokun'); t(0x67, 'dokun', { s: 1 }); satir(M_.k, (k, y) => { H[K(N, k)] = { ...y, d }; });
     if (pm.length > 1) mt.forEach((k, i) => t(k, 'mod', { m: pm[i], i }));
     c(0x22, 'jog', { tur: 720 }); c(0x23, 'jog', { tur: 720 }); c(0x21, 'yan', { tur: 720 }); c(0x26, 'yan', { tur: 720 }); c(0x29, 'ara', { tur: 720 }); c(0x1F, 'ara', { tur: 720 }); c(0x00, 'tempo', { ince: 1 });
     pm.forEach((m, j) => { for (let i = 0; i < (M_.pn || 8); i++) for (const s of [0, 1]) H[M_.tek ? K(0x97 + n, S(j) + i + s * 8) : K(0x97 + n * 2 + s, S(j) + i)] = { a: 'ped', d, m, i, s }; });
-    if (n > 1 && !M_.kat) continue; t(0x54, 'kulak'); c(0x07, 'eq', { i: 2, ince: 1 }); c(0x0B, 'eq', { i: 1, ince: 1 }); c(0x0F, 'eq', { i: 0, ince: 1 }); c(0x13, 'ses', { ince: 1 }); H[K(0xB6, 0x17 + n)] = { a: 'filtre', d, ince: 1 }; if (n > 1) continue;
+    if (n > 1 && !M_.kat) continue; t(0x54, 'kulak'); c(0x07, 'eq', { i: 2, ince: 1 }); c(0x0B, 'eq', { i: 1, ince: 1 }); c(0x0F, 'eq', { i: 0, ince: 1 }); c(0x13, 'ses', { ince: 1 }); if (M_.tr !== 0) c(0x04, 'trim', { ince: 1 }); H[K(0xB6, 0x17 + n)] = { a: 'filtre', d, ince: 1 }; if (n > 1) continue;
     I.push([N, 0x0B, 'cal', n], [N, 0x0C, 'cue', n], [N, es, 'sync', n], [N, 0x54, 'kulak', n]); if (M_.dl !== 0) I.push([0x9F, n, 'dolu', n]); if (M_.vu !== 0) I.push([C, 0x02, 'vu', n]); if (M_.lp) I.push([N, M_.lp, 'loop', n]); if (M_.lp === 0x11) I.push([N, 0x10, 'loopBas', n]);
     if (pm.length > 1) mt.forEach((k, i) => I.push([N, k, 'mod', n, i])); pm.forEach((m, j) => { for (let i = 0; i < (M_.pn || 8); i++) I.push([M_.tek ? 0x97 + n : 0x97 + n * 2, S(j) + i, 'ped', n, i, m]); });
   }
   Object.assign(H, { [K(0xB6, 0x1F)]: { a: 'kol', ince: 1 } }); if (M_.liste !== 0) Object.assign(H, { [K(0xB6, 0x40)]: { a: 'gez' }, [K(0xB6, 0x64)]: { a: 'tasi' }, [K(0x96, 0x46)]: { a: 'yukle', d: 0 }, [K(0x96, 0x47)]: { a: 'yukle', d: 1 } });
   if (M_.bas !== 0 && M_.liste !== 0) H[K(0x96, 0x41)] = { a: 'gezBas' }; if (ana) { H[K(0x96, ana)] = { a: 'kulakAna' }; I.push([0x96, ana, 'kulakAna']); } if (M_.shift) H[M_.shift] = { a: 'shift' }; const mix = M_.mix || (/^(d400|flx4|buyuk)$/.test(M_.aile) ? 0x0C : 0); if (mix) H[K(0xB6, mix)] = { a: 'kulakKar', ince: 1 };
-  satir(M_.g, (k, y) => { H[k] = y; if (y.a === 'yap' || y.a === 'sur') I.push([k >> 8, k & 255, y.a]); if (y.a === 'gecir') I.push([k >> 8, k & 255, 'oto']); }); return { H, I, aile: M_.aile };
+  for (const k of M_.dr || []) H[k] = { a: 'derin' }; satir(M_.g, (k, y) => { H[k] = y; if (y.a === 'yap' || y.a === 'sur') I.push([k >> 8, k & 255, y.a]); if (y.a === 'gecir') I.push([k >> 8, k & 255, 'oto']); }); return { H, I, aile: M_.aile };
 }
 /* Tek gövde aletler: aynı numaraları kullanırlar, ayrıldıkları yer kendi satırında. */
 const TEK = {
@@ -67,12 +67,12 @@ function rx3(ad) {
     if (T_.ped === 1) for (let m = 0; m < 8; m++) for (let i = 0; i < 8; i++) for (const s of [0, 1]) H[K(0x95 + n, m * 16 + i + s * 8)] = { a: 'ped', d, m: PM[m], i, s };
     if (T_.ped === 2) for (let i = 0; i < 8; i++) for (const s of [0, 1]) H[K(0x95 + n, i + s * 8)] = { a: 'ped', d, m: 'isaret', i, s };
     if (T_.ped === 19) for (let i = 0; i < 8; i++) [['isaret', 0], ['isaret', 1], ['loop', 0], ['loop', 1], ['parca', 0], ['parca', 0], ['parca', 1], ['parca', 1], ['parca', 1], ['atla', 0], ['atla', 1], ['isaret', 0], ['isaret', 1], ['loop', 0], ['loop', 1], ['atla', 0], ['atla', 1], ['atla', 0], ['atla', 1]].forEach(([m, s], j) => { H[K((i < 4 ? 0x95 : 0x99) + n, (i & 3) * 19 + j)] = { a: 'ped', d, m, i, s }; });
-    if (n > 1) continue; const [hi, mi, lo, fi, fa, cu] = n ? [7, 8, 9, 0x0A, 0x12, 0x47] : [2, 3, 4, 5, 0x11, 0x46]; for (const [k, x] of [[hi, { a: 'eq', i: 2 }], [mi, { a: 'eq', i: 1 }], [lo, { a: 'eq', i: 0 }], [fi, { a: 'filtre' }], [fa, { a: 'ses' }], [cu, { a: 'kulak' }]]) H[K(0xB4, k)] = { d: n, ...x };
+    if (n > 1) continue; const [hi, mi, lo, fi, fa, cu] = n ? [7, 8, 9, 0x0A, 0x12, 0x47] : [2, 3, 4, 5, 0x11, 0x46]; for (const [k, x] of [[hi, { a: 'eq', i: 2 }], [mi, { a: 'eq', i: 1 }], [lo, { a: 'eq', i: 0 }], [fi, { a: 'filtre' }], [fa, { a: 'ses' }], [cu, { a: 'kulak' }], [n ? 6 : 1, { a: 'trim' }]]) H[K(0xB4, k)] = { d: n, ...x };
     I.push([N, 0x00, 'cal', n], [N, 0x01, 'cue', n], [N, 0x1F, 'sync', n], [N, 0x51, 'dolu', n], [0xB4, cu, 'kulak', n]); if (T_ === TEK.RX3) I.push([C, 0x02, 'vu', n, 60, 109]); if (/06:/.test(T_.k)) I.push([N, 0x06, 'loopBas', n], [N, 0x07, 'loop', n]);
     if (T_.ped === 1 || T_.ped === 19) [0x22, 0x23, 0x24, 0x25].forEach((k, i) => I.push([N, k, 'mod', n, i])); if (T_.ped === 1) for (let m = 0; m < 4; m++) for (let i = 0; i < 8; i++) I.push([0x95 + n, m * 16 + i, 'ped', n, i, PM[m]]); if (T_.ped === 2) for (let i = 0; i < 8; i++) I.push([0x95 + n, i, 'ped', n, i, 'isaret']); if (T_.isr) T_.isr.forEach((k, i) => I.push([N, k, 'ped', n, i, 'isaret']));
   }
   Object.assign(H, { [K(0xB4, 0x0B)]: { a: 'kol' }, [K(0xB0, 0x4F)]: { a: 'gez' }, [K(0xB0, 0x60)]: { a: 'tasi' }, [K(0x90, 0x33)]: { a: 'gezBas' }, [K(0x90, 0x61)]: { a: 'dinle' }, [K(0xB4, 0x72)]: { a: 'yap' }, [K(0xB4, 0x1B)]: { a: 'kulakKar' } });
-  if (T_.ana !== 0) H[K(0xB4, 0x4A)] = { a: 'kulakAna' }; if (T_.g) Object.assign(H, { [K(0x90, 0x32)]: { a: 'geri' }, [K(0x90, 0x5F)]: { a: 'geriAl' }, [K(0x90, 0x30)]: { a: 'sonraYap' } }); if (T_.g === 1) H[K(0x90, 0x31)] = { a: 'uyan' };
+  if (T_.ana !== 0) H[K(0xB4, 0x4A)] = { a: 'kulakAna' }; if (T_.g) Object.assign(H, { [K(0x90, 0x32)]: { a: 'geri' }, [K(0x90, 0x5F)]: { a: 'geriAl' }, [K(0x90, 0x30)]: { a: 'sonraYap' } }); if (T_.g === 1) H[K(0x90, 0x31)] = { a: 'uyan' }; if (T_ === TEK.RX3) Object.assign(H, { [K(0xB4, 0x4C)]: { a: 'yer', i: 0 }, [K(0xB4, 0x4D)]: { a: 'yer', i: 1 }, [K(0xB4, 0x5B)]: { a: 'derin' } });
   return { H, I, aile: T_ === TEK.QUAD ? 'quad' : T_ === TEK.DUO ? 'duo' : 'rx3', ...(T_.ac ? { ac: [[0xB4, 0x65, 0x00]], kapa: [[0xB4, 0x65, 0x7F]] } : {}) }; // RX3 mikseri bilgisayara verir, çıkarken geri alır
 }
 /* Çalar tek deck'tir: iki çalar takılıysa ilki 1, ikincisi 2 olur. Jog konum değil hız yollar. */
@@ -112,7 +112,7 @@ const IS = {
 /* Listede seçili şarkıyla yapılan işler. Seçim yoksa sıradaki ilk şarkı alınır. */
 const secim = f => { const { L, li } = secili(), x = li || L[0]; if (!x) return toast('Listede şarkı yok.'); if (!li) { gezId = x.dataset.t; gezBoya(true); } f(x.dataset.t); };
 function tasi(n) { if (!gezId) return gez(n); if (M.basamak(gezId, n)) gezBoya(true); }
-const GENEL = { dinle: () => secim(id => M.dinlenen === id ? M.dinleDur() : M.dinle(id)), sonraYap: () => secim(id => { M.siralaUc([id], 'sonra'); gezId = ''; gezBoya(); }), uyan() { if (M.gorunum() === 'uyan') return M.gorHep(); M.uyanlar(D.some(d => d.on) ? '' : gezId); gezId = ''; gezBoya(); }, geri() { if (M.dinlenen) return M.dinleDur(); if (M.gorunum() !== 'hep') return M.gorHep(); gezId = ''; gezBoya(); }, geriAl: () => M.geriAl(), gecir: () => M.gecir(), sur: () => M.surAc(), yap: () => M.adimYap(), gezBas() { const d = D.find(x => !x.on && !x.t) || D.find(x => !x.on); d ? koy(d) : toast('İki deck de çalıyor.'); }, kulakAna() { KU.ana = !KU.ana; kulakAyar(); } };
+const GENEL = { yer: x => M.yerSec(x.i), tarz: x => M.tarzGez(x.n), dinle: () => secim(id => M.dinlenen === id ? M.dinleDur() : M.dinle(id)), sonraYap: () => secim(id => { M.siralaUc([id], 'sonra'); gezId = ''; gezBoya(); }), uyan() { if (M.gorunum() === 'uyan') return M.gorHep(); M.uyanlar(D.some(d => d.on) ? '' : gezId); gezId = ''; gezBoya(); }, geri() { if (M.dinlenen) return M.dinleDur(); if (M.gorunum() !== 'hep') return M.gorHep(); gezId = ''; gezBoya(); }, geriAl: () => M.geriAl(), gecir: () => M.gecir(), sur: () => M.surAc(), yap: () => M.adimYap(), gezBas() { const d = D.find(x => !x.on && !x.t) || D.find(x => !x.on); d ? koy(d) : toast('İki deck de çalıyor.'); }, kulakAna() { KU.ana = !KU.ana; kulakAyar(); } };
 function ped(d, x, bas) {
   d.amod = x.m; if (x.m === 'parca') { if (bas) x.i < 4 && !x.s ? M.parcaBas(d, x.i) : M.sadece(d, x.i & 3); return; }
   if (bas && x.s && x.m === 'isaret') { if (d.b && d.isr[x.i]) M.isaretSil(d, x.i); return; } if (bas) { M.modSec(d, x.m); M.pedBas(d, x.i); } else M.pedBirak(d, x.i);
@@ -121,20 +121,26 @@ function dokun(d, bas) { const p = plak[d.no]; if (bas) { if (p || !d.b) return;
 function cevir(d, sn) { const p = plak[d.no]; if (p) { p.sn += sn; p.h.cevir(p.sn); return true; } return false; }
 function adimla(k, n, esik, f) { const v = (topla[k] || 0) + n, a = Math.trunc(v / esik); topla[k] = v - a * esik; if (a) f(a); }
 
-const DONEN = ['gez', 'tasi', 'jog', 'yan', 'ara', 'jogHiz'], SURGU = ['kol', 'ses', 'eq', 'filtre', 'tempo', 'kulakKar'];
+const DONEN = ['gez', 'tasi', 'jog', 'yan', 'ara', 'jogHiz'], SURGU = ['kol', 'ses', 'eq', 'filtre', 'tempo', 'kulakKar', 'trim', 'derin'];
 
 /* ---------- gelen sinyal ---------- */
 function gelen(p, m) {
   if (ogr) { ogrGelen(p, m); return; } if (dn) { deneGelen(p, m); return; } let s = m[0]; const n = m[1], v = m[2]; if (s >= 0xF0 || m.length < 3) return; const nota = (s & 0xF0) === 0x90 || (s & 0xF0) === 0x80, bas = (s & 0xF0) === 0x90 && v > 0; if ((s & 0xF0) === 0x80) s += 0x10;
-  const T = p.T; let x = T.H[K(s, n)], ince = false; if (!x && (s & 0xF0) === 0xB0 && n >= 32 && n < 64) { x = T.H[K(s, n - 32)]; if (!x || !x.ince) return; ince = true; } if (!x) return; p.gelen = performance.now();
+  const T = p.T; let x = T.H[K(s, n)], ince = false; if (!x && (s & 0xF0) === 0xB0 && n >= 32 && n < 64) { x = T.H[K(s, n - 32)]; if (!x || !x.ince) return; ince = true; } if (M.iz && !ince) M.iz(p, K(s, n), x, v, nota ? bas : !x || DONEN.includes(x.a) || SURGU.includes(x.a) ? null : v >= 64); if (!x) return; p.gelen = performance.now();
   if (x.a === 'bos') return; const k = p.id + '/' + K(s, ince ? n - 32 : n), d = x.d != null ? D[deckNo(x, p)] : null, tus = nota || !DONEN.includes(x.a) && !SURGU.includes(x.a), B = nota ? bas : v >= 64;
   if (E.ctx && E.ctx.state !== 'running') E.ctx.resume();
-  if (tus) { if (!nota) { if (topla['b' + k] === B) return; topla['b' + k] = B; } if (x.a === 'shift') { if (d) shift[d.no] = B; return; } if (x.a === 'dokun') return x.s ? undefined : dokun(d, B); if (x.a === 'ped') return ped(d, x, B); if (x.a === 'parca') return void (B && M.parcaBas(d, x.i)); if (!B) return; if (GENEL[x.a]) return GENEL[x.a](); if (IS[x.a]) IS[x.a](d, x); return; }
+  if (tus) { if (!nota) { if (topla['b' + k] === B) return; topla['b' + k] = B; } return tusla(x, d, B); }
+  if (DONEN.includes(x.a) && M.kapi && M.kapi(x, d)) return;
   if (x.a === 'jog' || x.a === 'yan' || x.a === 'ara') { const t = v - 64; if (!t) return; if (x.a === 'jog' && cevir(d, t / x.tur * TUR)) return; if (!d.b) return; if (x.a === 'ara') return adimla('a' + d.no, t, 90, a => M.atla(d, a * 4)); if (!d.on) adimla('y' + d.no, t, 45, a => M.atla(d, a)); return; }
   if (x.a === 'jogHiz') { const P = plak[d.no]; if (P) P.hz = (v - 64) / 63 * 4; return; } if (x.a === 'gez') return gez(v < 64 ? v : v - 128); if (x.a === 'tasi') return tasi(v < 64 ? v : v - 128);
   let q; if (x.ince) { const h = son.get(k) || { u: 0, a: 0 }; if (ince) h.a = v; else h.u = v; son.set(k, h); if (!ince && !h.tek) { h.bek = true; clearTimeout(h.z); h.z = setTimeout(() => surgu(x, d, k, (h.u * 128 + h.a) / 16383), 4); return; } clearTimeout(h.z); q = (h.u * 128 + h.a) / 16383; } else q = v / 127; surgu(x, d, k, q);
 }
+/* Tuş: aletten de gelse ekrandaki çizimden de basılsa aynı yoldan geçer. */
+function tusla(x, d, B) {
+  if (x.a === 'shift') { if (d) shift[d.no] = B; return; } if (M.kapi && M.kapi(x, d, B)) return; if (x.a === 'dokun') return x.s ? undefined : dokun(d, B); if (x.a === 'ped') return ped(d, x, B); if (x.a === 'parca') return void (B && M.parcaBas(d, x.i)); if (!B) return; if (GENEL[x.a]) return GENEL[x.a](x); if (IS[x.a]) IS[x.a](d, x);
+}
 function surgu(x, d, k, q) {
+  if (M.kapi && M.kapi(x, d, null, q, k)) return; if (x.a === 'trim') return kolVer(k, sifir(q * 2 - 1), d.trm || 0, v => { d.trm = v; M.uygula(d); }); if (x.a === 'derin') { M.derin = 0.25 + q * 0.65; return; }
   const iki = sifir(q * 2 - 1); if (x.a === 'kol' && M.oto) { const e = uy[k]; if (!e || Math.abs(iki - e.v) < 0.04) { uy[k] = e || { v: iki, tut: false }; return; } } if (x.a === 'kol') return kolVer(k, iki, M.xf, v => M.kolKoy(v)); if (x.a === 'ses') return kolVer(k, q, d.vol, v => { d.vol = v; M.uygula(d); M.mikserBoya(); });
   if (x.a === 'eq') return M.oto && !x.i ? undefined : kolVer(k, iki, d.eq[x.i], v => { d.eq[x.i] = v; if (!x.i && d.kes[0] && v > -0.6) d.kes[0] = 0; M.uygula(d); M.mikserBoya(); }); if (x.a === 'filtre') return kolVer(k, iki, d.fl, v => { d.fl = v; M.uygula(d); M.mikserBoya(); });
   if (x.a === 'tempo') { if (!M.bpm || M.oto) return; return kolVer(k, iki, clamp((M.bpm / M.taban - 1) / 0.08, -1, 1), v => M.tempo(M.taban * (1 + v * 0.08))); } if (x.a === 'kulakKar') { KU.kar = q; kulakAyar(); }
@@ -144,8 +150,9 @@ function surgu(x, d, k, q) {
 const PAR = { cal: d => d.on ? 1 : 0, cue: d => d.b && !d.on ? 1 : 0, sync: d => d.b && d.sync ? 1 : 0, kulak: d => KU.d[d.no] ? 1 : 0, kulakAna: () => KU.ana ? 1 : 0, loopBas: d => d.im != null ? 2 : d.loop ? 1 : 0, loop: d => d.loop ? 1 : 0, dolu: d => d.b ? 1 : 0, sur: () => M.sur.on ? 1 : 0, oto: () => M.oto ? 1 : 0, yap: () => $('kc').classList.contains('simdi') ? 2 : 0 };
 let yan = 0, simdiki = [];
 function isik(d, ad, i, m) {
+  if (ad === 'ped' && M.sahneYanar && M.sahneYanar(ad, d.no, i, m)) return 2;
   if (ad === 'mod') return (d.amodI != null ? d.amodI : 0) === i ? 1 : 0; if (ad === 'ped') { if (!d.b) return 0; if (m === 'parca') return i < 4 && M.oneri.yanar(d, i) ? 2 : i < 4 ? (d.pk[i] ? 1 : 0) : d.pk.filter(Boolean).length === 1 && d.pk[i & 3] ? 1 : 0; if (m === 'isaret') return i < 7 ? (d.isr[i] ? 1 : 0) : M.sil ? 2 : 0; if (m === 'loop') return i < 4 ? (d.loop && d.loop.l === [1, 4, 8, 16][i] ? 1 : 0) : 0; return 0; }
-  const v = PAR[ad](d); return v || !(ad === 'cal' && simdiki.includes(d.no)) ? v : 2;
+  if (M.sahneYanar && M.sahneYanar(ad, d && d.no, i, m)) return 2; const v = PAR[ad](d); return v || !(ad === 'cal' && simdiki.includes(d.no)) ? v : 2;
 }
 function isikla() {
   if (!bagli.length) return; yan = (yan + 1) % 4; const f = yan < 2; simdiki = $('kc').classList.contains('simdi') ? D.filter(d => d.u.cal.classList.contains('isik')).map(d => d.no) : [];
@@ -186,7 +193,7 @@ function tabloKur(ad) { const x = ALET.find(([r]) => r.test(ad)), T = x ? x[2](a
 function tara() {
   const G = [...mid.inputs.values()].filter(x => x.state !== 'disconnected' && !/through|virtual|network|iac/i.test(x.name || '')), O = [...mid.outputs.values()], eski = new Map(bagli.map(p => [p.id, p])); let cs = 0;
   const yeni = G.map(x => { const ad = adi(x.name), v = eski.get(x.id); if (v) { eski.delete(x.id); if (v.T.calar) v.deck = cs++ & 1; return v; } const p = { id: x.id, ad, in: x, out: O.find(o => o.name === x.name) || O.find(o => adi(o.name) === ad) || null, T: tabloKur(ad), L: new Map(), deck: 0 }; if (p.T.calar) p.deck = cs++ & 1; x.onmidimessage = e => gelen(p, e.data); ilkSelam(p); return p; });
-  for (const p of eski.values()) { p.in.onmidimessage = null; clearInterval(p.can); } const once = bagli.length, vardi = bagli.map(p => p.ad).join(); bagli = yeni; if (ters) bagli.forEach(p => { if (p.T.calar) p.deck ^= 1; }); if (bagli.length && bagli.map(p => p.ad).join() !== vardi) toast(`${bagli.map(p => p.ad).join(', ')} bağlandı.`); else if (once && !bagli.length) toast('DJ aletinin bağlantısı koptu.'); boya();
+  for (const p of eski.values()) { p.in.onmidimessage = null; clearInterval(p.can); } const once = bagli.length, vardi = bagli.map(p => p.ad).join(); bagli = yeni; if (ters) bagli.forEach(p => { if (p.T.calar) p.deck ^= 1; }); if (bagli.length && bagli.map(p => p.ad).join() !== vardi) toast(`${bagli.map(p => p.ad).join(', ')} bağlandı.`); else if (once && !bagli.length) toast('DJ aletinin bağlantısı koptu.'); boya(); if (M.aletGeldi && (bagli.length || once)) M.aletGeldi(!!bagli.length);
 }
 let ters = false;
 function ilkSelam(p) { if (!p.out) return; const y = m => { try { p.out.send(m); } catch {} }; (p.T.ac || []).forEach(y); if (sysex && SOR[p.T.tur]) { y(SOR[p.T.tur]); if (p.T.tur === 'flx4') p.can = setInterval(() => y(SOR.flx4), 250); } }
@@ -217,6 +224,7 @@ const PARCA = ['Söz', 'Davul', 'Bas', 'Melodi'], AD = {
   tempo: ['Tempo', 'Masanın hızını değiştirir.'], ses: ['Ses sürgüsü', ''], eq: x => [['Bas', 'Orta', 'Tiz'][x.i], 'Sola çevirince kısılır, ortada olduğu gibi kalır.'], filtre: ['Filtre', 'Sola boğuklaştırır, sağa inceltir.'], parca: x => [PARCA[x.i], 'Basınca susar, bir daha basınca döner.'],
   ped: x => x.m === 'parca' ? x.i < 4 && !x.s ? [PARCA[x.i], 'Basınca susar, bir daha basınca döner.'] : [`Yalnız ${PARCA[x.i & 3].toLocaleLowerCase('tr')}`, 'Öbür parçaları susturur.'] : [x.s && x.m === 'isaret' ? `İşaret ${x.i + 1}’i sil` : `${{ loop: 'Loop ', atla: 'Atla ', efekt: 'Efekt ', isaret: '' }[x.m]}${M.pedAd(x.m, x.i)}`, { loop: x.i < 4 ? 'Bir daha basınca şarkı sürer.' : 'Bastığın sürece döner.', atla: 'Vuruşu bozmadan atlar.', efekt: '', isaret: x.s ? '' : 'Doluysa oraya atlar, boşsa bulunduğun yeri saklar.' }[x.m]],
   kol: ['Geçiş kolu', 'Solda yalnız 1, sağda yalnız 2 duyulur.'], gez: ['Listede gez', 'Çevirdikçe şarkı seçilir.'], tasi: ['Sırasını değiştir', 'Seçili şarkıyı listede yukarı aşağı taşır.'], gezBas: ['Boş deck’e koy', 'Seçtiğin şarkıyı çalmayan deck’e koyar.'], dinle: ['Kulaklıkta dinle', 'Seçtiğin şarkıyı nakaratından dinletir. Bir daha basınca susar.'], sonraYap: ['Sıradaki yap', 'Seçtiğin şarkı çalandan hemen sonra gelir.'], uyan: ['Uyanlar', 'Çalan şarkıya uyanları gösterir. Bir daha basınca bütün liste döner.'], geri: ['Geri', 'Dinlemeyi kapatır, bütün listeye döner.'], geriAl: ['Geri al', 'Listede yaptığın son değişikliği geri alır.'],
+  trim: ['Şarkının sesi', 'Bir şarkı öbüründen kısıksa buradan eşitlersin.'], derin: ['Yankının gücü', 'Yankı efektinin ne kadar duyulacağı.'], yer: x => [x.i ? 'Sonda geç' : 'Ortada geç', 'Geçişi şarkının o yerine kurar.'], tarz: ['Geçişin türü', 'Her basışta değişir: otomatik, yavaş, hızlı, yankı, önce söz.'],
   yap: () => M.kolay ? ['Geç', 'İstediğin an bas, Kabin yeni şarkıyı vuruşuna oturtur. Bir daha basınca vazgeçer.'] : ['Sayacın düğmesi', 'Ekrandaki sayaç ne diyorsa onu yapar. Vakti gelince ışığı yanıp söner.'], gecir: ['Kabin geçirsin', 'Sıradaki şarkıya şimdi geçer, girişi ve basları Kabin ayarlar.'], sur: ['Hepsini çal', 'Listeyi art arda çalar, geçişleri Kabin yapar.'], kulakAna: ['Hoparlördekini kulaklıkta duy', ''], kulakKar: ['Kulaklık karışımı', 'Hazırladığın şarkıyla hoparlördekinin kulaklıktaki oranı.'], bos: ['Görevi yok', 'Bu tuşu boş bıraktın.'],
 };
 const anlat = x => { const a = AD[x.a]; return a ? typeof a === 'function' ? a(x) : a : [x.a, '']; };
@@ -241,16 +249,17 @@ const durum = m => { const x = $('suD'); x.textContent = m; x.hidden = !m; };
 function cikisDoldur(L) { const s = $('suK2'); s.replaceChildren(...L.filter(x => x.deviceId !== 'default').map(x => el('option', { value: x.deviceId, textContent: x.label || 'Ses çıkışı' }))); if (KU.id) s.value = KU.id; }
 const AYNI = ['Çal, plak, ses, tiz, orta, bas, filtre, kol', 'aletin üstünde yazdığı gibi'], SAYAC = ['BEAT FX ON/OFF', 'ekrandaki sayacın düğmesi. Basma vakti gelince yanıp söner'], PEDL = ['Pedler', 'HOT CUE işaret, PAD FX efekt, BEAT JUMP atla, SAMPLER söz davul bas melodi'], AKILLI = ['SMART CFX ve SMART FADER', 'birincisi hepsini çalar, ikincisinde geçişi Kabin yapar'];
 const LIS = ['BROWSE ve LOAD', 'listede gez, şarkıyı koy. Gezmeden basarsan sıradakini koyar'], TSI = ['SHIFT + BROWSE', 'çevirince seçili şarkının sırası değişir, basınca kulaklığında dinlersin'], S12 = [['SHIFT + LOAD 1', 'seçili şarkıyı sıradaki yapar'], ['SHIFT + LOAD 2', 'çalana uyan şarkıları gösterir, bir daha basınca liste döner']], SFX = ['FX 1, 2 ve 3', 'birincisi ekrandaki büyük düğme, ikincisi geçişi yapar, üçüncüsü hepsini çalar'];
+const SFXB = [['BEAT ◄ ve ►', 'geçişi şarkının ortasına ya da sonuna kurar'], ['FX SELECT', 'geçişin türünü değiştirir']];
 const NASIL = {
   ddj: [AYNI, LIS, ['SHIFT + BROWSE', 'çevirince seçili şarkının sırası değişir']],
-  d400: [AYNI, SAYAC, PEDL, LIS, TSI, ...S12],
+  d400: [AYNI, SAYAC, PEDL, LIS, TSI, ...S12, ...SFXB],
   sade: [AYNI, ['SMART FADER ya da TRANSITION FX', 'geçişi Kabin yapar'], ['Pedler', 'HOT CUE işaret'], ['Şarkı seçmek', 'ekrandan. Bu alette liste düğmesi yok']],
   sb: [AYNI, SFX, ['Pedler', 'HOT CUE işaret, SAMPLER söz davul bas melodi, ötekiler loop, atlama ve efekt'], LIS, TSI, ...S12],
   sx: [AYNI, SFX, ['Pedler', 'HOT CUE işaret, ROLL loop, SLICER atla, SAMPLER söz davul bas melodi'], LIS, TSI, ['LOAD PREPARE', 'seçili şarkıyı sıradaki yapar'], ['SHIFT + LOAD 2', 'çalana uyan şarkıları gösterir'], ['BACK', 'bütün listeye döner. SHIFT ile basınca son değişikliği geri alır']],
   buyuk: [AYNI, SAYAC, ['Pedler ve parça tuşları', 'HOT CUE işaret, BEAT JUMP atla, BEAT LOOP loop. Söz ve davul tuşları o parçayı kapatıp açar'], LIS, TSI, ['VIEW', 'çalana uyan şarkıları gösterir'], ['BACK', 'bütün listeye döner. SHIFT ile basınca son değişikliği geri alır']],
   quad: [AYNI, SAYAC, ['HOT CUE', 'işaretler. SHIFT ile basınca siler'], ['Yuvarlak seçici ve LOAD', 'listede gez, şarkıyı koy'], ['SHIFT + yuvarlak seçici', 'çevirince seçili şarkının sırası değişir, basınca kulaklığında dinlersin'], ['TAG TRACK', 'seçili şarkıyı sıradaki yapar'], ['BACK', 'bütün listeye döner. SHIFT ile basınca son değişikliği geri alır']],
   duo: [AYNI, SAYAC, ['HOT CUE', 'işaretler. SHIFT ile basınca siler'], ['Yuvarlak seçici ve LOAD', 'listede gez, şarkıyı koy'], ['SHIFT + yuvarlak seçici', 'çevirince seçili şarkının sırası değişir, basınca kulaklığında dinlersin']],
-  flx4: [AYNI, SAYAC, AKILLI, PEDL, ['BROWSE ve LOAD', 'listede gez, şarkıyı koy. Gezmeden basarsan sıradakini koyar'], ['SHIFT + BROWSE', 'çevirince seçili şarkının sırası değişir, basınca kulaklığında dinlersin'], ['SHIFT + LOAD 1', 'seçili şarkıyı sıradaki yapar'], ['SHIFT + LOAD 2', 'çalana uyan şarkıları gösterir, bir daha basınca liste döner'], ['SHIFT + SMART FADER', 'listedeki son değişikliği geri alır']],
+  flx4: [AYNI, SAYAC, AKILLI, ...SFXB, PEDL, ['BROWSE ve LOAD', 'listede gez, şarkıyı koy. Gezmeden basarsan sıradakini koyar'], ['SHIFT + BROWSE', 'çevirince seçili şarkının sırası değişir, basınca kulaklığında dinlersin'], ['SHIFT + LOAD 1', 'seçili şarkıyı sıradaki yapar'], ['SHIFT + LOAD 2', 'çalana uyan şarkıları gösterir, bir daha basınca liste döner'], ['SHIFT + SMART FADER', 'listedeki son değişikliği geri alır']],
   rx3: [AYNI, SAYAC, ['Pedler', 'HOT CUE işaret, BEAT LOOP loop, sonraki söz davul bas melodi, sonuncusu atla'], ['Yuvarlak seçici ve LOAD', 'listede gez, şarkıyı koy'], ['SHIFT + yuvarlak seçici', 'çevirince seçili şarkının sırası değişir, basınca kulaklığında dinlersin'], ['TAG TRACK', 'seçili şarkıyı sıradaki yapar'], ['TRACK FILTER', 'çalana uyan şarkıları gösterir'], ['BACK', 'bütün listeye döner. SHIFT ile basınca son değişikliği geri alır']],
   cdj: [['PLAY, CUE, plak, loop, HOT CUE', 'aletin üstünde yazdığı gibi'], ['Yuvarlak seçici', 'çevir, listede gez. Bas, şarkıyı bu çalara koy'], ['TAG TRACK', 'seçili şarkıyı sıradaki yapar'], ['TRACK FILTER', 'çalana uyan şarkıları gösterir'], ['BACK', 'bütün listeye döner']],
 };
@@ -269,5 +278,6 @@ setInterval(isikla, 100); addEventListener('pagehide', kapat); KU.mod = KU.mod =
 /* Daha önce izin verildiyse alet kendiliğinden bağlanır. */
 if (MIDI && oku('kabin-setup', 0) && navigator.permissions) navigator.permissions.query({ name: 'midi', sysex: true }).then(r => { if (r.state === 'granted') baglan(); }, () => {});
 new MutationObserver(() => { if (gezId) gezBoya(); }).observe($('mL'), { childList: true }); boya(); kulakBoya();
-return { gelen, baglan, ac, KU, kulakMod, kulakGiris: () => { if (KU.mod === 'yok') return null; kulakKurGraf(); return kg.cue; }, get bagli() { return bagli; }, get ogr() { return ogr; }, get dn() { return dn; }, gezId: () => gezId, tara, tabloKur };
+return { gelen, baglan, ac, KU, kulakMod, kulakGiris: () => { if (KU.mod === 'yok') return null; kulakKurGraf(); return kg.cue; }, get bagli() { return bagli; }, get ogr() { return ogr; }, get dn() { return dn; }, gezId: () => gezId, tara, tabloKur, anlat, imza, gez, birak() { gezId = ''; gezBoya(); },
+  isle(x, dk, B) { const d = x.d != null ? D[x.d === 'port' ? dk : x.d] : null; if (E.ctx && E.ctx.state !== 'running') E.ctx.resume(); tusla(x, d, B); }, kolla(x, dk, q, ilk) { const k = 'ekran/' + x.a + dk + (x.i ?? ''); if (ilk) delete uy[k]; surgu(x, x.d != null ? D[x.d === 'port' ? dk : x.d] : null, k, q); }, birakKol(k, v) { uy[k] = { v, tut: false, dedi: true, yaz: 9 }; } };
 };

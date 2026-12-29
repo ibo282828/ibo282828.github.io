@@ -21,6 +21,7 @@
   <h1>Kabin</h1>
   <button type="button" id="gM">Masaya dön</button>
   <div id="ust"></div>
+  <button type="button" id="mSh" aria-pressed="false">Sahne</button>
   <button type="button" id="mU">Setup</button>
   <button type="button" id="yY" aria-label="Yardım"><b aria-hidden="true">?</b><span aria-hidden="true">Yardım</span></button>
   <label class="djn"><span class="vh">DJ adın</span><input id="dj" maxlength="24" placeholder="DJ adını yaz" autocomplete="off" spellcheck="false"></label>
@@ -69,6 +70,18 @@
 
 <section id="masa" aria-label="DJ masası" hidden>
   <div class="chz">
+    <aside id="shA" aria-label="Sıradaki hareketler">
+      <div id="shK">
+        <p class="shs" aria-hidden="true"><b id="shS"></b><span id="shSa"></span></p>
+        <div aria-live="polite"><small id="shE"></small><b id="shI"></b><span id="shN"></span></div>
+      </div>
+      <p id="shG" class="shg" role="status"></p>
+      <h2>Sonra</h2>
+      <ol id="shL"></ol><p id="shB" hidden>Şimdilik bir şey yok, müzik sende.</p>
+      <div class="shp"><p><b id="shPs">0</b> senin</p><p><b id="shPb">0</b> Kabin’in</p><em id="shPu"></em></div>
+      <div id="shYo" role="radiogroup" aria-label="Ne kadar hareket olsun"></div><p id="shYa"></p>
+      <div class="shd"><button type="button" id="shBs" class="hot">Seti başlat</button><button type="button" id="shLi" aria-pressed="false">Şarkılar</button><button type="button" id="shAt">Sıradaki harekete atla</button><button type="button" id="shV" hidden>Vazgeç</button></div>
+    </aside>
     <div class="ekr">
       <canvas id="mW" role="img" aria-label="İki şarkının dalgası üst üste. Sürükleyerek ileri geri alabilirsin."></canvas>
       <div class="kc" id="kc" role="region" aria-label="Geçiş yardımcısı">
@@ -80,6 +93,7 @@
       </div>
       <form id="kcC" hidden><label class="vh" for="kcQ">Claude’a sor</label><input id="kcQ" autocomplete="off" maxlength="200" placeholder="Claude’a sor: sırada ne çalayım?"><button type="submit" id="kcG">Sor</button><div id="kcY" role="status" hidden></div></form>
     </div>
+    <div id="shC"><div id="shZ"><div id="shT" aria-hidden="true"></div></div><p class="sha"><span id="shY" role="status"></span><span id="shDa"></span><select id="shD" aria-label="Ekranda hangi alet dursun"></select></p></div>
     <div class="mg">
       <div class="dk" id="dk0"></div>
       <div class="mk" aria-label="Mikser">
@@ -97,6 +111,7 @@
     </div>
   </div>
   <div class="mb">
+    <button type="button" id="shLk">Kapat</button>
     <div class="mh"><h2>Şarkıların <em id="mSay"></em></h2><div id="mGr" role="radiogroup" aria-label="Hangi şarkılar"></div>
       <label class="find"><span class="vh">Şarkılarında ara</span><input id="mQ" type="search" placeholder="Ara" autocomplete="off" spellcheck="false"></label>
       <div class="row"><button type="button" id="mAdd" class="hot">Şarkı ekle</button><button type="button" id="mKl">Klasör ekle</button><details id="mDg"><summary>Diğer</summary><div><button type="button" id="mE" hidden>Şarkı sil</button><button type="button" id="gB">A x B dosyası yap</button><button type="button" id="gZ">Miks dosyası yap</button></div></details></div></div>
@@ -210,6 +225,16 @@
         <li>Beklemek istemezsen <b>Şimdi geç</b>, sıradakini beğenmezsen <b>Başka şarkı</b>.</li>
       </ol>
       <p class="kis2">Nerede geçeceğini kulüpteki gibi seçer. Setin başında şarkılar uzun çalar, ortam ısınır. Sonra nakarat çalar çalmaz ortada geçer, geçişler hızlanır. Arada bir şarkıyı uzun bırakıp nefes aldırır.</p></details>
+    <details name="yk" class="pcy"><summary>Sahne: DJ aletinle çal</summary>
+      <ul>
+        <li>Aletini takınca <b>Sahne</b> açılır, aletinin çizimi ekrana gelir. Üstteki <b>Sahne</b> düğmesiyle aletsiz de denersin.</li>
+        <li>Sırası gelen tuş <b>yeşil</b> yanar, altında ne yapacağın ve kaç saniye kaldığı yazar. Aynısını aletinde yap.</li>
+        <li>Daralan halka tuşa değince tam vaktidir. Erken basarsan Kabin tam yerine oturtur.</li>
+        <li>Kaçırırsan Kabin yapar, müzik hiç aksamaz. Yanlış tuşa basarsan şarkı durmaz, neden durmadığı yazar.</li>
+        <li><b>Sarı</b> yazılar sana: elini kaldır, kalabalığa bak.</li>
+        <li><b>Az, Normal, Şov</b>: ne kadar hareket edeceğini seçer. İlk gecende <b>Az</b> yeter.</li>
+        <li>Çalışmak için <b>Sıradaki harekete atla</b>’ya bas, beklemeden denersin.</li>
+      </ul></details>
     <details name="yk"><summary>Yeşil yanan düğme: öneriler</summary>
       <ul>
         <li>Şarkı çalarken Kabin şarkıya bakar, güzel bir an gelince düğmeyi <b>yeşil</b> yakar: “Bası kapat”, “Sözü kapat, kalabalık söylesin” gibi.</li>
@@ -270,7 +295,7 @@
       </ul></details>
     <details name="yk" class="pcy"><summary>Klavye</summary>
       <table class="klv"><tbody>
-        <tr><td><kbd>boşluk</kbd></td><td>Geç ya da Vazgeç</td></tr><tr><td><kbd>A</kbd> <kbd>J</kbd></td><td>Deck 1 ve 2’yi çal</td></tr><tr><td><kbd>G</kbd></td><td>Kabin geçirsin</td></tr><tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Geçiş kolu</td></tr>
+        <tr><td><kbd>boşluk</kbd></td><td>Geç ya da Vazgeç. Sahne’de sıradaki hareketi yapar</td></tr><tr><td><kbd>A</kbd> <kbd>J</kbd></td><td>Deck 1 ve 2’yi çal</td></tr><tr><td><kbd>G</kbd></td><td>Kabin geçirsin</td></tr><tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Geçiş kolu</td></tr>
         <tr><td><kbd>Z X C V</kbd></td><td>Deck 1: söz, davul, bas, melodi. Shift ile sadece o</td></tr><tr><td><kbd>B N M Ö</kbd></td><td>Deck 2: aynısı</td></tr>
         <tr><td><kbd>Ctrl Z</kbd></td><td>Sıradaki son değişikliği geri al</td></tr><tr><td><kbd>Enter</kbd></td><td>Listede seçili şarkıyı deck’e koy</td></tr><tr><td><kbd>Alt ↑ ↓</kbd></td><td>Seçili şarkıyı yukarı aşağı taşı</td></tr><tr><td><kbd>Delete</kbd></td><td>Seçili şarkıyı sil</td></tr>
         <tr><td><kbd>1 2 3 4 Q W E R</kbd></td><td>Tam masa: Deck 1 pedleri</td></tr><tr><td><kbd>7 8 9 0 U I O P</kbd></td><td>Tam masa: Deck 2 pedleri</td></tr><tr><td><kbd>S D</kbd> <kbd>K L</kbd></td><td>Tam masa: loop yarısı, iki katı</td></tr>
@@ -329,6 +354,8 @@
 <script src="oneri.js"></script>
 <script src="masa.js"></script>
 <script src="setup.js"></script>
+<script src="alet.js"></script>
+<script src="sahne.js"></script>
 <script src="sarki.js"></script>
 <script src="yardim.js"></script>
 <script src="ayir.js"></script>

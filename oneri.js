@@ -16,7 +16,7 @@ const TUR = {
 };
 /* Bu şarkıda yapılabilecek hareketler, sırayla. Yer vuruş sayısıdır, hepsi 8 vuruş sürer ve cümle başında biter. */
 function hamleler(d) {
-  const v = d.v; if (!v) return []; const e = M.sur.on ? d.cikB : d.cikS, n = oteki(d), len = n.b ? boyu(d, n) || 16 : 32, tam = !M.kolay, im = [d.tk, !!d.pb, d.basl, e, len, tam, evre()].join('/'); if (d.hm && d.hm.im === im) return d.hm.L;
+  const v = d.v; if (!v) return []; const e = M.sur.on ? d.cikB : d.cikS, n = oteki(d), len = n.b ? boyu(d, n) || 16 : 32, tam = !M.kolay || !!M.sahne, im = [d.tk, !!d.pb, d.basl, e, len, tam, evre()].join('/'); if (d.hm && d.hm.im === im) return d.hm.L;
   const V = d.pb ? vuruslar(d) : null, bas0 = (d.basl || 0) + 32, son = Math.min(e == null ? 1e9 : e - 12 * bps(d), d.n - 24), G = v.mean(v.peak, v.peak + 8) || 1, gu = (b, l) => v.mean(b / 4 | 0, (b + l) / 4 | 0) / G, C = [...new Set([v.peak, v.peak2])].map(x => x * 4).sort((a, b) => a - b), A = [];
   const ek = (t, b, l, p, alt) => { if (b >= bas0 && b + l <= son) A.push({ t, b1: b, b2: b + l, p, alt }); };
   C.forEach((c, k) => { // nakarattan hemen önce: gerilim
@@ -67,10 +67,10 @@ function unutulan(a) {
 }
 /* Her 30 milisaniyede bir çağrılır. */
 function tik() {
-  say++; if (H) { yurut(); if (say % 3 === 0) ciz(); return; } if (say % 8 || !acik || !M.acik || engel()) return; const a = uygunDeck(); if (!a) return; if (unutulan(a)) return ciz(); if (!hepsi(a) || Math.abs(a.fl) > 0.04 || basKapali(a) || M.kol || a.vol < 0.7 || !M.kolay && (a.no ? -M.xf : M.xf) > 0.35) return; // önce eksik olan düzelsin
-  const p = yer(a), B = bps(a), h = hamleler(a).find(x => x.b1 - p > 1.5 && x.b1 - p < ONCE * B && !(now() - gosterilen.get(a.tk + ':' + a.no + ':' + x.b1) < 60) && !(bosa > 3 && x.p < 2.5)); if (!h) return;
+  say++; if (M.sahne && (!M.sur.on || !M.sahneYog)) { if (H) birak(); return; } if (H) { yurut(); if (say % 3 === 0) ciz(); return; } if (say % 8 || !acik && !M.sahne || !M.acik || engel()) return; const a = uygunDeck(); if (!a) return; if (!M.sahne && unutulan(a)) return ciz(); if (!hepsi(a) || Math.abs(a.fl) > 0.04 || basKapali(a) || M.kol || a.vol < 0.7 || !M.kolay && (a.no ? -M.xf : M.xf) > 0.35) return; // önce eksik olan düzelsin
+  const p = yer(a), B = bps(a), h = hamleler(a).find(x => x.b1 - p > 1.5 && x.b1 - p < ONCE * B && !(now() - gosterilen.get(a.tk + ':' + a.no + ':' + x.b1) < 60) && !(bosa > 3 && !M.sahne && x.p < 2.5)); if (!h) return;
   if (!M.sur.on && a.cikS == null && yerler(a, oteki(a).b ? boyu(a, oteki(a)) : 32).some(y => y.b > p && y.b < h.b2 + 7 * B)) return; // geçiş yeri geliyorsa söz sırası geçiş yardımcısının
-  const T = TUR[h.t]; if (T.fl && !gorunur(a.u.eq.f.w)) return; gosterilen.set(a.tk + ':' + a.no + ':' + h.b1, now()); H = { d: a, tk: a.tk, as: 0, T: h.alt ? { ...T, alt: h.alt } : T, b1: h.b1, b2: h.b2, t: h.t }; if (innerWidth < 1200 && M.sec !== a.no && !oteki(a).cz) { M.sec = a.no; boya(); } ciz(); // dar ekranda tek masanın düğmeleri görünür, yanan düğme onda olsun
+  const T = TUR[h.t]; if (T.fl && !M.sahne && !gorunur(a.u.eq.f.w)) return; gosterilen.set(a.tk + ':' + a.no + ':' + h.b1, now()); H = { d: a, tk: a.tk, as: M.sahne ? 1 : 0, bas2: 0, T: h.alt ? { ...T, alt: h.alt } : T, b1: h.b1, b2: h.b2, t: h.t }; if (innerWidth < 1200 && M.sec !== a.no && !oteki(a).cz) { M.sec = a.no; boya(); } ciz(); // dar ekranda tek masanın düğmeleri görünür, yanan düğme onda olsun
 }
 /* Önerinin düğmesine, masadaki düğmeye ya da DJ aletinin tuşuna basıldı. Erken basış vuruşunu bekler, geç basış bir sonraki vuruşta yapılır. */
 function yap() {
@@ -84,7 +84,7 @@ function ayar(v) { if (v === undefined) return acik; acik = v; bosa = 0; try { l
 /* ---------- çizim: yanan düğme ve öneri çubuğu ---------- */
 let yanan = null; const yz = (e, m) => { if (e.textContent !== m) e.textContent = m; };
 function ciz() {
-  const h = H, k = $('onr'); let e = h && h.as !== 3 ? hedefEl(h) : null; if (yanan && yanan !== e) { yanan.classList.remove('yesil', 'tut'); delete yanan.dataset.ok; } yanan = e;
+  const k = $('onr'), h = M.sahne ? null : H; let e = h && h.as !== 3 ? hedefEl(h) : null; if (yanan && yanan !== e) { yanan.classList.remove('yesil', 'tut'); delete yanan.dataset.ok; } yanan = e;
   if (!h) { if (!k.hidden) { k.hidden = true; son = ''; } return; } const iki = h.as === 2, b = h.b1 == null ? null : Math.max(0, (iki ? h.b2 : h.b1) - yer(h.d)) / bps(h.d), hz = h.as === 1 || iki && h.bas2, T = h.T || h;
   if (e) { e.classList.add('yesil'); e.classList.toggle('tut', !!hz); e.dataset.ok = h.ok || (iki === !!T.fl ? '↓' : '↑'); }
   yz($('onS'), h.as === 3 ? '✓' : b == null ? '!' : String(Math.ceil(b))); yz($('onI'), h.as === 3 || h.dur ? h.is : iki ? T.is2 : T.is); yz($('onA'), h.as === 3 || h.dur ? h.alt : hz ? 'Tamam, tam yerinde olacak.' : iki ? T.alt2 : T.alt);
