@@ -7,16 +7,17 @@ const dokunmatik = matchMedia('(hover:none)');
 /* [seçici, başlık, cümle, klavye]. İlk tutan satır kullanılır, dar olan üstte durur. Başlık ve cümle işlev de olabilir. */
 const deck = e => e.closest('#dk1,#mx1') ? 1 : 0, satir = e => { const li = e.closest('.mr'); return li && li.dataset.t; }, sari = (a, b) => e => deck(e) ? b : a;
 const A = [
-  ['#mSh', () => M.sahne ? 'Masaya dön' : 'Sahne', () => M.sahne ? 'Bildiğin masaya döner, müzik sürer.' : 'Aletinin çizimini açar. Sırası gelen tuş yeşil yanar, ne yapacağın altında yazar.'],
+  ['#mSh', () => M.sahne ? 'Masaya dön' : 'Sahne', () => M.sahne ? 'Bildiğin masaya döner, müzik sürer.' : 'Setupın ekrana gelir. Tuşlara fareyle bas, hepsi çalışır. Sırası gelen tuş yeşil yanar.'],
   ['#shK', 'Şimdi', 'Yeşil olunca sıra sende: yazan tuşu yazan saniyede kullan.'], ['#shL', 'Sonra', 'Sıradaki hareketler ve kaç dakika sonra geleceği.'], ['.shp', 'Kim yaptı?', 'Zamanında yaptıkların senin, kaçırdıkların Kabin’in hanesine yazılır.'],
   ['#shYo button', e => e.textContent, e => ['Yalnız geçişlerdeki temel hareketler.', 'Geçişler, bas değişimi ve şarkı içinde birkaç hareket.', 'Kulaklık, plak ve kalabalık hareketleri de eklenir.'][[...e.parentNode.children].indexOf(e)]],
   ['#shBs', () => $('shBs').textContent, () => $('shBs').textContent === 'Seti bırak' ? 'Çalan şarkı sürer ama Kabin karışmaz, alet tamamen sende olur.' : 'Şarkılar art arda çalar, hareketleri sırayla söyler.'], ['#shLi', 'Şarkılar', 'Listeyi açar. Aletinde BROWSE’u çevirince de açılır.'], ['#shAt', 'Sıradaki harekete atla', 'Çalışırken beklemezsin, sıradaki hareketin biraz öncesine gider.'], ['#shV', 'Vazgeç', 'Başlamak üzere olan geçişi iptal eder.'], ['#shD', 'Alet seç', 'Aletin yokken hangisinin çizimi dursun?'],
-  ['#mS', 'Kabin geçirsin', () => M.sur.on ? 'Açık: sırayı, geçişleri ve ayarları Kabin yapıyor. Bir ayara dokunursan ya da buna basarsan masa sana geçer.' : 'Basınca her şeyi Kabin devralır: ayarları toparlar, şarkıları art arda çalar, geçişleri kendi yapar.'],
+  ['#mS', 'Kabin geçirsin', () => M.sur.on ? 'Açık: şarkıları Kabin diziyor, geçişleri o yapıyor. Çalan şarkıya buradan ya da setuptan dokunursan masa sana geçer.' : 'Basınca her şeyi Kabin devralır: şarkıları dizer, ayarları toparlar, geçişleri kendi yapar. Sıradakini de sana sorar.'],
   ['#mG', () => $('mG').textContent, () => M.oto || M.vur ? 'Geçiş sürüyor. Basarsan kalanını sen yaparsın.' : 'Sıradaki şarkıya şimdi geçer. Girişi, basları ve kolu Kabin ayarlar.', 'G'],
   ['.sml .smt', 'Yerini değiştir', 'Tutup yukarı ya da aşağı sürükle.'], ['.sml .smx', 'Listeden çıkar', 'Şarkı silinmez, yalnız senin listenden çıkar.'], ['#smT', 'Temizle', 'Listeni boşaltır. Şarkıların silinmez.'],
   ['#l12 button', e => e.dataset.l === '1' ? 'Kabin’in listesi' : 'Benim listem', e => e.dataset.l === '1' ? 'Kabin’in birbirine en iyi uyan şarkılarla kurduğu sıra.' : 'Senin sıraya eklediklerin. Kabin önce bunları çalar.'],
   ['#sm', 'Benim listem', 'Çalacağın şarkıları kendin dizersin. İlk sıradaki, boşalan deck’e kendisi iner.'], ['#kbB', () => $('kbB').textContent, 'Kabin’in birbirine en iyi uyan şarkılarla kurduğu sıra. Yeni şarkı ekleyince kendi yeniden düzenler.'],
   ['#mTz button', e => M.TARZ[e.dataset.v][0], e => `${M.TARZ[e.dataset.v][1]} ${M.TARZ[e.dataset.v][2]}`], ['#mTa,#mTb', 'Geçiş nasıl olsun?', 'Bir şarkıdan öbürüne nasıl geçileceğini buradan seçersin.'],
+  ['#mSo', 'Olur', 'Sıradaki şarkıyı onaylarsın. Basmasan da olur, o zaman kararı Kabin verir.'],
   ['#mSx', 'Başka şarkı', 'Sıradaki şarkıyı atlar, yerine en iyi uyan başka bir şarkı koyar.'],
   ['#mSb,#mSa', 'Şarkılar ne kadar çalsın?', 'Kabin’e bırakırsan önce ortamı ısıtır, sonra şarkıları nakarattan sonra değiştirir.'],
   ['#onY', () => $('onY').firstChild.textContent, 'Önerilen hareketi yapar. Erken bassan da tam yerinde olur.', 'Y'], ['#onX', 'Bu öneriyi geç', 'Öneriyi kapatır. Hiç istemezsen Yardım’dan kapatırsın.'], ['#onr', 'Öneri', 'Şarkının güzel bir anı geliyor. İstersen yap, istemezsen kendi kaybolur.'],
@@ -83,7 +84,7 @@ const TUR = [
   [() => 'mAdd', 'Şarkılarını ekle', 'Cihazındaki dosyaları seç, 200 şarkı da olur. Hızlarını ve tonlarını Kabin ölçer.'],
   [() => 'mL', 'Sırayı kur', small ? 'Kabin en iyi uyan sıraya dizer. Beğenmezsen şarkıyı basılı tutup sürükle. Dokunursan menüsü açılır.' : 'Kabin en iyi uyan sıraya dizer. Beğenmezsen şarkıyı tutup sürükle. Sağ tıklarsan menüsü açılır.'],
   [() => innerWidth < 1200 ? 'l12' : 'sm', 'Benim listem', 'Şarkının yanındaki Sıraya ekle’ye bastıkça buraya 1, 2, 3 diye dizilir. Boş bırakırsan Kabin kendi listesini çalar.'],
-  [() => 'mS', 'Kabin geçirsin', 'Hepsini Kabin yapar. Bir ayara dokunursan masa sana geçer, yeniden basınca o devralır.'],
+  [() => 'mS', 'Kabin geçirsin', 'Şarkıları dizer, geçişleri yapar, sıradakini sana sorar. Bir ayara dokunursan masa sana geçer, yeniden basınca o devralır.'],
   [() => 'kc', 'Tek düğme: Geç', 'İstediğin an bas, erken de olsa geç de olsa denk gelir. Şarkının en güzel geçiş yerleri de burada yazar.'],
   [() => 'mTz', 'Geçiş nasıl olsun?', 'Yavaş mı, hızlı mı, yankılı mı? Seçince ne olacağı altında yazar. Kararsızsan Otomatik kalsın.'],
   [() => 'mDn', 'Elini alıştır', 'Geçiş çalış, seni güzel bir yerin on saniye öncesine götürür. Erken bas, geç bas, dene.'],
