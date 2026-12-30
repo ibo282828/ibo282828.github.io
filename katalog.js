@@ -25,12 +25,13 @@ function diz(H, { n = 10, bas, son, hepsi = false, en = 400, ilk } = {}) {
   return B[0].p.map(j => H[j]);
 }
 /* Büyük kütüphane (yüzlerce şarkı) için hızlı dizme. L: [{id, a, t, b, k}], ilk: çalan şarkı ya da null. Yarım ve çift tempo aynı sayılır, aynı sanatçı peş peşe gelmez.
+   Geçişte yeni şarkı önce yalnız davuluyla girdiği için tempo tondan önemli sayılır.
    Önce en yakına giderek dizer, sonra şarkıları tek tek ve üçerli taşıyıp yolu kısaltır. */
 function zincir(L, ilk, sure = 60) {
   const n = L.length; if (n < 2) return L.slice(); const H = ilk ? [ilk, ...L] : L.slice(), N = H.length, C = new Float32Array(N * N), T = H.map(s => s.b ? ton(s.k) : null), kis = H.map(s => new Set(kisi(s))), ad = H.map(s => duz(s.t.replace(/\(.*?\)/g, '')));
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
     if (i === j) continue; let k = 1, en = 9; for (const z of [1, 2, 0.5]) { const f = Math.abs(Math.log2(H[i].b / (H[j].b * z))); if (f < en - 1e-9) { en = f; k = z; } }
-    let c = uyum(H[i], { b: H[j].b * k, k: H[j].k }).puan; if (k !== 1) c += 0.6; for (const x of kis[j]) if (x && kis[i].has(x)) { c += 1.2; break; } if (ad[i] === ad[j]) c += 3; C[i * N + j] = c;
+    const u = uyum(H[i], { b: H[j].b * k, k: H[j].k }); let c = u.puan - 0.6 * u.ton; if (k !== 1) c += 0.6; for (const x of kis[j]) if (x && kis[i].has(x)) { c += 1.2; break; } if (ad[i] === ad[j]) c += 3; C[i * N + j] = c;
   }
   const t0 = Date.now(), m = (i, j) => i < 0 || j < 0 ? 0 : C[i * N + j], boy = p => { let s = 0; for (let i = 1; i < p.length; i++) s += m(p[i - 1], p[i]); return s; };
   const ac = bas => { const g = new Uint8Array(N), p = [bas]; g[bas] = 1; for (let q = 1; q < N; q++) { const i = p[q - 1]; let e = -1, ec = 1e9; for (let j = 0; j < N; j++) if (!g[j] && m(i, j) < ec) { ec = m(i, j); e = j; } g[e] = 1; p.push(e); } return p; };

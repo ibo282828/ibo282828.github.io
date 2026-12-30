@@ -3,7 +3,7 @@
    Her hareketin iki yarısı vardır: kapat ve geri aç. İkincisi unutulursa Kabin kendisi açar, müzik eksik kalmaz. */
 'use strict';
 self.ONERI_KUR = api => {
-const { $, M, toast, now, yer, bps, oteki, vuruslar, ort, uygula, parcaUygula, git1, hepsi, basKapali, yan, kolGit, boya, mikserBoya, boyu, yerler, evre, engel } = api, D = M.D;
+const { $, M, toast, now, yer, bps, oteki, vuruslar, ort, uygula, parcaUygula, git1, hepsi, basKapali, yan, kolGit, boya, mikserBoya, boyu, yerler, evre, engel, hemen, yedekVar, parcaBoya } = api, D = M.D;
 let acik = true; try { acik = localStorage.getItem('kabin-oneri') !== '0'; } catch {}
 const mod = (a, n) => ((a % n) + n) % n, SUZ = 0.46, suz = v => 20 * Math.pow(260, v), ONCE = 7.5; // kaç saniye önceden söylensin
 /* i: parça sırası (söz, davul, bas, melodi). is/alt: ilk yarı, is2/alt2: ikinci yarı. */
@@ -35,10 +35,10 @@ const gosterilen = new Map(); // aynı öneri bir dakika içinde iki kez çıkma
 let H = null, bosa = 0, say = 0, durT = {}, son = '';
 const parcaEl = (d, i) => d.u.pc.children[i].children[0], hedefEl = h => h.el ? h.el() : h.T.fl ? d_(h).u.eq.f.w : parcaEl(d_(h), h.T.i), d_ = h => h.d;
 const gorunur = e => !!e && e.offsetParent !== null;
-const kapat1 = (h, t) => { const { d, T } = h; if (T.fl) return; if (d.pb) { d.pk[T.i] = 0; parcaUygula(d, t); h.par = 1; } else { d.fl = SUZ; d.onB = true; if (d.in) git1(d.hp.frequency, suz(SUZ), t, 0.008); } };
+const kapat1 = (h, t) => { const { d, T } = h; if (T.fl) return; if (d.pb || yedekVar()) { d.pk[T.i] = 0; parcaUygula(d, t); h.par = 1; } else { d.fl = SUZ; d.onB = true; if (d.in) git1(d.hp.frequency, suz(SUZ), t, 0.008); } };
 const geriAc = (h, t = now()) => { const { d, T } = h; if (T.fl || d.onB) { d.fl = 0; d.onB = false; if (d.in) git1(d.hp.frequency, 20, t, 0.01); } if (h.par) { d.pk[T.i] = 1; parcaUygula(d, t); } };
 /* Öneriyi bırakır. Yarım kalan hareket varsa şarkı hemen eski haline döner. */
-function birak() { const h = H; if (!h) return; H = null; if (h.as === 2) geriAc(h); boya(); ciz(); }
+function birak(kal) { const h = H; if (!h) return; H = null; if (h.as === 2 && !kal) geriAc(h); boya(); ciz(); }
 function bitti(alt) { H = { as: 3, d: H.d, T: H.T, is: 'Tam yerinde', alt: alt || 'Böyle devam.', t: now() + 1.8 }; bosa = 0; boya(); }
 const uygunDeck = () => { const A = D.filter(d => d.on), a = A[0]; return A.length === 1 && a.b && !(a.bek && now() < a.t0) && !a.loop && !a.slip && !a.cz && !M.oto && !M.vur && !M.bin && !M.don && !M.ist && !M.calis && !M.bekle ? a : null; };
 function yurut() {
@@ -72,13 +72,16 @@ function tik() {
   if (!M.sur.on && a.cikS == null && yerler(a, oteki(a).b ? boyu(a, oteki(a)) : 32).some(y => y.b > p && y.b < h.b2 + 7 * B)) return; // geçiş yeri geliyorsa söz sırası geçiş yardımcısının
   const T = TUR[h.t]; if (T.fl && !M.sahne && !gorunur(a.u.eq.f.w)) return; gosterilen.set(a.tk + ':' + a.no + ':' + h.b1, now()); H = { d: a, tk: a.tk, as: M.sahne ? 1 : 0, bas2: 0, T: h.alt ? { ...T, alt: h.alt } : T, b1: h.b1, b2: h.b2, t: h.t }; if (innerWidth < 1200 && M.sec !== a.no && !oteki(a).cz) { M.sec = a.no; boya(); } ciz(); // dar ekranda tek masanın düğmeleri görünür, yanan düğme onda olsun
 }
-/* Önerinin düğmesine, masadaki düğmeye ya da DJ aletinin tuşuna basıldı. Erken basış vuruşunu bekler, geç basış bir sonraki vuruşta yapılır. */
+/* Önerinin düğmesine, masadaki düğmeye ya da DJ aletinin tuşuna basıldı. İlk vuruşta hemen yapılır. Geri açarken nakarata az kaldıysa tam vuruşuna oturur. */
+let basT = -1e9;
 function yap() {
-  const h = H; if (!h || h.as === 3) return; if (h.dur) { h.yap(); return bitti('Şimdi iyi.'); } const p = yer(h.d);
-  if (h.as === 0) { if (p > h.b1 - 0.2) h.b1 = Math.ceil(p + 0.15); h.as = 1; } else if (h.as === 1) { H = null; toast('Vazgeçtin.', 1500); } else if (!h.bas2) h.bas2 = 1; else { geriAc(h); bitti(); } ciz();
+  const h = H, z = performance.now(); if (!h || h.as === 3) return; if (h.dur) { h.yap(); return bitti('Şimdi iyi.'); } if (z - basT < 350) return; basT = z; // çift tıklama emri geri almaz
+  const p = yer(h.d), v = Math.ceil(p + 0.1 * bps(h.d)); if (h.as === 0) { if (h.b1 < v || h.b1 - p > 1.5) h.b1 = v; h.as = 1; h.el1 = 1; } else if (h.as === 2 && !h.bas2) { h.bas2 = 1; if (h.b2 - p > 2.5) h.b2 = v; } parcaBoya(); ciz();
 }
+/* Basılan ama vuruşunu bekleyen parça: düğmesi hemen yeni halini gösterir. */
+const bekler = (d, i) => { const h = H; return !h || h.d !== d || h.dur || h.T.i !== i ? null : h.as === 1 && h.el1 ? false : h.as === 2 && h.bas2 ? true : null; };
 /* Masadaki parça düğmesine basıldı: öneri onunsa hareketi öneri yürütür. */
-function parca(d, i) { const h = H; if (!h || h.d !== d || h.as === 3) return false; if (h.dur ? h.el() === parcaEl(d, i) : h.T.i === i) { yap(); return true; } birak(); return false; }
+function parca(d, i) { const h = H; if (!h || h.d !== d || h.as === 3) return false; if (h.dur ? h.el() === parcaEl(d, i) : h.T.i === i) { yap(); return true; } birak(!!h.el1); return false; } // DJ'in kapattığı parça, başka parçaya basınca geri açılmaz
 function gec() { if (!H) return; const h = H; birak(); if (h.as === 3) return; bosa++; toast('Bu öneriyi geçtim.', 4500, { ad: 'Hiç gösterme', yap: () => { ayar(false); toast('Öneriler kapandı. Yardım’dan açarsın.', 4500); } }); }
 function ayar(v) { if (v === undefined) return acik; acik = v; bosa = 0; try { localStorage.setItem('kabin-oneri', v ? '1' : '0'); } catch {} if (!v) birak(); }
 /* ---------- çizim: yanan düğme ve öneri çubuğu ---------- */
@@ -87,8 +90,8 @@ function ciz() {
   const k = $('onr'), h = M.sahne ? null : H; let e = h && h.as !== 3 ? hedefEl(h) : null; if (yanan && yanan !== e) { yanan.classList.remove('yesil', 'tut'); delete yanan.dataset.ok; } yanan = e;
   if (!h) { if (!k.hidden) { k.hidden = true; son = ''; } return; } const iki = h.as === 2, b = h.b1 == null ? null : Math.max(0, (iki ? h.b2 : h.b1) - yer(h.d)) / bps(h.d), hz = h.as === 1 || iki && h.bas2, T = h.T || h;
   if (e) { e.classList.add('yesil'); e.classList.toggle('tut', !!hz); e.dataset.ok = h.ok || (iki === !!T.fl ? '↓' : '↑'); }
-  yz($('onS'), h.as === 3 ? '✓' : b == null ? '!' : String(Math.ceil(b))); yz($('onI'), h.as === 3 || h.dur ? h.is : iki ? T.is2 : T.is); yz($('onA'), h.as === 3 || h.dur ? h.alt : hz ? 'Tamam, tam yerinde olacak.' : iki ? T.alt2 : T.alt);
-  const y = $('onY'); y.hidden = h.as === 3; $('onX').hidden = h.as === 3; yz(y.firstChild, h.dg || (hz ? iki ? 'Hemen' : 'Vazgeç' : iki ? T.d2 : T.d)); k.classList.toggle('hz', !!hz); k.classList.toggle('ok', h.as === 3); if (k.hidden) k.hidden = false; yerles(k, e);
+  yz($('onS'), h.as === 3 ? '✓' : b == null ? '!' : String(Math.ceil(b))); yz($('onI'), h.as === 3 || h.dur ? h.is : iki ? T.is2 : T.is); yz($('onA'), h.as === 3 || h.dur ? h.alt : iki ? T.alt2 : T.alt);
+  const y = $('onY'); y.hidden = h.as === 3; $('onX').hidden = h.as === 3; yz(y.firstChild, h.dg || (iki ? T.d2 : T.d)); k.classList.toggle('hz', !!hz); k.classList.toggle('ok', h.as === 3); if (k.hidden) k.hidden = false; yerles(k, e);
 }
 /* Bilgisayarda çubuk yanan düğmenin yanında durur, telefonda altta. */
 const genis = matchMedia('(min-width:760px)');
@@ -97,6 +100,6 @@ function yerles(k, e) {
   const dip = innerHeight - (innerWidth < 1200 ? 66 : 0); if (!r || r.bottom < 0 || r.bottom > dip) { k.classList.remove('yan'); k.style.cssText = ''; return; } k.classList.add('yan'); const w = k.offsetWidth, y = k.offsetHeight, x = Math.min(Math.max(12, r.left + r.width / 2 - w / 2), innerWidth - w - 12), alt = r.bottom + 12, ust = (mk ? ses.getBoundingClientRect().top : r.top) - y - 12, U = !((M.kolay || e.closest('.xf')) && alt + y < dip || ust < 0); // karıştırıcıda düğmelerin üstünü kapatmaz
   k.style.cssText = `left:${x}px;right:auto;bottom:auto;top:${U ? ust : alt}px;--ok:${Math.round(r.left + r.width / 2 - x)}px`; k.classList.toggle('ust', U); k.classList.toggle('oksuz', !!mk && e !== ses);
 }
-$('onY').onclick = yap; $('onX').onclick = gec;
-return { tik, yap, parca, birak, ayar, hamleler, get su() { return H; }, get bosa() { return bosa; }, set bosa(x) { bosa = x; }, yanar: (d, i) => !!H && H.d === d && H.as !== 3 && !(H.as === 1 || H.bas2) && (H.dur ? H.el() === parcaEl(d, i) : H.T.i === i) };
+hemen($('onY'), yap); $('onX').onclick = gec;
+return { tik, yap, parca, bekler, birak, ayar, hamleler, get su() { return H; }, get bosa() { return bosa; }, set bosa(x) { bosa = x; }, yanar: (d, i) => !!H && H.d === d && H.as !== 3 && !(H.as === 1 || H.bas2) && (H.dur ? H.el() === parcaEl(d, i) : H.T.i === i) };
 };

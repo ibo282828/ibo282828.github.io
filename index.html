@@ -87,7 +87,7 @@
       <div class="kc" id="kc" role="region" aria-label="Geçiş yardımcısı">
         <p class="ks"><b id="kcS"></b><span id="kcB"></span></p>
         <div class="ki" aria-live="polite"><b id="kcI"></b><span id="kcA"></span></div>
-        <button type="button" id="kcO" hidden></button>
+        <button type="button" id="kcO" hidden></button><button type="button" id="mG">Geç</button>
         <div id="kcN" role="group" aria-label="Nerede geçsin" hidden><canvas id="kcW" aria-hidden="true"></canvas></div>
         <ol id="kcL" hidden></ol>
       </div>
@@ -97,7 +97,7 @@
     <div class="mg">
       <div class="dk" id="dk0"></div>
       <div class="mk" aria-label="Mikser">
-        <div class="gc"><button type="button" id="mG">Kabin geçirsin</button><button type="button" id="mS" data-alt="Listen baştan sona kendi çalar" aria-pressed="false">Hepsini çal</button></div>
+        <div class="gc"><button type="button" id="mS" data-alt="Bas, hepsini ben çalayım." aria-pressed="false"><b>Kabin geçirsin</b></button></div>
         <div class="tzk"><p class="tzb" id="mTb">Geçiş nasıl olsun?</p><div class="tz" id="mTz" role="radiogroup" aria-labelledby="mTb" aria-describedby="mTa"></div><p class="ack" id="mTa"></p></div>
         <div class="sr" id="mSr" hidden><p><span>Sırada</span><b id="mSn"></b><em id="mSk"></em></p><button type="button" id="mSx">Başka şarkı</button><select id="mSb" aria-label="Şarkılar ne kadar çalsın" aria-describedby="mSa"></select><p class="ack" id="mSa"></p></div>
         <div class="ek"><div id="mx0"></div><div id="mx1"></div></div>
@@ -115,12 +115,15 @@
     <div class="mh"><h2>Şarkıların <em id="mSay"></em></h2><div id="mGr" role="radiogroup" aria-label="Hangi şarkılar"></div>
       <label class="find"><span class="vh">Şarkılarında ara</span><input id="mQ" type="search" placeholder="Ara" autocomplete="off" spellcheck="false"></label>
       <div class="row"><button type="button" id="mAdd" class="hot">Şarkı ekle</button><button type="button" id="mKl">Klasör ekle</button><details id="mDg"><summary>Diğer</summary><div><button type="button" id="mE" hidden>Şarkı sil</button><button type="button" id="gB">A x B dosyası yap</button><button type="button" id="gZ">Miks dosyası yap</button></div></details></div></div>
-    <div class="mnr"><p id="mN" role="status"></p><p id="mOz"><span id="ozY"></span><button type="button" id="mDiz" hidden>Kabin dizsin</button><button type="button" id="ozD" hidden>Zor geçişleri düzelt</button><button type="button" id="ozK" hidden>Listeyi kopyala</button><button type="button" id="ozT" hidden>Kısa tur</button></p></div><div class="prog" id="mP" hidden><i></i></div>
+    <div id="l12" role="group" aria-label="Hangi liste"><button type="button" data-l="1" aria-pressed="true"><b>1</b>Kabin’in listesi</button><button type="button" data-l="2" aria-pressed="false"><b>2</b>Benim listem <em id="l2S"></em></button></div>
+    <div class="iki2"><div class="sol">
+    <div class="mnr"><h3><i class="lno">1</i><span id="kbB">Kabin’in listesi</span></h3><p id="mN" role="status"></p><p id="mOz"><span id="ozY"></span><button type="button" id="mDiz" hidden>Kabin dizsin</button><button type="button" id="ozD" hidden>Zor geçişleri düzelt</button><button type="button" id="ozK" hidden>Listeyi kopyala</button><button type="button" id="ozT" hidden>Kısa tur</button></p></div><div class="prog" id="mP" hidden><i></i></div>
     <div id="mKay">
     <div id="mH"></div>
     <ul id="mL"></ul>
     <p id="mBos" hidden></p>
-    </div>
+    </div></div>
+    <aside id="sm" class="bos" aria-label="Benim listem"><div class="smh"><h3><i class="lno">2</i>Benim listem <em id="smS"></em></h3><button type="button" id="smT" hidden>Temizle</button></div><p id="smB"></p><ol id="smL"></ol></aside></div>
   </div>
   <input type="file" id="klasor" webkitdirectory multiple hidden>
 </section>
@@ -221,10 +224,18 @@
     <details name="yk" open><summary>İlk setini çal</summary>
       <ol>
         <li><b>Şarkı ekle</b> ya da <b>Klasör ekle</b>. Yüzlercesini birden seçebilirsin.</li>
-        <li><b>Hepsini çal</b>. Şarkılar art arda gider, geçişleri Kabin yapar.</li>
+        <li><b>Kabin geçirsin</b>’e bas. Şarkılar art arda gider, geçişleri Kabin yapar.</li>
+        <li>Bir ayara dokunursan ya da vazgeçersen masa sana geçer. <b>Kabin geçirsin</b>’e yeniden basınca hepsini o toparlar.</li>
         <li>Beklemek istemezsen <b>Şimdi geç</b>, sıradakini beğenmezsen <b>Başka şarkı</b>.</li>
       </ol>
-      <p class="kis2">Nerede geçeceğini kulüpteki gibi seçer. Setin başında şarkılar uzun çalar, ortam ısınır. Sonra nakarat çalar çalmaz ortada geçer, geçişler hızlanır. Arada bir şarkıyı uzun bırakıp nefes aldırır.</p></details>
+      <p class="kis2">Nerede geçeceğini kulüpteki gibi seçer. Setin başında şarkılar uzun çalar, ortam ısınır. Sonra nakarat çalar çalmaz ortada geçer. Arada bir şarkıyı uzun bırakıp nefes aldırır. Geçişler hep yavaştır: yeni şarkı önce davuluyla girer, sonra öne çıkar.</p></details>
+    <details name="yk"><summary>İki liste: 1 Kabin’in listesi, 2 Benim listem</summary>
+      <ul>
+        <li><b>1 Kabin’in listesi</b>: şarkılarını birbirine en iyi uyan sıraya dizer. Yeni şarkı ekleyince ona da en uygun yeri bulur.</li>
+        <li><b>2 Benim listem</b>: şarkının yanındaki <b>Sıraya ekle</b>’ye bastıkça 1, 2, 3 diye art arda dizilir. Karar senin.</li>
+        <li>Listendeki ilk şarkı, boşalan deck’e kendisi iner. Şarkı 1’den 2’ye geçtiyse sıradaki 1’e gelir.</li>
+        <li>Listeni sürükleyerek değiştirirsin, çarpıya basınca şarkı çıkar. Listen bitince Kabin’in listesi devam eder.</li>
+      </ul></details>
     <details name="yk" class="pcy"><summary>Sahne: DJ aletinle çal</summary>
       <ul>
         <li>Aletini takınca <b>Sahne</b> açılır, aletinin çizimi ekrana gelir. Üstteki <b>Sahne</b> düğmesiyle aletsiz de denersin.</li>
@@ -295,9 +306,9 @@
       </ul></details>
     <details name="yk" class="pcy"><summary>Klavye</summary>
       <table class="klv"><tbody>
-        <tr><td><kbd>boşluk</kbd></td><td>Geç ya da Vazgeç. Sahne’de sıradaki hareketi yapar</td></tr><tr><td><kbd>A</kbd> <kbd>J</kbd></td><td>Deck 1 ve 2’yi çal</td></tr><tr><td><kbd>G</kbd></td><td>Kabin geçirsin</td></tr><tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Geçiş kolu</td></tr>
+        <tr><td><kbd>boşluk</kbd></td><td>Geç ya da Vazgeç. Sahne’de sıradaki hareketi yapar</td></tr><tr><td><kbd>A</kbd> <kbd>J</kbd></td><td>Deck 1 ve 2’yi çal</td></tr><tr><td><kbd>G</kbd></td><td>Sıradakine şimdi geç</td></tr><tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Geçiş kolu</td></tr>
         <tr><td><kbd>Z X C V</kbd></td><td>Deck 1: söz, davul, bas, melodi. Shift ile sadece o</td></tr><tr><td><kbd>B N M Ö</kbd></td><td>Deck 2: aynısı</td></tr>
-        <tr><td><kbd>Ctrl Z</kbd></td><td>Sıradaki son değişikliği geri al</td></tr><tr><td><kbd>Enter</kbd></td><td>Listede seçili şarkıyı deck’e koy</td></tr><tr><td><kbd>Alt ↑ ↓</kbd></td><td>Seçili şarkıyı yukarı aşağı taşı</td></tr><tr><td><kbd>Delete</kbd></td><td>Seçili şarkıyı sil</td></tr>
+        <tr><td><kbd>Ctrl Z</kbd></td><td>Listelerdeki son değişikliği geri al</td></tr><tr><td><kbd>Enter</kbd></td><td>Listede seçili şarkıyı deck’e koy</td></tr><tr><td><kbd>Alt ↑ ↓</kbd></td><td>Seçili şarkıyı yukarı aşağı taşı</td></tr><tr><td><kbd>Delete</kbd></td><td>Seçili şarkıyı sil</td></tr>
         <tr><td><kbd>1 2 3 4 Q W E R</kbd></td><td>Tam masa: Deck 1 pedleri</td></tr><tr><td><kbd>7 8 9 0 U I O P</kbd></td><td>Tam masa: Deck 2 pedleri</td></tr><tr><td><kbd>S D</kbd> <kbd>K L</kbd></td><td>Tam masa: loop yarısı, iki katı</td></tr>
       </tbody></table></details>
     <details name="yk"><summary>Küçük sözlük</summary>
