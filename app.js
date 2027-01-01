@@ -423,7 +423,7 @@ function frame(ts) {
 
 /* ---------- hazır setler ve şarkı kataloğu ---------- */
 /* YouTube oynatıcısı yalnızca gerçek web adresinde açılır; claude.ai sayfasında ve dosyadan açılan sürümde yoktur. */
-var YTVAR = !window.claude && /^https?:$/.test(location.protocol), ytOpen = null, ytPk = '', ytS = null, ytD = 0;
+var YTHAZ = !window.claude && /^https?:$/.test(location.protocol), YTVAR = YTHAZ, ytOpen = null, ytPk = '', ytS = null, ytD = 0;
 const ytIds = s => { const c = st.yt[keyOf(s)]; return c && c.v ? [c.v] : s.v.map(x => x[0]); };
 const ytId = u => { u = u.trim(); const m = /(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:shorts\/|embed\/|live\/|watch\?(?:[^#\s]*&)?v=))([\w-]{11})(?![\w-])/.exec(u); return m ? m[1] : YID.test(u) ? u : ''; };
 const KL = KATALOG.sarkilar, keyOf = s => s.y ? 'yt:' + s.y : BAGLA.duz(s.a + ' ' + s.t + ' ' + s.r), own = {}, byKey = Object.fromEntries(KL.map(s => [keyOf(s), s])), PK = KATALOG.setler;
@@ -461,7 +461,7 @@ function paintPack() {
   const bd = pk === 'bedava'; $('bdy').hidden = !bd; $('pkL').hidden = bd; $('pkSrc').hidden = bd; if (bd) return paintBedava(S, have);
   $('pkAdd').textContent = 'Dosyalarını ekle'; $('pkT').textContent = p ? p.ad : 'Listem'; $('pkN').textContent = p ? p.ne : S.length && S.every(s => s.y) ? `${S.length} şarkı, eklediğin sırayla.` : S.length ? `${S.length} şarkı. En akıcı sıraya Kabin diziyor.` : 'Beğendiğin şarkıları Listeme al ile topla. Kabin en akıcı sıraya dizer.';
   $('pkGo').parentNode.hidden = !S.length; $('pkGo').disabled = !n; $('pkGo').hidden = !n; $('pkAdd').classList.toggle('hot', !n); $('pkYt').hidden = !YTVAR || !S.some(s => ytIds(s).length); $('ylk').hidden = !YTVAR || !!p; $('pkS').hidden = !S.length;
-  $('pkS').textContent = n ? `${S.length} şarkının ${n} tanesi hazır.` : 'Beğendiğin şarkıların dosyasını ekle, Kabin adından tanıyıp birbirine bağlar.' + (YTVAR ? ' YouTube sadece dinlemek için: araya reklam girebilir, geçiş yapılamaz.' : '');
+  $('pkS').textContent = n ? `${S.length} şarkının ${n} tanesi hazır.` : 'Beğendiğin şarkıların dosyasını ekle, Kabin adından tanıyıp birbirine bağlar.' + (YTVAR ? ' YouTube sadece dinlemek için: araya reklam girebilir, geçiş yapılamaz.' : YTHAZ ? ' Spotify bağlıyken YouTube burada çalmaz, şarkılar YouTube’da açılır.' : '');
   const L = $('pkL'); L.replaceChildren(); S.forEach((s, i) => {
     if (i && s.b && S[i - 1].b) { const u = BAGLA.uyum(S[i - 1], s); L.append(el('li', { className: 'jn' + (u.puan > 2 ? ' hard' : '') }, el('b', { textContent: BAGLA.karar(u) }), ' ' + joinTxt(u))); } else if (i) L.append(el('li', { className: 'jn', textContent: 'Temposunu dosyandan ölçerim' }));
     const t = have[i], now = Y.acik && Y.simdi === s; L.append(el('li', { className: 'sg' + (t || now ? ' ok' : '') + (now ? ' cal' : '') }, el('span', { className: 'no', textContent: String(i + 1) }), el('div', { className: 'nm' }, el('b', { textContent: s.t }), el('span', { textContent: s.a + (s.r ? `, ${s.r}` : '') }), el('div', { className: 'lk' }, t ? el('em', { textContent: t.busy ? 'Dosyan ekleniyor' : 'Dosyan hazır' }) : null, !t && bdOf(s) ? al(bdOf(s), 'Bedava remixini indir') : null, ...(YTVAR ? ytRow(s, i, now) : [listen(s)]), p ? null : el('button', { type: 'button', className: 'ln', textContent: 'Çıkar', 'aria-label': `${s.t}: listeden çıkar`, on: { click: () => { st.mine = st.mine.filter(k => k !== keyOf(s)); sortMine(); } } })), YTVAR && ytOpen === keyOf(s) ? ytForm(s) : null), s.b ? el('div', { className: 'bk' }, el('b', { textContent: String(s.b) }), el('span', { textContent: s.k })) : el('span')));
@@ -502,7 +502,7 @@ function paintYt() {
 }
 function paintCut() { const s = Y.simdi; if (!s) return; const c = st.yt[keyOf(s)] || {}, [a, b] = Y.h.aralik(s, ytD), m = `${mmss(a)} girer, ${b < 1e8 ? mmss(b) + ' geçer' : 'sonunda geçer'}.`; if ($('yCut').textContent !== m) $('yCut').textContent = m; $('yRe').disabled = c.s == null && c.e == null; }
 const ytCut = f => () => { const s = Y.simdi; if (!s || !Y.on) return; const k = keyOf(s), t = Math.round(Y.zaman() * 10) / 10, c = st.yt[k] ||= {}; const m = f(c, t); if (m) toast(m); save(); paintCut(); paintPack(); };
-if (YTVAR) {
+if (YTHAZ) {
   Object.assign(Y.h, {
     videolar: ytIds,
     aralik(s, D) { const c = st.yt[keyOf(s)] || {}, len = { iki: 120, bir: 60 }[st.yl]; let a = c.s ?? (len ? { iki: 15, bir: 45 }[st.yl] : 0); if (D && c.s == null && a > D * 0.4) a = 0; const son = D ? D - 0.4 : 1e9; let b = c.e ?? (len ? a + len : D > 60 ? D - 5 : son); if (b <= a + 3) b = son; return [a, Math.min(b, son)]; },
@@ -546,7 +546,10 @@ M = MASA_KUR({ $, el, toast, mmss, E, st, initCtx, now, pcm, renJob, shot, small
 
 const SETUP = SETUP_KUR({ $, el, toast, E, M, initCtx, st }), SAHNE = SAHNE_KUR({ $, el, toast, mmss, E, M, st, SETUP, ALET: ALET_KUR() }), SARKI = SARKI_KUR({ $, el, M, E, st, toast, mmss, store, getFile, grabFile, saveTrack, sarkiSil, initCtx, small, SETUP }), YARDIM = YARDIM_KUR({ $, el, M, st, toast, small }); $('ozT').onclick = YARDIM.tur;
 /* Sayfanın eski hali tarayıcıda kaldıysa Spotify bölümü olmadan açılır. */
-M.sp = self.SPOTIFY_KUR && $('spK') ? SPOTIFY_KUR({ $, el, M, st, toast, mmss, addFiles, saveTrack, small, kimlikDosya: f => 'u' + hash(f.name + '|' + f.size), sarkilar: () => { if ($('altL').getClientRects().length) $('altL').click(); } }) : null;
+M.sp = self.SPOTIFY_KUR && $('spK') ? SPOTIFY_KUR({ $, el, M, st, toast, mmss, addFiles, saveTrack, small, kimlikDosya: f => 'u' + hash(f.name + '|' + f.size), sarkilar: () => { if ($('altL').getClientRects().length) $('altL').click(); },
+  ses: () => E.ctx, masaCalar: () => M.D.some(d => d.on) || !!E.cur && !E.paused, masaDur() { if (!$('onz').hidden) $('onzX').click(); if (Y.acik) ytStop(); for (const d of M.D) if (d.on) M.calEl(d); if (E.cur && !E.paused) togglePlay(); },
+  yt(a) { const y = YTHAZ && a; if (y === YTVAR) return; YTVAR = y; if (!y && Y.acik) ytStop(); paintPack(); } }) : null;
+if (M.sp) { const c = M.calinca; M.calinca = () => { if (c) c(); M.sp.sus(); }; }
 
 /* ---------- Birleştir ---------- */
 const mp3Yap = async (L, R, ad) => { await mpJob({ type: 'mp3start', kbps: 256 }); return new Blob([id3(ad, st.dj || 'Kabin'), await mpJob({ type: 'mp3', L, R }), await mpJob({ type: 'mp3end' })], { type: 'audio/mpeg' }); };

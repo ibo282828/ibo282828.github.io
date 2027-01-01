@@ -38,7 +38,7 @@ const A = [
   ['#dj', 'DJ adın', 'Miks dosyalarının ve videoların üstünde görünür.'],
   ['#mAdd', 'Şarkı ekle', 'Cihazındaki şarkı dosyalarını seç. Yüzlercesini birden seçebilirsin, hiçbiri internete gönderilmez.'],
   ['#mKl', 'Klasör ekle', 'Bir klasörün içindeki bütün şarkıları birden ekler.'],
-  ['#mSp,#spG', e => e.id === 'mSp' ? 'Spotify' : 'Listeyi değiştir', 'Spotify hesabına girersin, seçtiğin listenin şarkıları burada görünür.'], ['#spC', 'Bu sırayla çal', 'Sesi hazır olan şarkıları Spotify’daki sırasıyla Benim listem’e koyar.'], ['.spr button', 'Dosyasını seç', 'Bu şarkının ses dosyasını cihazından seçersin. Adı farklı olsa da bu satıra oturur.'], ['.spr', 'Sesini bekliyor', 'Ses dosyasını bu satırın üstüne bırak ya da sayfaya sürükle.'],
+  ['#mSp,#spG', e => e.id === 'mSp' ? 'Spotify' : 'Listeyi değiştir', 'Spotify hesabına girersin, seçtiğin listenin şarkıları burada görünür.'], ['#spC', 'Bu sırayla çal', 'Sesi hazır olan şarkıları Spotify’daki sırasıyla Benim listem’e koyar.'], ['.spc', e => e.textContent, 'Şarkıyı Spotify’dan çalar. Geçiş ve deck ayarları bu seste çalışmaz.'], ['#spZ', 'Listeyi Spotify’dan çal', 'Listeni baştan, sırayla Spotify’dan çalar. Geçiş yapmaz.'], ['.spd', 'Dosyasını seç', 'Bu şarkının ses dosyasını cihazından seçersin. Adı farklı olsa da bu satıra oturur.'], ['.spr', 'Sesini bekliyor', 'Ses dosyasını bu satırın üstüne bırak ya da sayfaya sürükle.'],
   ['#mE', 'Şarkı sil', 'Her satırda silme düğmesi çıkarır. Tek şarkı için satırın üç noktası daha kısa yol.'],
   ['#gB', 'A x B dosyası yap', 'Bir şarkının sözünü öbürünün müziğine bindirip dosya olarak verir.'],
   ['#gZ', 'Miks dosyası yap', 'Seçtiğin şarkıları geçişleriyle tek bir MP3 yapar.'],

@@ -55,9 +55,9 @@
     <ul id="bL"></ul>
     <details class="yrd"><summary>Şarkıları nereden alayım?</summary>
       <ul>
-        <li><a href="https://muud.com.tr/" target="_blank" rel="noopener">Muud Premium</a>: ayda 250 şarkıyı bilgisayara MP3 olarak indirirsin.</li>
+        <li><a href="https://muud.com.tr/" target="_blank" rel="noopener">Muud Premium</a>: ayda 250 yerli şarkıyı bilgisayara MP3 olarak indirirsin.</li>
         <li>iTunes Store: şarkıyı tek tek satın alırsın, dosya senin olur.</li>
-        <li>Spotify listeni masaya getirir ama sesini vermez. Kuralları, şarkıları başka şarkıyla karıştırmayı da yasaklıyor.</li>
+        <li>Spotify listendeki şarkılar burada tek tek çalar. Kuralları başka şarkıyla karıştırmayı yasakladığı için geçiş yapılamaz.</li>
       </ul>
     </details>
     <div id="bEs" hidden><h2>Sende en iyi tutanlar</h2><ul id="bE"></ul></div>
@@ -123,7 +123,7 @@
     <ul id="mL"></ul>
     <p id="mBos" hidden></p>
     <section id="spK" aria-labelledby="spAh" hidden><div class="sph"><h3 id="spAh">Spotify: <span id="spA"></span></h3><p id="spN" role="status"></p><div class="spb"><button type="button" id="spY" hidden>Yeniden giriş yap</button><button type="button" id="spC" hidden>Bu sırayla çal</button><button type="button" id="spG">Listeyi değiştir</button><a id="spO" target="_blank" rel="noopener" hidden>Spotify’da aç</a></div></div><ul id="spL"></ul>
-      <details class="yrd"><summary>Ses dosyasını nereden alırım?</summary><ul><li><a href="https://muud.com.tr/" target="_blank" rel="noopener">Muud Premium</a>: ayda 250 şarkıyı bilgisayara MP3 olarak indirirsin.</li><li>iTunes Store: şarkıyı tek tek satın alırsın, dosya senin olur.</li></ul></details></section><input type="file" id="spF" accept="audio/*,.mp3,.wav,.m4a,.flac,.ogg,.aac,.aif,.aiff" hidden>
+      <details class="yrd"><summary>Ses dosyasını nereden alırım?</summary><ul><li><a href="https://muud.com.tr/" target="_blank" rel="noopener">Muud Premium</a>: ayda 250 yerli şarkıyı bilgisayara MP3 olarak indirirsin.</li><li>iTunes Store: şarkıyı tek tek satın alırsın, dosya senin olur.</li></ul></details></section><input type="file" id="spF" accept="audio/*,.mp3,.wav,.m4a,.flac,.ogg,.aac,.aif,.aiff" hidden>
     </div></div>
     <aside id="sm" class="bos" aria-label="Benim listem"><div class="smh"><h3><i class="lno">2</i>Benim listem <em id="smS"></em></h3><button type="button" id="smT" hidden>Temizle</button></div><p id="smB"></p><ol id="smL"></ol></aside></div>
   </div>
@@ -278,7 +278,7 @@
         <li>Şarkıyı basılı tut, istediğin yere sürükle.</li>
         <li>Bilgisayarda sağ tıkla, telefonda dokun: en üste al, sıradaki yap, adını düzelt, kaldır.</li>
         <li>Listede istemediğin şarkının yanındaki <b>üç noktaya</b> bas, <b>Bu şarkıyı kaldır</b> de. Bilgisayarındaki dosyaya dokunmaz. Yanlış bastıysan <b>Geri al</b>. Hepsini birden kaldırmak için kırmızı <b>Tüm listeyi temizle</b>’ye bas.</li>
-        <li><b>Spotify</b>’a bas, hesabına gir, listeni seç. Şarkıların adı buraya gelir, Spotify’da listeye eklediğin de kendiliğinden eklenir. Sesini Spotify vermez: dosyayı sayfaya sürükle, yerine kendisi oturur.</li>
+        <li><b>Spotify</b>’a bas, hesabına gir, listeni seç. Şarkıların adı buraya gelir, Spotify’da listeye eklediğin de kendiliğinden eklenir. <b>Çal</b>’a basınca Spotify’dan çalar, geçişsiz. Geçişle çalsın istersen ses dosyasını sayfaya sürükle, yerine kendisi oturur.</li>
         <li><b>Zor geçişleri düzelt</b>: yalnız kötü oturan şarkıların yerini değiştirir. <b>Kabin dizsin</b>: hepsini baştan dizer.</li>
         <li><b>Uyanlar</b>: çalan şarkıya en iyi gidenler. <b>Çaldı</b>: bu gece çaldıkların.</li>
         <li>Şarkının küçük dalgasına basınca oradan dinlersin.</li>
@@ -332,7 +332,7 @@
       <ol class="spo"><li><a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">Spotify’ın sayfasını aç</a>, her zamanki hesabınla gir, <b>Create app</b>’e bas.</li>
         <li><b>App name</b> ve <b>App description</b> kutularına Kabin yaz.</li>
         <li><b>Redirect URIs</b> kutusuna şunu yapıştır, <b>Add</b>’e bas: <span class="spu"><code id="spDu"></code><button type="button" id="spDy">Kopyala</button></span></li>
-        <li><b>Web API</b>’yi ve en alttaki onay kutusunu işaretle, <b>Save</b>’e bas.</li>
+        <li><b>Web API</b>’yi, <b>Web Playback SDK</b>’yı ve en alttaki onay kutusunu işaretle, <b>Save</b>’e bas.</li>
         <li>Açılan sayfadaki <b>Client ID</b>’yi kopyala, buraya yapıştır.</li></ol>
       <form id="spDf"><label class="dzl"><span>Client ID</span><input id="spDc" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false"></label><div class="row"><button type="submit" class="hot">Giriş yap</button></div></form></div>
     <div id="spDg" hidden><p>Hesabına gir, listelerin burada çıksın. Şifreni yalnız Spotify görür.</p><div class="row"><button type="button" id="spDo" class="hot">Spotify ile giriş yap</button><button type="button" id="spDk">Client ID’yi değiştir</button></div></div>
