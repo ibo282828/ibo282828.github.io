@@ -77,11 +77,14 @@ const calar = id => D.some(d => d.t && d.t.id === id && (d.on || M.oto && M.oto.
 function gercekSil(L) { L = L.filter(id => st.tracks[id] && st.tracks[id].silik); const ca = L.filter(calar), q = L.filter(id => !ca.includes(id)); if (ca.length) setTimeout(gercekSil, 4000, ca); if (!q.length) return; D.forEach(d => { if (d.t && q.includes(d.t.id)) M.bosalt(d); }); sarkiSil(q); M.listeTaze(); }
 /* Tüm listeyi temizle: yüklenen her şarkı birden kalkar. Örnek şarkılar da gizlenir, liste boş kalır. */
 const ornek = gizli => { for (const t of Object.values(st.tracks)) if (t.demo) { if (gizli) t.silik = true; else delete t.silik; } try { localStorage[gizli ? 'setItem' : 'removeItem']('kabin-ornek', '0'); } catch {} };
-function hepsiSil() { silGeri(Object.values(st.tracks).filter(t => !t.demo && !t.silik).map(t => t.id), true); }
-function silGeri(L, hep) {
+function hepsiSil() {
+  const L = Object.values(st.tracks).filter(t => !t.demo && !t.silik).map(t => t.id), sp = M.sp && M.sp.gizle(); if (L.length || !sp) return silGeri(L, true, sp);
+  let b = false; M.listeTaze(); M.geriEkle(() => { if (b) return; b = true; sp(); M.listeTaze(); toast('Geri geldi.'); }, () => !b); toast('Spotify listen masadan kalktı.', 12000, { ad: 'Geri al', yap: () => M.geriAl() });
+}
+function silGeri(L, hep, sp) {
   const sen = L.filter(id => st.tracks[id] && !st.tracks[id].demo && !st.tracks[id].silik); if (!sen.length) { if (L.some(id => st.tracks[id] && st.tracks[id].demo)) toast('Bu örnek şarkı. Kendi şarkını ekleyince örnekler kendiliğinden kalkar.', 5000); return; }
   if (sen.includes(O.id)) dinleDur(); const ist = [...M.istek], yer = D.filter(d => d.t && sen.includes(d.t.id) && !calar(d.t.id)).map(d => [d, d.t.id]), ca = sen.find(calar); sen.forEach(id => { st.tracks[id].silik = true; }); if (hep) ornek(true); M.istek = M.istek.filter(id => !sen.includes(id)); yer.forEach(([d]) => M.bosalt(d)); M.listeTaze();
-  let bitti = false; const son = () => { if (bitti) return; bitti = true; gercekSil(sen); }, geri = () => { if (bitti) return; bitti = true; clearTimeout(z); if (hep) ornek(false); sen.forEach(id => { if (st.tracks[id]) delete st.tracks[id].silik; }); const e = ist.filter(id => sen.includes(id)); if (e.length) M.istek = ist.filter(id => M.istek.includes(id) || e.includes(id)).concat(M.istek.filter(id => !ist.includes(id))); yer.forEach(([d, id]) => { if (!d.t) M.koy(d.no, id); }); M.listeTaze(); toast('Geri geldi.'); }; const z = setTimeout(son, hep ? 12500 : 7500);
+  let bitti = false; const son = () => { if (bitti) return; bitti = true; gercekSil(sen); }, geri = () => { if (bitti) return; bitti = true; clearTimeout(z); if (hep) ornek(false); if (sp) sp(); sen.forEach(id => { if (st.tracks[id]) delete st.tracks[id].silik; }); const e = ist.filter(id => sen.includes(id)); if (e.length) M.istek = ist.filter(id => M.istek.includes(id) || e.includes(id)).concat(M.istek.filter(id => !ist.includes(id))); yer.forEach(([d, id]) => { if (!d.t) M.koy(d.no, id); }); M.listeTaze(); toast('Geri geldi.'); }; const z = setTimeout(son, hep ? 12500 : 7500);
   M.geriEkle(geri, () => !bitti); toast(hep ? `Liste temizlendi, ${sen.length} şarkı kalktı.${ca ? ' Çalan şarkı bitince gider.' : ''}` : sen.length > 1 ? `${sen.length} şarkı listeden kalktı.` : `${st.tracks[sen[0]].name} listeden kalktı.${ca ? ' Şu an çalıyor, bitince gider.' : ''}`, hep ? 12000 : 7000, { ad: 'Geri al', yap: () => M.geriAl() });
 }
 

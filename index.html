@@ -57,7 +57,7 @@
       <ul>
         <li><a href="https://muud.com.tr/" target="_blank" rel="noopener">Muud Premium</a>: ayda 250 şarkıyı bilgisayara MP3 olarak indirirsin.</li>
         <li>iTunes Store: şarkıyı tek tek satın alırsın, dosya senin olur.</li>
-        <li>Spotify olmaz. Şarkıyı dosya olarak vermiyor, kuralları da başka şarkıyla karıştırmayı yasaklıyor.</li>
+        <li>Spotify listeni masaya getirir ama sesini vermez. Kuralları, şarkıları başka şarkıyla karıştırmayı da yasaklıyor.</li>
       </ul>
     </details>
     <div id="bEs" hidden><h2>Sende en iyi tutanlar</h2><ul id="bE"></ul></div>
@@ -114,7 +114,7 @@
     <button type="button" id="shLk">Kapat</button>
     <div class="mh"><h2>Şarkıların <em id="mSay"></em></h2><div id="mGr" role="radiogroup" aria-label="Hangi şarkılar"></div>
       <label class="find"><span class="vh">Şarkılarında ara</span><input id="mQ" type="search" placeholder="Ara" autocomplete="off" spellcheck="false"></label>
-      <div class="row"><button type="button" id="mAdd" class="hot">Şarkı ekle</button><button type="button" id="mKl">Klasör ekle</button><details id="mDg"><summary>Diğer</summary><div><button type="button" id="mE" hidden>Şarkı sil</button><button type="button" id="gB">A x B dosyası yap</button><button type="button" id="gZ">Miks dosyası yap</button></div></details></div></div>
+      <div class="row"><button type="button" id="mAdd" class="hot">Şarkı ekle</button><button type="button" id="mKl">Klasör ekle</button><button type="button" id="mSp">Spotify</button><details id="mDg"><summary>Diğer</summary><div><button type="button" id="mE" hidden>Şarkı sil</button><button type="button" id="gB">A x B dosyası yap</button><button type="button" id="gZ">Miks dosyası yap</button></div></details></div></div>
     <div id="l12" role="group" aria-label="Hangi liste"><button type="button" data-l="1" aria-pressed="true"><b>1</b>Kabin’in listesi</button><button type="button" data-l="2" aria-pressed="false"><b>2</b>Benim listem <em id="l2S"></em></button></div>
     <div class="iki2"><div class="sol">
     <div class="mnr"><h3><i class="lno">1</i><span id="kbB">Kabin’in listesi</span></h3><p id="mN" role="status"></p><p id="mOz"><span id="ozY"></span><button type="button" id="mDiz" hidden>Kabin dizsin</button><button type="button" id="ozD" hidden>Zor geçişleri düzelt</button><button type="button" id="ozK" hidden>Listeyi kopyala</button><button type="button" id="ozT" hidden>Kısa tur</button><button type="button" id="ozS" hidden>Tüm listeyi temizle</button></p></div><div class="prog" id="mP" hidden><i></i></div>
@@ -122,6 +122,8 @@
     <div id="mH"></div>
     <ul id="mL"></ul>
     <p id="mBos" hidden></p>
+    <section id="spK" aria-labelledby="spAh" hidden><div class="sph"><h3 id="spAh">Spotify: <span id="spA"></span></h3><p id="spN" role="status"></p><div class="spb"><button type="button" id="spY" hidden>Yeniden giriş yap</button><button type="button" id="spC" hidden>Bu sırayla çal</button><button type="button" id="spG">Listeyi değiştir</button><a id="spO" target="_blank" rel="noopener" hidden>Spotify’da aç</a></div></div><ul id="spL"></ul>
+      <details class="yrd"><summary>Ses dosyasını nereden alırım?</summary><ul><li><a href="https://muud.com.tr/" target="_blank" rel="noopener">Muud Premium</a>: ayda 250 şarkıyı bilgisayara MP3 olarak indirirsin.</li><li>iTunes Store: şarkıyı tek tek satın alırsın, dosya senin olur.</li></ul></details></section><input type="file" id="spF" accept="audio/*,.mp3,.wav,.m4a,.flac,.ogg,.aac,.aif,.aiff" hidden>
     </div></div>
     <aside id="sm" class="bos" aria-label="Benim listem"><div class="smh"><h3><i class="lno">2</i>Benim listem <em id="smS"></em></h3><button type="button" id="smT" hidden>Temizle</button></div><p id="smB"></p><ol id="smL"></ol></aside></div>
   </div>
@@ -276,6 +278,7 @@
         <li>Şarkıyı basılı tut, istediğin yere sürükle.</li>
         <li>Bilgisayarda sağ tıkla, telefonda dokun: en üste al, sıradaki yap, adını düzelt, kaldır.</li>
         <li>Listede istemediğin şarkının yanındaki <b>üç noktaya</b> bas, <b>Bu şarkıyı kaldır</b> de. Bilgisayarındaki dosyaya dokunmaz. Yanlış bastıysan <b>Geri al</b>. Hepsini birden kaldırmak için kırmızı <b>Tüm listeyi temizle</b>’ye bas.</li>
+        <li><b>Spotify</b>’a bas, hesabına gir, listeni seç. Şarkıların adı buraya gelir, Spotify’da listeye eklediğin de kendiliğinden eklenir. Sesini Spotify vermez: dosyayı sayfaya sürükle, yerine kendisi oturur.</li>
         <li><b>Zor geçişleri düzelt</b>: yalnız kötü oturan şarkıların yerini değiştirir. <b>Kabin dizsin</b>: hepsini baştan dizer.</li>
         <li><b>Uyanlar</b>: çalan şarkıya en iyi gidenler. <b>Çaldı</b>: bu gece çaldıkların.</li>
         <li>Şarkının küçük dalgasına basınca oradan dinlersin.</li>
@@ -320,6 +323,22 @@
   <form class="suk" id="dzF"><div class="sub"><h2 id="dznH">Adını düzelt</h2><button type="button" id="dzX">Vazgeç</button></div>
     <label class="dzl"><span>Şarkı</span><input id="dzA" maxlength="80" autocomplete="off" spellcheck="false"></label><label class="dzl"><span>Sanatçı</span><input id="dzS" maxlength="60" autocomplete="off" spellcheck="false"></label>
     <div class="row"><button type="submit" class="hot">Kaydet</button><button type="button" id="dzD">Yer değiştir</button></div></form>
+</div>
+<div class="su" id="spD" role="dialog" aria-modal="true" aria-labelledby="spDt0" hidden>
+  <div class="suk"><div class="sub"><h2 id="spDt0">Spotify listen</h2><button type="button" id="spX">Kapat</button></div>
+    <p id="spDh" role="alert" hidden></p><p id="spDi" role="status" hidden></p>
+    <div id="spDz" hidden><p>Spotify’a giriş Kabin’in kendi adresinde çalışır: <a href="https://ibo282828.github.io/" target="_blank" rel="noopener">ibo282828.github.io</a></p></div>
+    <div id="spDa" hidden><p>Spotify, Kabin’i tanımak için bir kereye mahsus kayıt istiyor. Premium hesap gerekir.</p>
+      <ol class="spo"><li><a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">Spotify’ın kayıt sayfasını aç</a>, hesabınla gir, <b>Create app</b>’e bas.</li>
+        <li><b>App name</b> ve <b>App description</b> kutularına Kabin yaz.</li>
+        <li><b>Redirect URIs</b> kutusuna şunu yapıştır, <b>Add</b>’e bas: <span class="spu"><code id="spDu"></code><button type="button" id="spDy">Kopyala</button></span></li>
+        <li><b>Web API</b>’yi ve en alttaki onay kutusunu işaretle, <b>Save</b>’e bas.</li>
+        <li>Açılan sayfadaki <b>Client ID</b>’yi kopyala, buraya yapıştır.</li></ol>
+      <form id="spDf"><label class="dzl"><span>Client ID</span><input id="spDc" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false"></label><div class="row"><button type="submit" class="hot">Giriş yap</button></div></form></div>
+    <div id="spDg" hidden><p>Hesabına gir, listelerin burada çıksın. Şifreni yalnız Spotify görür.</p><div class="row"><button type="button" id="spDo" class="hot">Spotify ile giriş yap</button><button type="button" id="spDk">Client ID’yi değiştir</button></div></div>
+    <div id="spDl" hidden><p id="spDb"></p><div id="spDs"></div><p id="spDt"></p><div class="row"><button type="button" id="spDx">Bağlantıyı kes</button></div></div>
+    <details class="yrd" id="spDm"><summary>Premium’un yoksa: listeyi dosyadan al</summary><p><a href="https://exportify.app/" target="_blank" rel="noopener">exportify.app</a> sayfasında Spotify’ına gir, listenin yanındaki <b>Export</b>’a bas. İnen dosyayı seç. Şarkı adlarını elle de yapıştırabilirsin.</p><div class="row"><button type="button" id="spDq">Dosyayı seç</button></div><label class="dzl"><span>Şarkı adları</span><textarea id="spDv" rows="4" placeholder="Sanatçı - Şarkı"></textarea></label><div class="row"><button type="button" id="spDp">Listeye koy</button></div><input type="file" id="spDr" accept=".csv,.txt,text/csv,text/plain" hidden></details>
+  </div>
 </div>
 <div id="mnuP" hidden></div><div id="mnu" role="menu" aria-label="Şarkı menüsü" hidden></div>
 <div id="onz" role="region" aria-label="Ön dinleme" hidden><button type="button" id="onzX" aria-label="Dinlemeyi bitir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5z"/></svg></button><div><span id="onzN"></span><b id="onzA"></b></div><input type="range" id="onzC" min="0" max="1000" value="0" aria-label="Şarkının içinde gez"><span id="onzS"></span></div>
@@ -371,6 +390,7 @@
 <script src="sahne.js"></script>
 <script src="sarki.js"></script>
 <script src="yardim.js"></script>
+<script src="spotify.js"></script>
 <script src="ayir.js"></script>
 <script src="birles.js"></script>
 <script src="birles-ui.js"></script>
