@@ -62,8 +62,14 @@ let queue = Promise.resolve(); const EK = { top: 0, bit: 0, t0: 0, dolu: false }
 /* Yüzlerce şarkı eklenirken ekran her şarkıda değil, saniyede iki kez yenilenir. */
 let tazT = 0; function tazele(hemen) { if (hemen) { clearTimeout(tazT); tazT = 0; return M.acik ? M.listele() : refresh(); } if (!tazT) tazT = setTimeout(() => { tazT = 0; M.acik ? M.listele() : refresh(); }, 500); }
 /* Dosya adında sanatçı yoksa MP3'ün kendi bilgisine bakar (ID3v2 başlık ve sanatçı). */
+/* M4A dosyasında ad ve sanatçı iç içe kutularda durur: moov > udta > meta > ilst. */
+function etiketM4a(ab) {
+  const d = new DataView(ab), N = ab.byteLength, ad = i => String.fromCharCode(d.getUint8(i + 4), d.getUint8(i + 5), d.getUint8(i + 6), d.getUint8(i + 7)), bul = (i, son, k) => { while (i + 8 <= son) { let n = d.getUint32(i), h = 8; if (n === 1 && i + 16 <= son) { n = Number(d.getBigUint64(i + 8)); h = 16; } if (!n) n = son - i; if (n < h) return null; if (ad(i) === k) return [i + h, Math.min(son, i + n)]; i += n; } return null; };
+  let a = [0, N]; for (const k of ['moov', 'udta', 'meta', 'ilst']) if (!(a = bul(a[0] + (k === 'ilst' ? 4 : 0), a[1], k))) return null; const yaz = (k, n) => { const q = bul(a[0], a[1], '\u00a9' + k), v = q && bul(q[0], q[1], 'data'); return v ? new TextDecoder().decode(new Uint8Array(ab, v[0] + 8, Math.max(0, v[1] - v[0] - 8))).trim().slice(0, n) : ''; }, o = { name: yaz('nam', 80), artist: yaz('ART', 60) };
+  return o.name && o.artist && !/https?:|www\./i.test(o.name + o.artist) ? o : null;
+}
 function etiket(ab) {
-  const u = new Uint8Array(ab, 0, Math.min(ab.byteLength, 262144)); if (u[0] !== 73 || u[1] !== 68 || u[2] !== 51) return null; const v = u[3], ss = i => u[i] << 21 | u[i + 1] << 14 | u[i + 2] << 7 | u[i + 3], son = Math.min(u.length, 10 + ss(6)), o = {}; let i = 10;
+  const u = new Uint8Array(ab, 0, Math.min(ab.byteLength, 262144)); if (u[4] === 102 && u[5] === 116 && u[6] === 121 && u[7] === 112) { try { return etiketM4a(ab); } catch { return null; } } if (u[0] !== 73 || u[1] !== 68 || u[2] !== 51) return null; const v = u[3], ss = i => u[i] << 21 | u[i + 1] << 14 | u[i + 2] << 7 | u[i + 3], son = Math.min(u.length, 10 + ss(6)), o = {}; let i = 10;
   while (i + 10 < son && u[i]) { const k = v === 2 ? 3 : 4, ad = String.fromCharCode(...u.subarray(i, i + k)), n = v === 2 ? u[i + 3] << 16 | u[i + 4] << 8 | u[i + 5] : v === 4 ? ss(i + 4) : (u[i + 4] << 24 | u[i + 5] << 16 | u[i + 6] << 8 | u[i + 7]) >>> 0, h = v === 2 ? 6 : 10; if (!n || i + h + n > son) break;
     const x = { TIT2: 'name', TT2: 'name', TPE1: 'artist', TP1: 'artist' }[ad]; if (x) { const e = u[i + h], b = u.subarray(i + h + 1, i + h + n); let s; try { s = new TextDecoder(e === 1 ? b[0] === 0xFE ? 'utf-16be' : 'utf-16le' : e === 2 ? 'utf-16be' : e === 3 ? 'utf-8' : 'windows-1254').decode(b); } catch { s = ''; } s = s.replace(/^\uFEFF/, '').split('\0')[0].trim(); if (s && !/https?:|www\.|\.(com|net|org)\b/i.test(s)) o[x] = s.slice(0, x === 'name' ? 80 : 60); } i += h + n; }
   return o.artist && o.name ? o : null;
@@ -546,7 +552,7 @@ M = MASA_KUR({ $, el, toast, mmss, E, st, initCtx, now, pcm, renJob, shot, small
 
 const SETUP = SETUP_KUR({ $, el, toast, E, M, initCtx, st }), SAHNE = SAHNE_KUR({ $, el, toast, mmss, E, M, st, SETUP, ALET: ALET_KUR() }), SARKI = SARKI_KUR({ $, el, M, E, st, toast, mmss, store, getFile, grabFile, saveTrack, sarkiSil, initCtx, small, SETUP }), YARDIM = YARDIM_KUR({ $, el, M, st, toast, small }); $('ozT').onclick = YARDIM.tur;
 /* Sayfanın eski hali tarayıcıda kaldıysa Spotify bölümü olmadan açılır. */
-M.sp = self.SPOTIFY_KUR && $('spK') ? SPOTIFY_KUR({ $, el, M, st, toast, mmss, addFiles, saveTrack, small, kimlikDosya: f => 'u' + hash(f.name + '|' + f.size), sarkilar: () => { if ($('altL').getClientRects().length) $('altL').click(); },
+M.sp = self.SPOTIFY_KUR && $('spK') ? SPOTIFY_KUR({ $, el, M, st, toast, mmss, addFiles, saveTrack, small, etiket, nameOf, klasorOku: () => store('meta', 'readonly', s => s.get('klasor')), klasorYaz: h => store('meta', 'readwrite', s => h ? s.put(h, 'klasor') : s.delete('klasor')), kimlikDosya: f => 'u' + hash(f.name + '|' + f.size), sarkilar: () => { if ($('altL').getClientRects().length) $('altL').click(); },
   ses: () => E.ctx, masaCalar: () => M.D.some(d => d.on) || !!E.cur && !E.paused, masaDur() { if (!$('onz').hidden) $('onzX').click(); if (Y.acik) ytStop(); for (const d of M.D) if (d.on) M.calEl(d); if (E.cur && !E.paused) togglePlay(); },
   yt(a) { const y = YTHAZ && a; if (y === YTVAR) return; YTVAR = y; if (!y && Y.acik) ytStop(); paintPack(); } }) : null;
 if (M.sp) { const c = M.calinca; M.calinca = () => { if (c) c(); M.sp.sus(); }; }
