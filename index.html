@@ -87,8 +87,8 @@
       <div class="kc" id="kc" role="region" aria-label="Geçiş yardımcısı">
         <p class="ks"><b id="kcS"></b><span id="kcB"></span></p>
         <div class="ki" aria-live="polite"><b id="kcI"></b><span id="kcA"></span></div>
-        <button type="button" id="kcO" hidden></button><button type="button" id="mG">Geç</button>
-        <div id="kcN" role="group" aria-label="Nerede geçsin" hidden><canvas id="kcW" aria-hidden="true"></canvas></div>
+        <button type="button" id="kcO" hidden></button>
+        <div id="kcN" hidden><canvas id="kcW" aria-hidden="true"></canvas></div>
         <ol id="kcL" hidden></ol>
       </div>
       <form id="kcC" hidden><label class="vh" for="kcQ">Claude’a sor</label><input id="kcQ" autocomplete="off" maxlength="200" placeholder="Claude’a sor: sırada ne çalayım?"><button type="submit" id="kcG">Sor</button><div id="kcY" role="status" hidden></div></form>
@@ -228,7 +228,7 @@
         <li>Bir ayara dokunursan ya da vazgeçersen masa sana geçer. <b>Kabin geçirsin</b>’e yeniden basınca hepsini o toparlar.</li>
         <li>Beklemek istemezsen <b>Şimdi geç</b>, sıradakini beğenmezsen <b>Başka şarkı</b>.</li>
       </ol>
-      <p class="kis2">Nerede geçeceğini kulüpteki gibi seçer. Setin başında şarkılar uzun çalar, ortam ısınır. Sonra nakarat çalar çalmaz ortada geçer. Arada bir şarkıyı uzun bırakıp nefes aldırır. Geçişler hep yavaştır: yeni şarkı önce davuluyla girer, sonra öne çıkar.</p></details>
+      <p class="kis2">Nerede geçeceğini kulüpteki gibi seçer. Setin başında şarkılar uzun çalar, ortam ısınır. Sonra nakarat çalar çalmaz ortada geçer. Arada bir şarkıyı uzun bırakıp nefes aldırır. Nasıl geçeceğine iki şarkıyı dinleyip karar verir: uyuyorlarsa yavaşça karıştırır, yeni şarkının sözü boşluğa tam oturuyorsa önce sözünü sokar, uymuyorlarsa yankıyla ayırır.</p></details>
     <details name="yk"><summary>İki liste: 1 Kabin’in listesi, 2 Benim listem</summary>
       <ul>
         <li><b>1 Kabin’in listesi</b>: şarkılarını birbirine en iyi uyan sıraya dizer. Yeni şarkı ekleyince ona da en uygun yeri bulur.</li>
@@ -256,8 +256,8 @@
       </ul></details>
     <details name="yk"><summary>Tek tuşla geç</summary>
       <ul>
-        <li><b>Geç</b>’e istediğin an bas. Erken de bassan geç de bassan denk gelir.</li>
-        <li><b>Ortada geç</b>, <b>Sonda geç</b>: şarkının en güzel geçiş yerleri. Birini seç, oraya gelince kendi geçer.</li>
+        <li><b>Geç</b>’e istediğin an bas. Sözün bittiği, yeni şarkının güzel girdiği yeri bulup yumuşakça geçer. Bir daha basarsan vazgeçer.</li>
+        <li>Dalganın üstündeki kırmızı <b>Güzel yer</b>, iki şarkının en iyi bağlandığı yerdir. Sayaç ona ne kadar kaldığını gösterir.</li>
         <li>Fikrin değişirse <b>Vazgeç</b>. Yeni şarkı girdiyse <b>Geri dön</b>.</li>
         <li>Kolu elinle de çekebilirsin. Yarıda bırakırsan Kabin tamamlar.</li>
         <li>Hiç basmazsan şarkı bitmeden Kabin geçer, müzik susmaz.</li>
@@ -274,7 +274,8 @@
     <details name="yk"><summary>Sırayı kendin kur</summary>
       <ul>
         <li>Şarkıyı basılı tut, istediğin yere sürükle.</li>
-        <li>Bilgisayarda sağ tıkla, telefonda dokun: en üste al, sıradaki yap, adını düzelt, sil.</li>
+        <li>Bilgisayarda sağ tıkla, telefonda dokun: en üste al, sıradaki yap, adını düzelt, kaldır.</li>
+        <li>Listede istemediğin şarkının yanındaki <b>üç noktaya</b> bas, <b>Bu şarkıyı kaldır</b> de. Bilgisayarındaki dosyaya dokunmaz. Yanlış bastıysan <b>Geri al</b>.</li>
         <li><b>Zor geçişleri düzelt</b>: yalnız kötü oturan şarkıların yerini değiştirir. <b>Kabin dizsin</b>: hepsini baştan dizer.</li>
         <li><b>Uyanlar</b>: çalan şarkıya en iyi gidenler. <b>Çaldı</b>: bu gece çaldıkların.</li>
         <li>Şarkının küçük dalgasına basınca oradan dinlersin.</li>
@@ -363,6 +364,7 @@
 <script src="katalog.js"></script>
 <script src="yt.js"></script>
 <script src="oneri.js"></script>
+<script src="gecis.js"></script>
 <script src="masa.js"></script>
 <script src="setup.js"></script>
 <script src="alet.js"></script>

@@ -38,10 +38,10 @@ const ELLER = ['Elini havaya kaldır', 'İki elinle alkış tut', 'Kolunu kalaba
 const BAKIS = ['Kalabalığa bak, başını ritme salla', 'Bir kişiyle göz göze gel, gülümse', 'Kulaklığı çıkar, kalabalığa dön'];
 const HAM = { bas: ['Ortam gerilsin, nakarat gelince geri vereceksin.', 'Nakarat vuruyor!'], davul: ['Söz öne çıksın.', 'Birden vursun.'], soz: ['Burayı kalabalık söylesin.', 'Şarkıcı geri gelsin.'], melodi: ['Davulla bas yalnız kalsın.', 'Müzik geri dolsun.'], suz: ['Yavaş yavaş çevir, ses incelsin.', 'Nakaratta ses geri dolsun.'] }, PNO = { soz: 0, davul: 1, bas: 2, melodi: 3 }, PNE = { soz: 'Söz', davul: 'Davul', melodi: 'Melodi' };
 function uret() {
-  const L = [], A = calan(), t = now(), o = M.oto && M.oto.t1 ? M.oto : null, V = M.vur; if (!A.length || !S.on || !al) return L; let a, n, T0 = null, len = 0, tarz = '', s, tm, t1;
+  const L = [], A = calan(), t = now(), o = M.oto && M.oto.t1 ? M.oto : null, V = M.vur; if (!A.length || !S.on || !al) return L; let a, n, T0 = null, len = 0, L_ = 0, tarz = '', s, tm, t1;
   if (o) { ({ a, n, s, len, t0: T0, tm, t1 } = o); tarz = o.yanki ? 'yanki' : len > 16 ? 'uzun' : 'kisa'; } else if (V) { a = V.a; n = V.n; s = V.s; T0 = V.tB; tarz = 'soz'; }
-  else { if (A.length !== 1) return L; a = A[0]; n = oteki(a); if (!a.b || a.bek && t < a.t0) return L; s = 1 / bps(a); if (n.b && !S.cal.has(n.t.id) && a.cikB != null && !a.loop) { const P = M.planKur(a, n); len = P.len; tarz = P.tarz; T0 = t + (a.cikB - M.yer(a)) * s; if (T0 < t - 0.5) T0 = null; } }
-  if (T0 != null && tarz !== 'yanki' && tarz !== 'soz' && !o) { tm = T0 + len / 2 * s; t1 = T0 + len * s; }
+  else { if (A.length !== 1) return L; a = A[0]; n = oteki(a); if (!a.b || a.bek && t < a.t0) return L; s = 1 / bps(a); if (n.b && !S.cal.has(n.t.id) && a.cikB != null && !a.loop) { const P = M.planKur(a, n); len = P.len; L_ = P.L; tarz = P.tarz; T0 = t + (a.cikB - M.yer(a)) * s; if (T0 < t - 0.5) T0 = null; } }
+  if (T0 != null && tarz !== 'yanki' && tarz !== 'soz' && !o) { tm = T0 + L_ * s; t1 = T0 + len * s; }
   const k = [a.tk, a.no, n.tk, tur].join('.'), ek = (id, e, is, ned, zt, x) => { if (e && !al.P.has(e)) return; L.push({ id: `${k}:${id}`, e, yer: e ? adi(e) : 'Sen', is, ned, t: zt, on: 6, son: 0.7, ...x }); }, N = n.no + '.', Y = a.no + '.', hiz = !o && !V;
   if (hiz && (!n.t || S.cal.has(n.t.id)) && !n.yuk && bosT) { const x = st.tracks[S.sira[0]]; if (x) ek('yuk', N + 'yuk', 'Bas, şarkıyı koy', `Sırada ${x.name}. Başkasını istersen BROWSE ile seç.`, bosT + 12, { on: 20, son: 0 }); }
   if (T0 != null) {
@@ -54,7 +54,7 @@ function uret() {
     } else {
       if (tarz === 'yanki' && yog) ek('fx', al.fx(a.no), 'Bas, yankıyı aç', 'Eski şarkı yankıyla sönsün.', T0 - 2 * s, { tam: 1, on: 5 });
       ek('cal', N + 'cal', 'Bas, şarkı girsin', tarz === 'yanki' ? 'Eskisi sönerken yenisi başlar.' : 'Erken basarsan tam yerine ben oturturum.', T0, { tam: 1, on: tarz === 'yanki' && yog ? 3.4 : 7 });
-      if (tarz === 'uzun') ek('orta', 'kol', 'Yavaşça ortaya getir', 'İki şarkı birlikte çalsın.', T0 + len * 0.25 * s, { h: 0, on: len * 0.25 * s, son: 2.5 });
+      if (tarz === 'uzun') ek('orta', 'kol', 'Yavaşça ortaya getir', 'İki şarkı birlikte çalsın.', T0 + (tm - T0) / 2, { h: 0, on: (tm - T0) / 2, son: 2.5 });
       if (len && yog) { const e = Math.min(5, len / 4 * s); ek('taka', Y + 'bas', 'Sola çevir', 'İki elinle: eskisinin bası gitsin.', tm, { h: -1, tam: 1, on: e, son: 1.2 }); ek('takn', N + 'bas', 'Ortaya getir', 'İki elinle: yenisinin bası gelsin.', tm + 0.01, { h: 0, tam: 1, on: e, son: 1.2 }); }
       ek('kol', 'kol', `${tarz === 'yanki' ? '' : 'Yavaşça '}${n.no ? 'sağa' : 'sola'} çek`.replace(/^s/, 'S'), `${a.t ? a.t.name : 'Eski şarkı'} çıksın.`, len ? t1 : T0 + 2, { h: yan(n), on: len ? Math.max(1, t1 - tm - 0.3) : 1.8, son: len ? 1 : 4 });
       if (yog > 1 && len) ek('bak', null, BAKIS[a.tk % 3], 'Geçiş oturdu, keyfini çıkar.', t1 + 1.5, { insan: 1, on: 1.4, son: 3 });
@@ -203,7 +203,7 @@ function pusulalar(H) {
     L = clamp(L, 2, W - w - 2); H.slice(0, i).forEach((g, j) => { const q = k.children[j]; if (q._x == null) return; if (Math.abs(q._y - T) < y + 2 && L < q._x + q.offsetWidth + 4 && L + w + 4 > q._x) { if (x >= q._m) { L = Math.max(L, q._x + q.offsetWidth + 6); } else { L = Math.min(L, q._x - w - 6); } } }); e._x = L; e._y = T; e._m = x; e.style.transform = `translate(${Math.round(L)}px,${Math.round(T)}px)`; e.style.setProperty('--ok', clamp(Math.round(x - L), 12, w - 12) + 'px'); e.className = 'pus' + (us ? ' us' : '') + (yn ? ' yn' + yn : ''); });
 }
 /* Masa DJ'deyken şarkı boşa bitmesin: sıradakini koyması ve geçmesi gereken an söylenir. */
-function serbestAdim() { const A = calan(), a = A[0]; if (S.on || A.length !== 1 || gecis() || !a.b || a.loop) return null; const n = oteki(a), k = (Math.min(a.cikS ?? a.cikB ?? a.n - 32, a.n - 16) - M.yer(a)) / bps(a); if (n.yuk) return null; if (!n.b || S.cal.has(n.t.id)) return k < 60 && al.P.has(n.no + '.yuk') ? { el: n.no + '.yuk', is: 'Bas, sıradaki şarkıyı koy', ned: 'Başkasını istersen Şarkılar’dan seç.', kis: 'Şarkı koy' } : null; return k < 10 ? { el: n.no + '.cal', is: 'Bas, yeni şarkıya geç', ned: 'Vakti geldi. Tam yerine ben oturturum.', kis: 'Geç' } : null; }
+function serbestAdim() { const A = calan(), a = A[0]; if (S.on || A.length !== 1 || gecis() || !a.b || a.loop) return null; const n = oteki(a), k = (Math.min(a.cikS ?? a.cikB ?? (M.plan && M.plan.kr && M.plan.kr.b) ?? a.n - 32, a.n - 16) - M.yer(a)) / bps(a); if (n.yuk) return null; if (!n.b || S.cal.has(n.t.id)) return k < 60 && al.P.has(n.no + '.yuk') ? { el: n.no + '.yuk', is: 'Bas, sıradaki şarkıyı koy', ned: 'Başkasını istersen Şarkılar’dan seç.', kis: 'Şarkı koy' } : null; return k < 10 ? { el: n.no + '.cal', is: 'Bas, yeni şarkıya geç', ned: 'Vakti geldi. Tam yerine ben oturturum.', kis: 'Geç' } : null; }
 let sayT = 0, onceSet = false; function tik() { if (!M.sahne || !M.acik || !al) return; if (onceSet && !S.on) { R.clear(); acikL = []; } onceSet = S.on; akis(); canli(); ciz(); serbest(); if (++sayT % 5 === 0) { const y = $('shY'); if (y.dataset.z && performance.now() - y.dataset.z > 5000) { y.replaceChildren(); delete y.dataset.z; } } }
 setInterval(tik, 90);
 /* Geçiş sırasında elle değişip unutulan ne varsa sekiz saniye sonra kendi düzelir. Bekleyen şarkıyı geçerken masa düzeltir (duzle). */
