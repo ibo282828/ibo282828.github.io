@@ -4,7 +4,7 @@
 'use strict';
 self.SPOTIFY_KUR = api => {
 const { $, el, M, st, toast, mmss, addFiles, kimlikDosya, small } = api;
-const KIMLIK = ''; // Kabin'in Spotify'daki numarası (Client ID). Gizli değildir; doluysa kimse ayar yapmaz, doğrudan giriş açılır.
+const KIMLIK = '476406c954cf4f8f9754f4f431a69e85'; // Kabin'in Spotify'daki numarası (Client ID). Gizli değildir; doluysa kimse ayar yapmaz, doğrudan giriş açılır.
 const HESAP = 'https://accounts.spotify.com/', API = 'https://api.spotify.com/v1/', IZIN = 'playlist-read-private playlist-read-collaborative user-library-read', DON = new URL('spotify.html', location.href.split(/[?#]/)[0]).href, UYGUN = /(^|\.)github\.io$|^127\.0\.0\.1$|^localhost$/.test(location.hostname);
 const oku = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, yaz = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 /* cid kimlik, rt ve at giriş anahtarları, liste seçilen liste, L şarkıları, elle: elle eşlenenler, es: son eşleşme */
@@ -29,7 +29,7 @@ async function donus() {
   durum.hata = ''; durum.is = 'Bağlanıyor'; boya(); try { await anahtar({ grant_type: 'authorization_code', code: r.k, redirect_uri: DON, code_verifier: b.v }); } catch (e) { durum.is = ''; durum.hata = soz(e); return boya(); }
   S.ad = ''; try { S.ad = (await al('me')).display_name || ''; } catch {} kaydet(); durum.is = ''; listeler();
 }
-const soz = e => ({ kimlik: 'Client ID yanlış görünüyor. Spotify’daki sayfadan yeniden kopyala.', giris: 'Spotify girişinin süresi dolmuş. Bir kez daha giriş yap.', yasak: 'Spotify izin vermedi. Client ID’yi alan hesabın Premium olması gerekiyor.', yok: 'Bu liste Spotify’da bulunamadı.', cok: 'Spotify şu an yoğun, biraz sonra yeniden dene.' })[e.message] || 'Spotify’a ulaşılamadı. İnternetini kontrol edip yeniden dene.';
+const soz = e => ({ kimlik: 'Client ID yanlış görünüyor. Spotify’daki sayfadan yeniden kopyala.', giris: 'Spotify girişinin süresi dolmuş. Bir kez daha giriş yap.', yasak: 'Spotify bu hesaba izin vermedi. Kabin’i Spotify’a tanıtan Premium hesapla gir.', liste: 'Spotify bu listeyi vermiyor. Kendi yaptığın bir listeyi seç.', cok: 'Spotify şu an yoğun, biraz sonra yeniden dene.' })[e.message] || 'Spotify’a ulaşılamadı. İnternetini kontrol edip yeniden dene.';
 
 /* ---------- Spotify'dan okuma ---------- */
 let yenile = null; const dur = n => new Promise(r => setTimeout(r, n));
@@ -56,7 +56,7 @@ async function cek_(ilk) {
 function tazele() { if (document.visibilityState !== 'visible' || S.kapali || !S.liste || !bagli() || Date.now() - S.z < 60000) return; cek().then(n => { if (n) toast(`Spotify listene eklediğin ${n} şarkı buraya da geldi.`, 5000); }, e => { if (e.message === 'giris') M.listele(); S.z = Date.now(); }); }
 async function sec(l) {
   if (durum.is) return; durum.is = `${l.ad} geliyor`; durum.hata = ''; boya(); const e = { liste: S.liste, L: S.L, im: S.im, es: S.es, elle: S.elle, kapali: S.kapali };
-  Object.assign(S, { liste: { id: l.id, ad: l.ad, url: l.url }, im: '', L: [], es: {}, kapali: false }); try { await cek_(true); durum.is = ''; kapat(); geldi(); } catch (x) { Object.assign(S, e); ver_++; kaydet(); durum.is = ''; durum.hata = soz(x); boya(); M.listele(); }
+  Object.assign(S, { liste: { id: l.id, ad: l.ad, url: l.url }, im: '', L: [], es: {}, kapali: false }); try { await cek_(true); durum.is = ''; kapat(); geldi(); } catch (x) { Object.assign(S, e); ver_++; kaydet(); durum.is = ''; durum.hata = soz(/^(yasak|yok)$/.test(x.message) ? Error('liste') : x); boya(); M.listele(); }
 }
 function geldi() { const n = S.L.length, h = hazir().length; toast(!n ? 'Bu liste boş görünüyor.' : `${S.liste.ad}: ${n} şarkı geldi.${h ? ` ${h} tanesinin sesi zaten sende.` : ''}`, 5000); const k = $('spK'); if (n && !k.hidden) { if (api.sarkilar) api.sarkilar(); requestAnimationFrame(() => k.scrollIntoView({ block: 'nearest', behavior: 'smooth' })); } }
 
