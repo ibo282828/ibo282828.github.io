@@ -552,7 +552,7 @@ M = MASA_KUR({ $, el, toast, mmss, E, st, initCtx, now, pcm, renJob, shot, small
 
 const SETUP = SETUP_KUR({ $, el, toast, E, M, initCtx, st }), SAHNE = SAHNE_KUR({ $, el, toast, mmss, E, M, st, SETUP, ALET: ALET_KUR() }), SARKI = SARKI_KUR({ $, el, M, E, st, toast, mmss, store, getFile, grabFile, saveTrack, sarkiSil, initCtx, small, SETUP }), YARDIM = YARDIM_KUR({ $, el, M, st, toast, small }); $('ozT').onclick = YARDIM.tur;
 /* Sayfanın eski hali tarayıcıda kaldıysa Spotify bölümü olmadan açılır. */
-M.sp = self.SPOTIFY_KUR && $('spK') ? SPOTIFY_KUR({ $, el, M, st, toast, mmss, addFiles, saveTrack, small, etiket, nameOf, klasorOku: () => store('meta', 'readonly', s => s.get('klasor')), klasorYaz: h => store('meta', 'readwrite', s => h ? s.put(h, 'klasor') : s.delete('klasor')), kimlikDosya: f => 'u' + hash(f.name + '|' + f.size), sarkilar: () => { if ($('altL').getClientRects().length) $('altL').click(); },
+M.sp = self.SPOTIFY_KUR && $('spK') ? SPOTIFY_KUR({ $, el, M, st, toast, mmss, addFiles, saveTrack, small, kimlikDosya: f => 'u' + hash(f.name + '|' + f.size), sarkilar: () => { if ($('altL').getClientRects().length) $('altL').click(); },
   ses: () => E.ctx, masaCalar: () => M.D.some(d => d.on) || !!E.cur && !E.paused, masaDur() { if (!$('onz').hidden) $('onzX').click(); if (Y.acik) ytStop(); for (const d of M.D) if (d.on) M.calEl(d); if (E.cur && !E.paused) togglePlay(); },
   yt(a) { const y = YTHAZ && a; if (y === YTVAR) return; YTVAR = y; if (!y && Y.acik) ytStop(); paintPack(); } }) : null;
 if (M.sp) { const c = M.calinca; M.calinca = () => { if (c) c(); M.sp.sus(); }; }
@@ -562,15 +562,17 @@ const mp3Yap = async (L, R, ad) => { await mpJob({ type: 'mp3start', kbps: 256 }
 BR = BIRLES_KUR({ $, el, toast, mmss, E, st, initCtx, now, pcm, renJob, small, reduced, addFiles, saveFile, fname, mp3Yap, video, plak, satirla, AYIR, unut: id => decoded.delete(id), mesgul: () => !!exporting, zincirSus: () => { if (E.cur || E.loading) { E.token++; E.loading = false; stopAll(); refresh(); } } });
 
 /* ---------- dosya girişi ---------- */
-$('file').onchange = e => { addFiles(e.target.files, bdAdd); bdAdd = false; e.target.value = ''; };
-let over = 0; addEventListener('dragenter', e => { if ([...(e.dataTransfer?.types || [])].includes('Files')) { over++; document.body.classList.add('over'); } }); addEventListener('dragleave', () => { if (--over <= 0) { over = 0; document.body.classList.remove('over'); } }); addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', async e => { e.preventDefault(); over = 0; document.body.classList.remove('over'); const sr = M.acik && M.sp && e.target.closest && e.target.closest('.spr'), f = await topla(e.dataTransfer); if (M.acik && M.sp && f.length === 1) { if (/\.(csv|txt)$/i.test(f[0].name)) return M.sp.dosya(f[0]); if (sr) return M.sp.ver(sr.dataset.s, f[0]); } if (f.length) addFiles(f, !M.acik && !BR.acik && tab === 'hazir' && pk === 'bedava'); });
+/* Yüklenen şarkılar Hepsi'nde durur: Spotify sekmesi açıksa oraya geçilir, gelenler hemen görünsün. */
+const hepsiAc = () => { const b = M.acik && $('mGr').querySelector('[data-g=sp][aria-checked=true]') && $('mGr').querySelector('[data-g=hep]'); if (b) b.click(); };
+$('file').onchange = e => { addFiles(e.target.files, bdAdd); hepsiAc(); bdAdd = false; e.target.value = ''; };
+let over = 0; addEventListener('dragenter', e => { if ([...(e.dataTransfer?.types || [])].includes('Files')) { over++; document.body.classList.add('over'); } }); addEventListener('dragleave', () => { if (--over <= 0) { over = 0; document.body.classList.remove('over'); } }); addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', async e => { e.preventDefault(); over = 0; document.body.classList.remove('over'); const sr = M.acik && M.sp && e.target.closest && e.target.closest('.spr'), f = await topla(e.dataTransfer); if (M.acik && M.sp && f.length === 1) { if (/\.(csv|txt)$/i.test(f[0].name)) return M.sp.dosya(f[0]); if (sr) return M.sp.ver(sr.dataset.s, f[0]); } if (f.length) { addFiles(f, !M.acik && !BR.acik && tab === 'hazir' && pk === 'bedava'); hepsiAc(); } });
 /* Sürüklenen klasörlerin içindeki şarkıları da bulur. */
 async function topla(d) {
   if (!d) return []; const g = [...(d.items || [])].map(i => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean), hep = [...d.files]; if (!g.some(x => x.isDirectory)) return hep; const o = [];
   const gez = async x => { if (x.isFile) { const f = await new Promise((ok, no) => x.file(ok, no)).catch(() => null); if (f) o.push(f); } else { const r = x.createReader(); for (;;) { const l = await new Promise((ok, no) => r.readEntries(ok, no)).catch(() => []); if (!l.length) break; for (const y of l) await gez(y); } } };
   for (const x of g) await gez(x); return o;
 }
-$('klasor').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
+$('klasor').onchange = e => { addFiles(e.target.files); hepsiAc(); e.target.value = ''; };
 
 /* ---------- görünüm: uygulama masadır; A x B ve miks dosyası oradan açılıp oraya dönülen iki araç ---------- */
 let gor = '';
@@ -587,7 +589,7 @@ async function boot() {
   gorunum('masa');
   drawVinyl(null); requestAnimationFrame(frame);
   try { const gz = localStorage.getItem('kabin-ornek') === '0'; for (const t of await grabFile('demos/demos.json').then(r => r.json())) { st.tracks[t.id] = t; if (gz) t.silik = true; } } catch { toast('Örnek şarkılar yüklenemedi. Kendi şarkını ekleyebilirsin.'); }
-  const keys = await store('meta', 'readonly', s => s.getAllKeys()) || [], vals = await store('meta', 'readonly', s => s.getAll()) || [], files = new Set(await store('files', 'readonly', s => s.getAllKeys()) || []); let set = null;
+  store('meta', 'readwrite', s => s.delete('klasor')); const keys = await store('meta', 'readonly', s => s.getAllKeys()) || [], vals = await store('meta', 'readonly', s => s.getAll()) || [], files = new Set(await store('files', 'readonly', s => s.getAllKeys()) || []); let set = null;
   keys.forEach((k, i) => { const v = vals[i]; if (k === 'set') set = v; else if (v && v.id) { v.missing = !files.has(v.id); st.tracks[v.id] = v; } });
   if (!applySet(set) || !set.items) st.items = sirala(Object.values(st.tracks).filter(t => t.demo).map(t => ({ id: uid(), trackId: t.id, style: 'orijinal', len: st.len, tr: 'auto' })));
   if (M.istekOku) M.istekOku(); $('dj').value = st.dj; if (PK.some(p => p.id === st.pack) || st.pack === 'benim' && st.mine.length) pk = st.pack; if (st.pack === 'bedava') pk = 'bedava'; showTab(Object.values(st.tracks).some(t => !t.demo) ? 'set' : 'hazir'); refresh(); connectCloud(); if (M.sp) M.sp.basla(); setTimeout(() => SARKI.kapakAc().catch(() => {}), 400); setTimeout(() => { if (TL[0] && !E.cur) prepare(TL[0]).catch(() => {}); }, 500);

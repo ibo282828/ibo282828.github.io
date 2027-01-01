@@ -574,5 +574,4 @@ svg.al{background:none;padding:0;border:0;border-radius:0;box-shadow:none;overfl
 .spr{cursor:pointer}.spr .spm{display:none;color:#8be0a4;font-size:14px;font-weight:650}.spc::before{content:"";display:inline-block;width:9px;height:11px;margin-right:7px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}.spc.dur::before{clip-path:polygon(0 0,35% 0,35% 100%,65% 100%,65% 0,100% 0,100% 100%,0 100%)}
 #mKay.yalniz #mH,#mKay.yalniz #mL,#mKay.yalniz #mBos,.sol:has(.yalniz) .mnr{display:none}#mKay.yalniz #spK{margin:0;border:0;padding-top:6px}#mGr [hidden]{display:none}
 @media(min-width:1200px){.spr .spm{display:block}}@media(max-width:400px){#mGr button{padding:0 2px;font-size:14px}}
-.spb [hidden]{display:none}@media(min-width:1200px){.sph{grid-template-columns:minmax(0,1fr)}.spb{grid-column:1;grid-row:auto;margin-top:2px}.spr .spe{display:block}}@media(max-width:1199px){.spr:has(.spc) .spe{display:none}}
 @media(min-width:1200px){.mh .find[hidden]+.row{grid-column:3/-1}}@media(min-width:620px) and (max-width:1199px){.mh .find[hidden]+.row{grid-column:3/-1}}
