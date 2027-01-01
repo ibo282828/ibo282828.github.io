@@ -44,7 +44,7 @@ const A = [
   ['#gZ', 'Miks dosyası yap', 'Seçtiğin şarkıları geçişleriyle tek bir MP3 yapar.'],
   ['#mDg summary', 'Diğer', 'Şarkı silmek, iki şarkıyı tek dosyada birleştirmek ya da bütün seti MP3 yapmak için.'],
   ['#mDiz', () => $('mDiz').textContent, () => M.sur.elle ? 'Şarkıları en iyi uyan sıraya dizer. Kendi sıran saklanır, geri dönebilirsin.' : 'Elinle dizdiğin sıraya geri döner.'],
-  ['#mGr [data-g=hep]', 'Hepsi', 'Bütün şarkıların, çalınacakları sırayla.'], ['#mGr [data-g=sira]', 'Sırada', 'Daha çalmamış olanlar, çalınacakları sırayla.'], ['#mGr [data-g=caldi]', 'Çaldı', 'Bu gece çaldıkların. Listeyi kopyalayıp paylaşabilirsin.'], ['#mGr [data-g=uyan]', 'Uyanlar', 'Şu an çalana en iyi uyan şarkılar, en uyumlusu üstte.'],
+  ['#mGr [data-g=hep]', 'Hepsi', 'Bütün şarkıların, çalınacakları sırayla.'], ['#mGr [data-g=sira]', 'Sırada', 'Daha çalmamış olanlar, çalınacakları sırayla.'], ['#mGr [data-g=caldi]', 'Çaldı', 'Bu gece çaldıkların. Listeyi kopyalayıp paylaşabilirsin.'], ['#mGr [data-g=sp]', 'Spotify', 'Spotify listendeki şarkılar. Çal’a basınca Spotify’dan çalar.'], ['#mGr [data-g=uyan]', 'Uyanlar', 'Şu an çalana en iyi uyan şarkılar, en uyumlusu üstte.'],
   ['#ozY', 'Setinin özeti', 'Toplam süre ve birbirine zor oturan şarkıların sayısı. Kabin onları yankıyla geçer.'],
   ['#ozD', 'Zor geçişleri düzelt', 'Yalnız kötü oturan şarkıların yerini değiştirir. Geri alabilirsin.'],
   ['#ozT', 'Kısa tur', 'Bir dakikada masayı gezdirir.'],
