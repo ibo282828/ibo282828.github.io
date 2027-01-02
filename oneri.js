@@ -17,7 +17,7 @@ const TUR = {
 /* Bu şarkıda yapılabilecek hareketler, sırayla. Yer vuruş sayısıdır, hepsi 8 vuruş sürer ve cümle başında biter. */
 function hamleler(d) {
   const v = d.v; if (!v) return []; const e = M.sur.on ? d.cikB : d.cikS, n = oteki(d), len = n.b ? boyu(d, n) || 16 : 32, tam = !M.kolay || !!M.sahne, im = [d.tk, !!d.pb, d.basl, e, len, tam, evre()].join('/'); if (d.hm && d.hm.im === im) return d.hm.L;
-  const V = d.pb ? vuruslar(d) : null, bas0 = (d.basl || 0) + 32, son = Math.min(e == null ? 1e9 : e - 12 * bps(d), d.n - 24), G = v.mean(v.peak, v.peak + 8) || 1, gu = (b, l) => v.mean(b / 4 | 0, (b + l) / 4 | 0) / G, C = [...new Set([v.peak, v.peak2])].map(x => x * 4).sort((a, b) => a - b), A = [];
+  const V = d.pb ? vuruslar(d) : null, bas0 = (d.basl || 0) + 32, son = Math.min(e == null ? 1e9 : e - 12 * bps(d), d.n - 24), G = v.dG || 1, gu = (b, l) => v.mean(b / 4 | 0, (b + l) / 4 | 0) / G, C = [...new Set([v.peak, v.peak2])].map(x => x * 4).sort((a, b) => a - b), A = [];
   const ek = (t, b, l, p, alt) => { if (b >= bas0 && b + l <= son) A.push({ t, b1: b, b2: b + l, p, alt }); };
   C.forEach((c, k) => { // nakarattan hemen önce: gerilim
     const b = c - 8, dolu = V ? ort(V.b, b, 8) > 0.35 : gu(b, 8) > 0.3; if (tam && k && gu(c - 16, 16) > 0.3) ek('suz', c - 16, 16, 2.6); else if (dolu) ek('bas', b, 8, k ? 2 : 3); else if (V && ort(V.r, b, 8) > 0.4) ek('davul', b, 8, 2, 'Bir an boşluk olsun, nakarat birden vursun.');

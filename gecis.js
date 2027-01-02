@@ -21,7 +21,7 @@ function prof(d) {
   if (d.pb) {
     const V = vuruslar(d), top = [...V.top].sort((a, b) => a - b), u = Math.max(0.02, top[top.length * 0.85 | 0] || 0); P.g = clamp(u * (d.kz || 1) / 0.2, 0.4, 2.5); // g: iki şarkının gürlüğü aynı cetvelde kıyaslansın
     for (let k = 0; k < n; k++) { const [a, b, c] = V.H.map(h => (h[k] || 0) / u), t = (V.top[k] || 0) / u; P.S[k] = a; P.D[k] = b; P.B[k] = c; P.T[k] = t; P.M[k] = Math.sqrt(Math.max(0, t * t - a * a - b * b - c * c)); P.s[k] = clamp((Math.min(V.s[k], a * 3.2) - 0.14) / 0.36, 0, 1); }
-  } else { const u = v.mean(v.peak, v.peak + 8) || 1; for (let k = 0; k < n; k++) { const t = Math.min(1.3, (v.E[k / 4 | 0] || 0) / u); P.T[k] = t; P.S[k] = 0.35 * t; P.D[k] = 0.6 * t; P.B[k] = 0.45 * t; P.M[k] = 0.55 * t; P.s[k] = 0.3; } }
+  } else { const u = v.dG || 1; for (let k = 0; k < n; k++) { const t = Math.min(1.3, (v.E[k / 4 | 0] || 0) / u); P.T[k] = t; P.S[k] = 0.35 * t; P.D[k] = 0.6 * t; P.B[k] = 0.45 * t; P.M[k] = 0.55 * t; P.s[k] = 0.3; } }
   /* söz nefes alırken bir iki vuruş susar, o cümlenin bitişi değildir */
   if (d.pb) for (let k = 1; k < n - 2; k++) if (P.s[k] < 0.3 && P.s[k - 1] > 0.45 && (P.s[k + 1] > 0.45 || P.s[k + 2] > 0.6)) P.s[k] = 0.45;
   P.yeni = f(); for (let k = 8; k < n - 8; k += 4) { let c = 0; for (const x of [P.S, P.D, P.B, P.M]) c += Math.abs(ort(x, k, 8) - ort(x, k - 8, 8)); P.yeni[k] = Math.min(1, c / 0.8); } // bölüm sınırı: önüyle arkası ne kadar başka
@@ -80,9 +80,10 @@ function tart(a, n, e, g, b, kc) {
     let p = 0; [a.S, a.D, a.B, a.M].forEach((h, q) => { const z = ka * xA[q] * (h[i] || 0); p += z * z; }); [n.S, n.D, n.B, n.M].forEach((h, q) => { const z = kn * xN[q] * (h[j] || 0); p += z * z; }); R.push(Math.sqrt(p));
   }
   const y = R.map((_, k) => ort(R, Math.max(0, k - 2), 4)), dB = x => 20 * Math.log10(Math.max(0.02, x)); for (let k = 2; k < y.length - 4; k++) { const q = yum((k - 2) / (y.length - 6)), h = dB(once) * (1 - q) + dB(son) * q; dip += Math.max(0, h - dB(y[k]) - 2) / (L + K); if (k > 3) sic = Math.max(sic, Math.abs(dB(y[k + 2]) - dB(y[k - 2]))); }
-  if (b.sekil === 'patla') { o.dav = V ? 0 : zayif(a, e); const q = 0.5 * Math.min(a.s[e - 5] || 0, a.s[e - 4] || 0) * (V ? 0.3 : 0), m = { ust: 0, kes: q, mel: 0, dip: 0.9 * Math.max(0, 0.9 - ort(n.T, g, 16)) + 0.5 * Math.max(0, 0.75 - ort(a.T, e - 20, 16)), his: 0, sev: 0.05 * Math.max(0, dB(once) - dB(son) - 1) }; m.top = m.kes + m.dip + m.sev; m.o = o; return m; }
+  if (b.sekil === 'patla') { o.dav = V ? 0 : zayif(a, e); const q = V ? 0.15 * Math.min(a.s[e - 5] || 0, a.s[e - 4] || 0) : 0.3 * Math.min(a.s[e - 2] || 0, a.s[e - 1] || 0), m = { ust: 0, kes: q, mel: 0, dip: 0.9 * Math.max(0, 0.9 - ort(n.T, g, 16)) + 0.5 * Math.max(0, 0.75 - ort(a.T, e - 20, 16)), his: 0, sev: 0.05 * Math.max(0, dB(once) - dB(son) - 1) }; m.top = m.kes + m.dip + m.sev; m.o = o; return m; }
   const ton = kc < 2 ? 0 : kc === 2 ? 0.04 : 0.09, m = { ust: 0.28 * ust, kes: 0.9 * kesA + 0.5 * kesN + (kp.kesik ? 0.25 : 0) + 0.05 * kp.gec, mel: ton * mel, dip: 0.45 * dip + 0.07 * Math.max(0, sic - 4) };
-  m.his = a.var && n.var ? his(a, n, o, e, g, ka, kn) : 0; m.sev = 0.06 * Math.max(0, Math.abs(dB(once) - dB(son)) - 1); m.top = m.ust + m.kes + m.mel + m.dip + m.his + m.sev; m.o = o; return m;
+  m.his = a.var && n.var ? his(a, n, o, e, g, ka, kn) : 0; if (b.sekil === 'yanki') { m.kes *= 0.5; m.his *= 0.6; } // yankı kesilen sözü de farkı da örter
+  m.sev = 0.06 * Math.max(0, Math.abs(dB(once) - dB(son)) - 1); m.top = m.ust + m.kes + m.mel + m.dip + m.his + m.sev; m.o = o; return m;
 }
 /* Kulak geçişi nereden yakalar: şarkıcı cümlenin ortasında susarsa, davul bir an kaybolursa, parçalardan biri ölçü başı olmayan yerde birden gelir ya da giderse, iki şarkının doluluğu çok başkaysa. */
 function his(a, n, o, e, g, ka, kn) {
@@ -101,7 +102,7 @@ function karar(da, dn, { az, ilk = az, cok, yerP = () => 0, girP = () => 0, bic,
   const a = prof(da), n = prof(dn), kc = keyCost(da, dn), E = [], G = []; let en = null;
   const yerC = e => { const i = Math.round(e); return cumle(e, da.cum) + yerP(e) - 0.3 * (a.yeni[i] || 0) + 1.2 * Math.max(0, 0.55 - ort(a.T, i - 12, 10)); }, girC = g => { const i = Math.round(g); return cumle(g, dn.cum) + girP(g) + 1.6 * Math.max(0, 0.62 - ort(n.T, i, 8)) + 1.2 * Math.max(0, 0.6 - ort(n.T, i + 8, 24)) + (n.var ? 0.3 * Math.max(0, 1 - ort(n.M, i, 16) / 0.3 - ort(n.S, i, 16) / 0.3) : 0) - 0.25 * (n.yeni[i] || 0); }; // girdiği yerde yalnız davul kalmasın
   if (bB == null) for (let e = da.cum + 4 * Math.ceil((az + 7.99 - da.cum) / 4); e <= cok + 0.01; e += 4) if (cok - az < 64 || cumle(e, da.cum) < 0.5) E.push([e, yerC(e)]);
-  if (bG == null) for (let g = mod(dn.cum, 8) + 8; g <= Math.min(dn.n - 96, Math.max(dn.v.peak * 4 + 32, dn.v.first * 4 + 64)); g += 8) G.push([g, girC(g)]);
+  if (bG == null) for (let g = mod(dn.cum, 8) + 8; g <= Math.min(dn.n - 96, Math.max(Math.min(dn.v.peak * 4 + 32, dn.n * 0.6), dn.v.first * 4 + 64)); g += 8) G.push([g, girC(g)]);
   E.sort((x, y) => x[1] - y[1]); G.sort((x, y) => x[1] - y[1]); // önce iki ucun en umutluları, sonra hepsi birbiriyle
   const nkr = (d, k) => Math.max(0, ...[d.v.peak, d.v.peak2].map(p => { const u = k - p * 4; return Math.abs(u) < 5 ? 1 : u > 0 && u < 40 ? 0.6 : 0; })); // o vuruş nakaratın başı mı, içi mi
   for (const k of bic) {
@@ -128,7 +129,7 @@ function ayri(da, dn, { az, cok, yerP = () => 0, girP = () => 0, bB = null, bG =
   if (e == null) for (let x = da.cum + 4 * Math.ceil((az - da.cum) / 4); x <= cok; x += 4) { const i = Math.round(x), q = 0.6 * cumle(x, da.cum) + yerP(x) + 0.7 * soz(a.s, i) - 0.4 * (a.yeni[i] || 0) + Math.max(0, 0.5 - ort(a.T, i - 12, 10)); if (q < c) { c = q; e = x; } }
   const dene = (k, V, g, q) => { if (!en || q < en.q) en = { k, V, g, q }; };
   if (bG != null) { dene('yanki', 0, bG, pay('yanki')); if (hamle) dene('patla', 0, bG, pay('patla') + 0.25); }
-  else for (let x = mod(dn.cum, 8); x <= Math.min(dn.n - 96, Math.max(dn.v.peak * 4 + 32, dn.v.first * 4 + 32)); x += 8) {
+  else for (let x = mod(dn.cum, 8); x <= Math.min(dn.n - 96, Math.max(Math.min(dn.v.peak * 4 + 32, dn.n * 0.6), dn.v.first * 4 + 32)); x += 8) {
     const i = Math.round(x), q = cumle(x, dn.cum) + girP(x) + 1.2 * Math.max(0, 0.45 - ort(n.T, i, 8)) + 1.2 * Math.max(0, 0.6 - ort(n.T, i + 8, 24)) - 0.35 * (n.yeni[i] || 0), ic = 0.8 * Math.min(n.s[i - 1] || 0, n.s[i] || 0), ust = Math.abs(x - pk[0]) < 5 || Math.abs(x - pk[1]) < 5 ? 0.3 : 0;
     if (x <= Math.max(dn.v.peak * 4, dn.v.first * 4 + 32)) dene('yanki', 0, x, q + ic + pay('yanki')); if (!hamle) continue;
     dene('patla', 0, x, q + ic + 0.2 - ust + 1.2 * Math.max(0, 0.9 - ort(n.T, i, 16)) + 0.5 * Math.max(0, 0.75 - ort(a.T, Math.round(e || 0) - 20, 16)) + pay('patla'));

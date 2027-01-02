@@ -182,7 +182,7 @@ async function parcala(d) {
   try {
     const mas = await DORT.ayir(t.id, () => pcm(t), (n, o, x) => durum(n === 'indir' ? `Yapay zekâ iniyor, ${Math.round(o * x / 1e6)} / ${Math.round(x / 1e6)} MB` : n === 'ac' ? 'Yapay zekâ açılıyor' : `Ayrılıyor${x > 1 ? `, ${Math.ceil(x) + 5} saniye` : ''}`, n === 'indir' ? o * 0.3 : n === 'ac' ? 0.3 : 0.3 + o * 0.55)); if (tk !== d.tk) return;
     if (!izin && !mas.hazir) { izin = true; try { localStorage.setItem('kabin-dort', '1'); } catch {} D.forEach(x => { if (x !== d && !small) parcala(x); }); } hazirS.add(t.id);
-    let pb, yol; while (!d.yol) { await new Promise(ok => setTimeout(ok, 100)); if (tk !== d.tk) return; } do { yol = d.yol; durum('Parçalar oturuyor', 0.9); pb = await parcaSes(t, mas, yol); if (tk !== d.tk) return; while (d.slip || d.cz) { await new Promise(ok => setTimeout(ok, 120)); if (tk !== d.tk) return; } } while (yol !== d.yol); // arada tempo değiştiyse yeniden
+    let pb, yol; do { while (!d.yol || otur != null) { await new Promise(ok => setTimeout(ok, 100)); if (tk !== d.tk) return; } yol = d.yol; durum('Parçalar oturuyor', 0.9); pb = await parcaSes(t, mas, yol); if (tk !== d.tk) return; while (d.slip || d.cz) { await new Promise(ok => setTimeout(ok, 120)); if (tk !== d.tk) return; } } while (yol !== d.yol); // arada tempo değiştiyse yeniden
     d.mas = mas; d.pd = null; parcaTak(d, pb); if (small) api.unut(t.id);
   } catch (e) { if (tk !== d.tk) return; if (!cizikOk) { d.pk = [1, 1, 1, 1]; parcaUygula(d); } d.pd = { hata: true, m: cizikOk ? 'Tertemiz ayıramadım, bastığını kabaca kısıyorum.' : PHATA[e.message] || 'Bu şarkı ayrılamadı, bir parçaya yeniden bas.' }; }
   boya();
@@ -308,12 +308,12 @@ function zorDuzelt() {
 function dizDegis() { const S = M.sur, gd = { ad: 'Geri al', yap: geriAl }; if (!S.elle && !S.eski) return; geriEkle(anlik()); if (S.elle) { S.eski = S.elle; S.elle = null; toast('Şarkıları en iyi uyan sıraya dizdim.', 4500, gd); } else { S.elle = S.eski; S.eski = null; toast('Elinle dizdiğin hale döndü.', 4500, gd); } siraYaz(); S.im = ''; S.z = -1e9; S.sira = []; S.son = null; LS.sut = ''; siraKur(); listele(); surBoya(); }
 /* Yeni şarkı nereden girsin: geçiş bitince müziği dolu olsun, uzun sessiz girişte zaman kaybetmesin. */
 function girisYeri(d, len = 32) {
-  const v = d.v; if (!v) return d.bas; if (M.sur.boy === 'nakarat') return Math.max(v.first, v.peak - 8) * 4; const L = len / 4, dolu = 0.55 * v.mean(v.peak, v.peak + 8), son = Math.max(v.first, M.sur.boy === 'tam' ? v.first + 16 : v.peak - 8);
+  const v = d.v; if (!v) return d.bas; if (M.sur.boy === 'nakarat') return Math.max(v.first, v.peak - 8) * 4; const L = len / 4, dolu = 0.55 * v.dG, son = Math.max(v.first, M.sur.boy === 'tam' ? v.first + 16 : v.peak - 8);
   for (let b = v.first + mod(v.off - v.first, 4); b <= son; b += 4) if (v.mean(b + L, b + L + 8) >= dolu) return b * 4; return Math.min(son, v.first + mod(v.off - v.first, 4)) * 4;
 }
 /* Geçişte giriş: gelen şarkı susarak girer, ortada bası ve sözü devralır. Girişi, devralacağı yer dolu olacak ve o ana kadar sözü boşa gitmeyecek biçimde kaydırır. */
 function girisDevri(d, len) {
-  const g = girisYeri(d, len), v = d.v; if (!v || !len || M.sur.boy === 'nakarat' || M.sur.boy === 'tam') return g; const s = d.pb ? vuruslar(d).s : null, G = v.mean(v.peak, v.peak + 8) || 1, y = len / 2; let en = 1e9, e = g;
+  const g = girisYeri(d, len), v = d.v; if (!v || !len || M.sur.boy === 'nakarat' || M.sur.boy === 'tam') return g; const s = d.pb ? vuruslar(d).s : null, G = v.dG || 1, y = len / 2; let en = 1e9, e = g;
   for (let b = Math.max(0, g - 32); b <= Math.min(g + 48, d.n - 96); b += 4) { const m = (b + y) / 4 | 0, k = mod(b + y - d.cum, 32), c = (s ? 2.2 * ort(s, b, y) + 0.9 * (1 - Math.min(1, ort(s, b + y, 8))) : 0) + (k ? k === 16 ? 0.2 : k % 8 ? 1.5 : 0.7 : 0) + (mod(b - d.cum, 8) && len > 8 ? 0.4 : 0) + 2 * Math.max(0, 0.75 - Math.min(v.mean(m, m + 1), v.mean(m + 1, m + 2), v.mean(m + 2, m + 4)) / G) + 1.2 * Math.max(0, 0.7 - v.mean(m + 4, m + 8) / G) + Math.abs(b - g) / 64; if (c < en) { en = c; e = b; } } return e;
 }
 /* Kulüp mantığı. Setin başı ısınma: şarkılar uzun çalar, sonda ve yavaş geçilir. Ortam ısınınca nakarat çalar çalmaz ortada geçilir, geçişler hızlanır.
@@ -329,7 +329,7 @@ const KNED = { isin: 'Ortam ısınsın diye bu şarkı uzun çalıyor.', nefes: 
 const surSoz = (a, P, sn) => sn != null && sn < 20 || M.sur.boy !== 'kulup' && a.nd !== 'el' || !KNED[a.nd] ? P.kr && P.kr.neden || `${planAd(P)[1]}, basmana gerek yok.` : KNED[a.nd];
 /* Çalan şarkıdan nerede çıkılsın: istenen süreye yakın, cümle başı, nakaratın bittiği, söz olmayan yer. */
 function cikisYeri(d, len = 32) {
-  const v = d.v, s = d.basl || 0, son = d.n - 56, sn = b => (b - s) / bps(d), hiza = b => d.cum % 16 + 16 * Math.floor((b - d.cum % 16) / 16), dolu = 0.3 * v.mean(v.peak, v.peak + 8);
+  const v = d.v, s = d.basl || 0, son = d.n - 56, sn = b => (b - s) / bps(d), hiza = b => d.cum % 16 + 16 * Math.floor((b - d.cum % 16) / 16), dolu = 0.3 * v.dG;
   if (M.sur.boy === 'kulup') { const e = kulupYeri(d, len); if (e != null && e > yer(d) + 8) return e; }
   if (M.sur.boy === 'tam') { let e = hiza(son); while (e > s + 128 && v.mean(e / 4 | 0, (e + 32) / 4 | 0) < dolu) e -= 16; return e; }
   const [az, cok, hdf] = M.sur.boy === 'nakarat' ? [40, 110, 70] : [75, 175, 120], vs = d.pb ? vuruslar(d).s : null; let en = -9, e = 0;
@@ -345,8 +345,8 @@ const esit = (a, n) => a.sync && n.sync && (M.sur.on ? uzaklik(n) < 0.165 && uza
 /* Her geçişin bir amacı var. Isınmada ve nefes aralarında şarkılar uzun uzun karışır, ortam kızışınca nakarat öne gelir, müzik altından değişir ya da susup patlar.
    Küçük sayı o hamleyi öne çeker. Az önce yapılan hamle geri düşer, set hep aynı numarayla geçmez. */
 const AILE = { nakarat: 'soz', soz: 'soz', soz8: 'soz', beat: 'beat', patla: 'patla', patlas: 'patla', solo: 'solo', yanki: 'yanki', kisa: 'karis', sizma: 'karis', derin: 'karis', yavas: 'karis', orta: 'karis' };
-const AMAC = { isin: { karis: -0.1, patla: 0.5, yanki: 0.15 }, hareket: { karis: 0.25, soz: -0.12, beat: -0.15, yanki: -0.05 }, nefes: { karis: -0.15, patla: 0.5, yanki: -0.05 } };
-const niyet = () => { const A = AMAC[M.sur.on ? M.sur.boy === 'kulup' ? evre() : M.sur.boy === 'tam' ? 'nefes' : 'hareket' : 'hareket'], [x, y] = M.sonB || []; return k => { const f = AILE[k]; return (A[f] || 0) + (f === x ? 0.5 : f === y ? 0.22 : 0); }; };
+const AMAC = { isin: { karis: -0.1, patla: 0.5, yanki: 0.15 }, hareket: { karis: 0.25, soz: -0.12, beat: -0.15, yanki: -0.05, patla: 0.08 }, nefes: { karis: -0.15, patla: 0.5, yanki: -0.05 } };
+const niyet = () => { const A = AMAC[M.sur.on ? M.sur.boy === 'kulup' ? evre() : M.sur.boy === 'tam' ? 'nefes' : 'hareket' : 'hareket'], [x, y] = M.sonB || []; return k => { const f = AILE[k], p = f === 'patla'; return (A[f] || 0) + (f === x ? p ? 0.95 : 0.5 : f === y ? p ? 0.5 : 0.22 : 0); }; }; // patlama seyrek yapılırsa etkilidir
 /* Yeni şarkıya nereden girilsin: ilk dolu yerine yakın, istenen çalma biçimine göre. */
 const girisPay = n => { const v = n.v, b = M.sur.on ? M.sur.boy : 'kulup', h = b === 'tam' ? v.first * 4 + 32 : b === 'nakarat' ? v.peak * 4 : girisYeri(n, 32) + 16, k = b === 'tam' ? 0.5 : b === 'nakarat' ? 0.25 : 0.1; return g => Math.min(1.5, k * Math.abs(g - h) / 32); };
 let enAz = 28, yenidn = false; // geçişten önce en az bu kadar vuruş çalsın
@@ -375,7 +375,7 @@ function planla() {
 /* Şarkının geçişe en uygun iki yeri: biri ortasında, biri sonunda. Söz biter, yeni cümle başlar, müzik zayıf değildir. */
 function yerler(a, len = 32) {
   const v = a.v; if (!v) return []; len = len || 16; const im = [a.tk, !!a.pb, len, a.n].join('/'); if (a.yl && a.yl.im === im) return a.yl.L;
-  const s = a.pb ? vuruslar(a).s : null, G = v.mean(v.peak, v.peak + 8) || 1, son = a.n - sigar(len) - 4, bas = mod(a.cum, 16), L = [];
+  const s = a.pb ? vuruslar(a).s : null, G = v.dG || 1, son = a.n - sigar(len) - 4, bas = mod(a.cum, 16), L = [];
   const puan = b => { const m = b + len / 2, gu = (x, l) => v.mean(x / 4 | 0, (x + l) / 4 | 0) / G; return (mod(b - a.cum, 32) ? 0 : 0.3) - (gu(b - 16, 16) < 0.4 ? 0.5 : 0) - (gu(b, 16) < 0.4 ? 0.7 : 0) + (b - v.peak * 4 === 64 || b - v.peak2 * 4 === 64 ? 0.4 : 0) + (s ? 0.7 * (ort(s, b - 8, 8) > 0.4 && ort(s, b, 8) < 0.25) - 1.2 * Math.min(1, ort(s, m - 2, 2), ort(s, m, 2)) - 0.4 * Math.min(1, ort(s, b, len / 2)) : 0); };
   const sec = (az, cok, cek, ad) => { let en = -9, e = null; for (let b = bas; b <= Math.min(cok, son); b += 16) if (b >= az && (!L.length || b - L[0].b >= 48)) { const x = puan(b) + cek(b); if (x > en) { en = x; e = b; } } if (e != null) L.push({ b: e, ad }); };
   sec(Math.max(32, a.n * 0.3), a.n * 0.66, b => -1.2 * Math.abs(b / a.n - 0.5) - (b < nakaratSon(a) ? 1 : 0), 'Ortada'); sec(a.n * 0.66, a.n, b => 0.9 * b / a.n, 'Sonda'); a.yl = { im, L }; return L;
@@ -387,7 +387,7 @@ const sigar = l => l;
 function denk(a, n, len, hdf) {
   const t = now() + 0.05, p = yer(a, t), B = bps(a), boy = len > 16 ? M.sur.on ? [32, 16] : [32, 16, 8] : len ? [16, 8] : [0]; if (a.loop) return { b: null, len, ne: 'loop' };
   if (hdf != null && hdf > p + 0.2) return { b: hdf, len: [len, 32, 16].find(l => l <= len && hdf + sigar(l) <= a.n - 1) || Math.min(len, 16), ne: 'yer' };
-  const v = a.v, w = n.v, s = a.pb ? vuruslar(a).s : null, G = v.mean(v.peak, v.peak + 8) || 1, Gn = w.mean(w.peak, w.peak + 8) || 1, Y = yerler(a, len).map(y => y.b), g = {}; for (const l of boy) g[l] = l && n.giris == null ? girisDevri(n, l) : n.pos0;
+  const v = a.v, w = n.v, s = a.pb ? vuruslar(a).s : null, G = v.dG || 1, Gn = w.dG || 1, Y = yerler(a, len).map(y => y.b), g = {}; for (const l of boy) g[l] = l && n.giris == null ? girisDevri(n, l) : n.pos0;
   const cukur = (b, l) => { let m = 9, tp = 0; for (let i = 0; i <= 32; i += 4) { const q = Math.min(1, i / (l || 1)), x = (q < 0.5 ? 1 : Math.cos((q - 0.5) * Math.PI)) * v.mean((b + i) / 4 | 0, (b + i) / 4 + 1 | 0) / G, y = (q > 0.5 ? 1 : Math.sin(q * Math.PI)) * w.mean((g[l] + i) / 4 | 0, (g[l] + i) / 4 + 1 | 0) / Gn; const z = Math.hypot(x, y); m = Math.min(m, z); tp += Math.max(0, -20 * Math.log10(Math.max(0.03, z)) - 2) / 9; } return 0.05 * Math.max(0, -20 * Math.log10(Math.max(0.03, m)) - 3) + 0.09 * tp; };
   let en = 1e9, e = null; for (const l of boy) for (let b = p + mod(a.cum - p, 4); b <= p + 14 * B && b + sigar(l) <= a.n - (l ? 1 : 0.5); b += 4) {
     if (b - p < 1.6 || b > p + 10 * B && !Y.includes(Math.round(b))) continue; const k = mod(Math.round(b - a.cum), 32), m = Math.round(b + l / 2); const c = 0.05 * (b - p) / B + (k ? k % 16 ? k % 8 ? 0.75 : 0.45 : 0.12 : 0) + (s ? 1.1 * Math.min(1, ort(s, m - 2, 2), ort(s, m, 2)) + (l ? 0.25 * ort(s, m, l / 2) : 0) : 0) + (l === 8 ? 0.4 : l < len ? 0.2 : 0) + (l ? cukur(b, l) : 0) - (Y.includes(Math.round(b)) ? 0.35 : 0);
@@ -398,7 +398,7 @@ function denk(a, n, len, hdf) {
 const NEDEN = { tam: 'Tam yerinde bastın.', yer: 'Güzel yere az kaldı, orada geçecek.', soz: 'Sözün bitmesini bekliyorum.', cumle: 'Müziğin tam yerini bekliyorum.', son: 'Şarkı bitiyordu, sonunu uzatıp bağlıyorum.', loop: 'Loop’tan çıkıp geçiyorum.', dar: 'Şarkı bitiyordu, çabuk geçiyorum.', bitti: 'Şarkı bitmeden ben geçtim.' };
 /* Biten şarkının sonundan sözsüz ve dolu sekiz vuruş seçip ölçü başında ona döner. Geçiş rahat sığar. */
 function sonDon(a) {
-  if (!a.on || a.loop) return; const t = now() + 0.012, p = yer(a, t), v = a.v, s = a.pb ? vuruslar(a).s : null, G = v.mean(v.peak, v.peak + 8) || 1, B0 = Math.min(a.n - 0.5, p + mod(a.cum - p, 4) < p + 0.3 ? p + mod(a.cum - p, 4) + 4 : p + mod(a.cum - p, 4)); let en = 1e9, x = 0;
+  if (!a.on || a.loop) return; const t = now() + 0.012, p = yer(a, t), v = a.v, s = a.pb ? vuruslar(a).s : null, G = v.dG || 1, B0 = Math.min(a.n - 0.5, p + mod(a.cum - p, 4) < p + 0.3 ? p + mod(a.cum - p, 4) + 4 : p + mod(a.cum - p, 4)); let en = 1e9, x = 0;
   for (let b = Math.round(B0) - 32; b <= B0 + 0.1; b += 4) { if (b < 0 || b + 8 > a.n) continue; const c = 2 * Math.max(0, 0.7 - v.mean(b / 4 | 0, b / 4 + 2 | 0) / G) + (s ? 1.5 * Math.min(1, ort(s, b, 8)) : 0) + Math.abs(b + 8 - B0) / 100 + (mod(b - a.cum, 8) ? 0.1 : 0); if (c < en) { en = c; x = b; } } a.loop = dongu(a, x, 8); kes(a, t + (B0 - p) / bps(a), x);
 }
 /* Art arda çalarken tempo ilk şarkıda takılı kalmaz: geçişten sonra çalan şarkı duyulmayacak kadar küçük adımlarla kendi temposuna döner. */
@@ -499,8 +499,8 @@ function gecir(hdf) {
 }
 /* Geç'e basıldı ya da vakti geldi. Plan hazırsa o; değilse önündeki yarım dakikada sözün bittiği, cümlenin başladığı, iki şarkının en iyi oturduğu yeri bulur. */
 function gecKarar(a, n, hdf) {
-  if (esit(a, n) && M.tarz !== 'yanki' && !karisir(a, n)) return null; const P = planKur(a, n).kr, p = yer(a, now() + 0.05), B = bps(a); if (P && (hdf != null ? Math.abs(P.b - hdf) < 0.5 : P.L <= 36 && P.b > p + 1.4 && P.b < p + 12 * B) && (n.giris == null || Math.abs(P.gb - n.giris) < 0.5)) return P;
-  if (hdf != null && hdf > p + 0.2) return kararla(a, n, { bB: hdf, az: hdf, cok: hdf }); const es = esit(a, n) && M.tarz !== 'yanki'; return kararla(a, n, { bic: (BIC[M.tarz] || BIC.kabin).filter(k => k !== 'sizma'), az: p + 1.4, cok: Math.min(a.n - 4, p + (es ? 26 : 15) * B), yerP: e => (es ? 0.022 : 0.045) * (e - p) / B });
+  if (esit(a, n) && M.tarz !== 'yanki' && !karisir(a, n)) return null; const P = planKur(a, n).kr, p = yer(a, now() + 0.05), B = bps(a), en = esit(a, n) && M.tarz !== 'yanki' ? 1.4 : a.n - p > 24 ? 6.5 : 1.4; if (P && (hdf != null ? Math.abs(P.b - hdf) < 0.5 : P.L <= 36 && P.b > p + en && P.b < p + 12 * B) && (n.giris == null || Math.abs(P.gb - n.giris) < 0.5)) return P;
+  if (hdf != null && hdf > p + 0.2) return kararla(a, n, { bB: hdf, az: hdf, cok: hdf }); const es = esit(a, n) && M.tarz !== 'yanki'; return kararla(a, n, { bic: (BIC[M.tarz] || BIC.kabin).filter(k => k !== 'sizma'), az: p + en, cok: Math.min(a.n - 4, p + (es ? 26 : 15) * B), yerP: e => (es ? 0.022 : 0.045) * (e - p) / B });
 }
 /* Kulağın duyduğuna yakın gürlük: b vuruşundan başlayan l vuruşluk yer. */
 function gur(d, b, l) { const spb = 60 / d.bpm * SR, i = Math.max(0, Math.round(b * spb)), n = Math.min(Math.round(l * spb), d.b.length - i); if (n < 4000) return 0; const q = new Float32Array(n); d.b.copyFromChannel(q, 0, i); let y = 0, e = 0; for (let j = 0; j < n; j += 2) { y += 0.042 * (q[j] - y); const h = q[j] - 0.75 * y; e += h * h; } return Math.sqrt(e / (n / 2)); }
@@ -512,7 +512,7 @@ function parcaYuru(d, z, son, ad, f) {
   git1(d.pg[0].gain, 1, z); let e = null; for (let t = z; ; t += ad) { const u = Math.min(t, son), k = f(u), ac = k.some(x => x < 0.996); if (!e || ac !== d.yd) yedekKur(d, u, ac ? k : [1, 1, 1, 1]); else if (ac && k.some((x, i) => Math.abs(x - e[i]) > 0.004)) d.yn.port.postMessage({ t: u, k, y: 1 }); e = k; if (t >= son) break; }
 }
 /* Her şarkı başka yükseklikte kaydedilmiştir. En gür yerlerine bakıp hepsini aynı seviyeye getirir, geçişte ses ne zıplar ne düşer. */
-const NOM = 0.14; function seviye(d) { const g = Math.max(gur(d, d.v.peak * 4, 32), gur(d, d.v.peak2 * 4, 32)); return g > 0.004 ? clamp(NOM / g, 0.55, 1.3) : 1; }
+const NOM = 0.14; function seviye(d) { const g = Math.max(...d.v.gp.map(b => gur(d, b * 4, 32))); return g > 0.004 ? clamp(NOM / g, 0.5, 1.9) : 1; } // eski kayıtlar çok kısıktır, iki katına yakın açılabilir; tepeleri çıkıştaki sınırlayıcı tutar
 /* Geçişin karışımı. Parçaların açılıp kapanması gecis.js'teki eğrilerden gelir: önce davul girer, melodiler tonu uyuyorsa karışır, sözler cümle arasında el değiştirir.
    Baslar tek vuruşta yer değiştirir, ikisi birden uğuldamaz. Giden şarkı incelip yankısıyla dağılır. t: el değiştirme anı. Geçiş sürerken yeniden çağrılabilir. */
 function ortala(o, t) {
@@ -528,10 +528,15 @@ function ortala(o, t) {
 /* Parçaları söylenen anlarda keskin açar kapatır. A: [[an, [söz, davul, bas, melodi]], ...] */
 function parcaAn(d, A) { if (!d.pb) return; const z = now(), g = A.filter(x => x[0] <= z + 0.01).pop() || A[0]; d.pg.forEach((p, i) => { const k = x => pay(d, x.map((v, q) => d.pk[q] ? v : 0))[i]; p.gain.cancelScheduledValues(0); p.gain.setTargetAtTime(k(g[1]), z, 0.008); for (const [t, x] of A) if (t > z + 0.01) p.gain.setTargetAtTime(k(x), t - 0.006, 0.003); }); }
 const vurgu = (o, t, s) => { if (o.fx || t < now() + 0.1) return; const u = Math.min(4 * s, t - now() - 0.02); o.fx = [['riser', t - u, 0.12, u], ['impact', t, 0.36], ['crash', t, 0.16]].map(([x, z, g, L]) => shot(E.ctx, E.fx, x, z, g, L)); };
+/* Patlamadan önce son vuruş sıkışarak tekrar eder: dört kez tam, dört kez yarım, dört kez çeyrek, sonra bir vuruş sessizlik. Şarkı alttan akmayı sürdürür, vazgeçilirse oradan devam eder. Her patlamada yapılmaz. */
+function rulo(o, t, s) {
+  const { a } = o, tS = t - 8 * s; if (o.rl || o.V || a.loop || !a.b || !a.pb || !hepsi(a) || tS < now() + 0.12) return; const B = Math.round(yer(a, tS)), P = GK.prof(a); if (B < 4 || B > a.n - 2 || (P.T[B] || 0) < 0.55 || Math.max(P.D[B] || 0, P.s[B] || 0) < 0.45 || (M.rlS = !M.rlS) === false) return;
+  const c = E.ctx; o.rl = 1; sustur(a, tS); for (const [u, l, m] of [[-8, 1, 4], [-4, 0.5, 2], [-2, 0.25, 1]]) { const L = dongu(a, B, l), x = t + u * s, y = x + m * s, n = L.b.map((buffer, i) => { const g = new GainNode(c, { gain: 0 }), k = new AudioBufferSourceNode(c, { buffer, loop: true, playbackRate: hiz(a) * L.r }); k.connect(g).connect(a.pg[i]); g.gain.setValueAtTime(0, x); g.gain.linearRampToValueAtTime(1, x + X); g.gain.setTargetAtTime(0, y - X, X / 3); k.start(x); k.stop(y + 0.03); return { s: k, g }; }); a.srcs.push({ n, bit: y }); }
+}
 /* Sus ve patla: son ölçüde davulla bas çekilir, son vuruşta her şey susar, yenisi en güçlü yerinden vurur. Yenisinin sözü varsa boşluğa önce o girer. */
 function patlat(o, t) {
-  const { a, n, s, V } = o, z = now(), son = V ? t - 4 * s : t - s; parcaAn(a, [[0, [1, 1, 1, 1]], [t - 4 * s, V ? [0, 0, 0, 0] : [1, o.dav ? 1 : 0, 0, 1]], [son, [0, 0, 0, 0]]]); parcaAn(n, [[0, [0, 0, 0, 0]], [t - 4 * s, V ? [1, 0, 0, 0] : [0, 0, 0, 0]], [t, [1, 1, 1, 1]]]);
-  adimla(a.dhp.frequency, z, t, s / 2, x => GK.ince(o, (x - t) / s), 2); yankila(a); adimla(a.snd.gain, z, t, s / 4, x => x > son - 2.2 * s && x < son + 0.1 * s ? 0.55 : 0, 0.01); vurgu(o, t, s);
+  const { a, n, s, V } = o, z = now(), son = V ? t - 4 * s : t - s; rulo(o, t, s); parcaAn(a, [[0, [1, 1, 1, 1]], [t - 4 * s, V ? [0, 0, 0, 0] : [1, o.dav || o.rl ? 1 : 0, 0, 1]], [son, [0, 0, 0, 0]]]); parcaAn(n, [[0, [0, 0, 0, 0]], [t - 4 * s, V ? [1, 0, 0, 0] : [0, 0, 0, 0]], [t, [1, 1, 1, 1]]]);
+  adimla(a.dhp.frequency, z, t, s / 2, o.rl ? x => 20 * Math.pow(18, GK.yum(((x - t) / s + 8) / 7)) : x => GK.ince(o, (x - t) / s), 2); yankila(a); adimla(a.snd.gain, z, t, s / 4, x => x > son - 2.2 * s && x < son + 0.1 * s ? 0.55 : 0, 0.01); vurgu(o, t, s);
 }
 /* Geçiş bitince ya da yarıda kalınca deck'in süzgeci ve yankısı eski haline döner. */
 function miksSil(d, esit) { if (!d.in) return; d.dhp.frequency.cancelScheduledValues(0); d.dhp.frequency.setValueAtTime(20, now()); git1(d.snd.gain, 0); if (esit) { git1(d.esit.gain, 1, now(), 0.3); git1(d.den.gain, 1, now(), 0.3); } uygula(d); parcaUygula(d); }
@@ -547,7 +552,7 @@ function yankiGec(a, n, hdf, tek, kr) {
   M.oto = { a, n, s, len: 0, yanki: 1, k: tur, V, tv: Tv, b: E_.b, ne: E_.ne, neden: kr ? esit(a, n) ? '' : kr.neden : '', g: n.pos0, t0: T, tm: T, t1: T + 1.4, x0: yan(a), x1: yan(n) }; M.xf = yan(a); yankiCik(a, son); cal(n, 4, null, T); D.forEach(uygula); M.sec = n.no; boya();
   const e = n.esit.gain, A = gur(a, a.loop ? a.loop.a : yer(a, T) - 8, 8), N = gur(n, n.pos0, 16), g = A && N ? Math.pow(clamp(A * (a.kz || 1) / N / (n.kz || 1), 0.7, 1.5), 0.8) : 1, z = now(), yum = GK.yum, H = Math.min((pt ? 4 : 8) * s, son - z - 0.05), q = x => 1 - (son - x) / Math.max(0.2, H);
   adimla(a.dhp.frequency, z, son - 0.02, s / 2, x => 20 * Math.pow(pt ? 9 : 25, yum(q(x))), 2); adimla(a.snd.gain, z, son - 0.01, s / 4, x => 0.75 * yum(q(x) * 1.3), 0.01); a.snd.gain.setTargetAtTime(0, son, 0.02);
-  if (pt) { parcaAn(a, [[0, [1, 1, 1, 1]], [T - 4 * s, [1, kr.dav ? 1 : 0, 0, 1]]]); git1(n.dhp.frequency, 20, z, 0.001); e.cancelScheduledValues(0); e.setValueAtTime(g, z); e.setTargetAtTime(1, T + 12 * k_, 4); vurgu(M.oto, T, s); M.oto.t1 = T + 4 * k_; return; }
+  if (pt) { rulo(M.oto, T, s); parcaAn(a, [[0, [1, 1, 1, 1]], [T - 4 * s, [1, kr.dav || M.oto.rl ? 1 : 0, 0, 1]]]); git1(n.dhp.frequency, 20, z, 0.001); e.cancelScheduledValues(0); e.setValueAtTime(g, z); e.setTargetAtTime(1, T + 12 * k_, 4); vurgu(M.oto, T, s); M.oto.t1 = T + 4 * k_; return; }
   if (V) { const sz = ort(vuruslar(n).H[0], Math.round(n.pos0), V), y = sz > 0.01 ? clamp(0.6 * ort(vuruslar(n).top, Math.round(n.pos0) + V, 8) / sz, 1, 1.8) : 1; parcaAn(n, [[0, [1, 0, 0, 0]], [Tv, [1, 1, 1, 1]]]); git1(n.dhp.frequency, 20, z, 0.001); e.cancelScheduledValues(0); e.setValueAtTime(Math.max(1, g) * y, z); e.setTargetAtTime(g, Tv - 0.006, 0.01); e.setTargetAtTime(1, Tv + 12 * k_, 4); vurgu(M.oto, Tv, k_); M.oto.t1 = Tv + 4 * k_; return; }
   adimla(n.dhp.frequency, z, T + 4 * k_, k_ / 4, x => 320 * Math.pow(1 / 16, yum((x - T) / (4 * k_))), 1); adimla(e, z, T + 4 * k_, k_ / 4, x => g * (0.45 + 0.55 * yum((x - T) / (4 * k_)))); e.setTargetAtTime(1, T + 12 * k_, 4); M.oto.t1 = T + 8 * k_;
 }
@@ -555,7 +560,7 @@ function yankiGec(a, n, hdf, tek, kr) {
 function vazgec() {
   if (M.ist) { M.ist = null; return kocBoya(); } if (M.vur) { if (M.vur.as > 1) return; vurIptal(); return elAl('Vazgeçtin, şarkı sürüyor. Masa sende.') || toast('Vazgeçtin, şarkı sürüyor.'); }
   const o = M.oto; if (!o || !o.t1) return; const { a, n } = o, t = now(); if (o.yanki && t > o.t0 - 0.06) return; (o.fx || []).forEach(x => { try { x && x.stop(); } catch {} }); M.oto = null; M.kol = null; M.gec = null; M.basT = 0; M.sur.cal.delete(n.t.id); a.cikS = null; if (a.loop) loopCik(a);
-  if (o.yanki) { git1(a.dry.gain, 1); git1(a.snd.gain, 0); kes(a, t + 0.012, yer(a, t + 0.012)); } if (t < o.t0) { dur(n); n.pos0 = o.g; M.xf = yan(a); } else { M.don = { n, t: t + 1.1, g: o.g }; n.kes[0] = 1; kolGit(yan(a), 1); }
+  if (o.yanki || o.rl) { git1(a.dry.gain, 1); git1(a.snd.gain, 0); kes(a, t + 0.012, yer(a, t + 0.012)); } if (t < o.t0) { dur(n); n.pos0 = o.g; M.xf = yan(a); } else { M.don = { n, t: t + 1.1, g: o.g }; n.kes[0] = 1; kolGit(yan(a), 1); }
   const e = yer(a) + 64; M.sur.kac = Math.max(1, M.sur.kac - 1); a.cikEl = false; const sy = M.sur.boy === 'kulup' && yerler(a, o.len).find(y => y.b > e - 32); a.nd = ''; a.cikB = M.sur.on ? sy ? sy.b : Math.min(a.n - 40, a.cum % 16 + 16 * Math.ceil((e - a.cum % 16) / 16)) : null; M.hzr = ''; D.forEach(d => miksSil(d, 1)); elAl(t < o.t0 ? 'Vazgeçtin, şarkı sürüyor. Masa sende.' : `${a.t.name} geri geliyor. Masa sende.`) || toast(t < o.t0 ? 'Vazgeçtin, şarkı sürüyor.' : `${a.t.name} geri geliyor.`, 1800); boya(); kocBoya();
 }
 
@@ -626,14 +631,14 @@ function gecYeri(a, once = 0.25) {
 const ASAMA = {
   nakarat: { ad: ['Nakaratı girer', 'Müziği vurur', 'Eskisi çıkar'], is: ['Yenisi söylüyor, müzik eskisinin', 'Kendi müziği vurdu'], alt: 'Birazdan kendi müziği vuracak.' }, soz: { ad: ['Sözü girer', 'Müziği vurur', 'Eskisi çıkar'], is: ['Yenisi söylüyor, müzik eskisinin', 'Kendi müziği vurdu'], alt: 'Birazdan kendi müziği vuracak.' },
   beat: { ad: ['Davulu girer', 'Müzik değişir', 'Eskisinin sözü biter'], is: ['Yenisinin davulu giriyor', 'Eskisi söylüyor, müzik yenisinin'], alt: 'Birazdan müzik yenisine dönecek.' }, patla: { ad: ['Davul susar', 'Yenisi patlar', 'Oturur'], is: ['Müzik susuyor', 'Patladı!'], alt: 'Hazır ol, patlıyor.' },
-  solo: { ad: ['Önce sözü gelir, sonra müziği'], is: ['', 'Yenisi tek başına söylüyor'], alt: 'Birazdan müziği vuracak.' } }; ASAMA.soz8 = ASAMA.soz; ASAMA.patlas = ASAMA.patla;
+  solo: { ad: ['Önce sözü gelir, sonra müziği'], is: ['', 'Yenisi tek başına söylüyor'], alt: 'Birazdan müziği vuracak.' } }; ASAMA.soz8 = ASAMA.soz; ASAMA.patlas = ASAMA.patla; ASAMA.rulo = { ad: ['Son vuruş sıkışır', 'Yenisi patlar', 'Oturur'], is: ['Son vuruş sıkışıyor', 'Patladı!'], alt: 'Hazır ol, patlıyor.' };
 /* Kolay masanın yardımcısı: tek düğme. Basılmadan önce geçişin güzel yerlerini, basınca kaç saniye sonra geçeceğini ve nedenini söyler. */
 function kocKolay(A, t, kal) {
   const S = M.sur, o = M.oto, V = M.vur, birS = d => EK[d.no][0][0];
   if (V && V.oto) { const { a, n } = V, g = t < V.tG; return { sn: g ? kal(V.tG) : V.tV == null ? null : kal(V.tV), is: g ? 'Geçiyoruz' : 'Müzik vuruyor', alt: g ? 'Müzik susacak, yeni şarkı önce sözüyle girecek.' : 'Önce söz girdi, şimdi hepsi birden.', dug: V.as < 2 ? 'Vazgeç' : null, yap: vazgec, sakin: 1, yer: [[n, V.g, 'Vur']] }; }
   if (M.don) return { is: `${oteki(M.don.n).t.name} geri geliyor`, alt: 'Geçiş iptal oldu.' };
   if (o && o.t1) {
-    const { a, n } = o, i = t < o.t0 ? 1 : t < o.tm ? 2 : 3, H = ASAMA[o.k], ad_ = H ? H.ad : o.yanki ? ['Eskisi söner, yenisi başlar'] : ['Yeni şarkı girer', 'Öne geçer', 'Eskisi çıkar'], z = [kal(o.t0), kal(o.tm), kal(o.t1)];
+    const { a, n } = o, i = t < o.t0 ? 1 : t < o.tm ? 2 : 3, H = ASAMA[o.rl ? 'rulo' : o.k], ad_ = H ? H.ad : o.yanki ? ['Eskisi söner, yenisi başlar'] : ['Yeni şarkı girer', 'Öne geçer', 'Eskisi çıkar'], z = [kal(o.t0), kal(o.tm), kal(o.t1)];
     return { sn: i === 1 ? z[0] : o.yanki ? null : z[2], is: i === 1 ? 'Geçiyoruz' : H && (!o.yanki || o.V && t < o.tv) ? H.is[i - 2] : i === 2 ? 'İkisi birlikte çalıyor' : o.yanki ? 'Yeni şarkıdasın' : 'Yeni şarkıya geçiyor', alt: i === 1 ? o.neden || NEDEN[o.ne] || '' : o.el ? 'Kol sende. Bırakırsan ben tamamlarım.' : H && (i === 2 || o.V && o.yanki && t < o.tv) ? H.alt : i === 2 ? 'Birazdan yeni şarkı öne geçecek.' : `${a.t.name} çıkıyor.`, dug: i === 1 ? 'Vazgeç' : o.yanki ? null : 'Geri dön', yap: vazgec, sakin: 1, adim: [{ m: '', gizli: 1 }, ...ad_.map((m, j) => ({ m, sn: z[j], ok: i > j + 1, on: i === j + 1 }))], yer: o.b == null ? [] : [[a, o.b, 'Geçiş', o.len || 4]] };
   }
   if (A.length !== 1) return null; const a = A[0], n = oteki(a), dolu = n.t && !S.cal.has(n.t.id); if (a.bek && t < a.t0) return null;
@@ -772,6 +777,9 @@ async function cevir(t, f, bpm, semi, prog) {
   const o = await renJob({ type: 'render', L, R, an: t.an, plan: { style: 'orijinal', f, blocks: [{ k: 'plain', bars: v.n, s: 0, at: 0 }], bars: v.n, T, dur: T[v.n * 4], bpm, bpm0: bpm, endBpm: bpm, semi, seed: 1 } }, prog);
   const b = new AudioBuffer({ length: o.L.length, numberOfChannels: 2, sampleRate: SR }); b.copyToChannel(o.L, 0); b.copyToChannel(o.R, 1); return { b, v, lo: o.lo, hi: o.hi, pps: o.pps, yol: o.yol };
 }
+/* Eskiden ölçülmüş şarkıda nakaratın yeri bilinmiyorsa masaya ilk konduğunda bulunur ve saklanır. Uzun sürerse şarkı beklemez, bir dahaki sefere hazır olur. */
+const nkIs = new Map();
+function nakaratBul(t) { if (t.an.nk) return; let p = nkIs.get(t.id); if (!p) { p = pcm(t).then(([L, R]) => api.nkJob({ type: 'yapi', L, R, an: t.an })).then(k => { t.an.nk = k; api.saveTrack(t); }, () => {}).then(() => nkIs.delete(t.id)); nkIs.set(t.id, p); } return Promise.race([p, new Promise(ok => setTimeout(ok, small ? 2500 : 1500))]); }
 /* Şarkının olduğu gibi hali: dosya açılır açılmaz çalınır. Vuruşu düzgün olan (makine tempolu) şarkılarda ızgarayla birebir oturur. */
 async function hamSes(t, f) {
   if (!t.an.steady) return null; const v = view(t.an, f), [L, R] = await pcm(t), bpm = t.an.bpm * f, i0 = Math.round(v.bs[v.dn] * SR), n = Math.round(v.n * 4 * 60 / bpm * SR), g0 = 0.27 / Math.max(0.02, t.an.top), b = new AudioBuffer({ length: n, numberOfChannels: 2, sampleRate: SR });
@@ -781,7 +789,8 @@ async function hamSes(t, f) {
 }
 /* Hemen çalınan ham sesi, temposu ve tonu ayarlanmış haliyle aynı vuruşta değiştirir. */
 async function olgunlas(d) {
-  const tk = d.tk; let r, h; do { h = hedef(d); r = await cevir(d.t, d.f, h, d.semi); if (tk !== d.tk) return; } while (Math.abs(hedef(d) - h) > 0.01); while (d.slip || d.cz) { await new Promise(ok => setTimeout(ok, 120)); if (tk !== d.tk) return; } if (Math.abs(hedef(d) - h) > 0.01) return olgunlas(d);
+  const tk = d.tk; let r, h; do { while (otur != null && otur !== tk) { await new Promise(ok => setTimeout(ok, 120)); if (tk !== d.tk) return; } h = hedef(d); // çalan şarkı kendi hızına otururken ara hızlar için boşuna hesap yapılmaz
+    r = await cevir(d.t, d.f, h, d.semi); if (tk !== d.tk) return; } while (Math.abs(hedef(d) - h) > 0.01); while (d.slip || d.cz) { await new Promise(ok => setTimeout(ok, 120)); if (tk !== d.tk) return; } if (Math.abs(hedef(d) - h) > 0.01) return olgunlas(d);
   const t = now() + 0.03, p = d.on ? yer(d, t) : 0; d.b = r.b; d.yol = r.yol; d.lo = r.lo; d.hi = r.hi; d.pps = r.pps; d.bpm = h; d.ozet = null; if (d.loop) d.loop = dongu(d, d.loop.a, d.loop.l); if (d.on) { if (t < d.t0) kes(d, d.t0, d.pos0); else kes(d, t, p); } d.kirli = true; plakCiz(d); d.u.pb = d.b;
 }
 /* Çalmayan deck'i boşaltır. */
@@ -793,10 +802,11 @@ async function yukle(no, id, kb) {
   if (o.t) { if (!o.sync) o.oz *= M.bpm / M.taban; M.taban = M.bpm; const R = enYakin(t); if (R[1] < hizSinir() || M.sur.on && o.on && o.sync && Math.abs(Math.log2(o.oz / (t.an.bpm * R[0]))) < BULUS) { f = R[0]; bpm = M.bpm; } else sync = false; } else M.bpm = M.taban = bpm;
   Object.assign(d, { ist: 0, kb: kb && !M.istek.includes(id) ? 1 : 0, cikS: null, cikEl: false, nd: '', yl: null, t, b: null, f, sync, bpm, oz: oz * f, kay: f === 2 && t.an.down >= 2 ? 4 : 0, semi, key: mod(t.an.key + semi, 12), mode: t.an.mode, loop: null, slip: null, im: null, isr: [], yuk: 0.01, pk: [1, 1, 1, 1], pb: null, pd: null, mas: null, yol: null, v: null, cikB: null, ozet: null, pos0: 0, n: 0, giris: null, hzG: null, vy: null, vg: null, pist: false, iste: false }); uygula(d); M.sec = no; M.istek = M.istek.filter(x => x !== id); boya(); listele();
   try {
-    const ham = await hamSes(t, f); if (tk !== d.tk) return; const r = ham || await cevir(t, f, bpm, semi, p => { if (tk === d.tk) { d.yuk = Math.max(0.01, p); const i = d.u.yuk; if (i) i.style.width = p * 100 + '%'; } }); if (tk !== d.tk) return;
+    await nakaratBul(t); if (tk !== d.tk) return; const ham = await hamSes(t, f); if (tk !== d.tk) return; const r = ham || await cevir(t, f, bpm, semi, p => { if (tk === d.tk) { d.yuk = Math.max(0.01, p); const i = d.u.yuk; if (i) i.style.width = p * 100 + '%'; } }); if (tk !== d.tk) return;
     Object.assign(d, { yol: ham ? null : r.yol, v: r.v, b: r.b, lo: r.lo, hi: r.hi, pps: r.pps, bpm: ham ? r.bpm : bpm, n: r.v.n * 4, cum: r.v.off * 4, yuk: 0, bas: r.v.first * 4, pos0: r.v.first * 4 }); isaretKur(d, r.v); d.kz = seviye(d); uygula(d); parcaUygula(d);
     const son = () => { if (tk !== d.tk) return; if (small) api.unut(t.id); if (d.pist && !d.pb || !small && parcaGerek()) parcala(d); }; d.olgun = ham ? olgunlas(d).then(son, () => {}) : Promise.resolve(son());
-  } catch (e) { if (tk !== d.tk) return; Object.assign(d, { t: null, yuk: 0, iste: false }); toast(e && e.message === 'eksik' ? t.uzak ? 'Bu şarkı internetten gelmedi. Bağlantını kontrol et.' : 'Bu şarkının dosyası bu cihazda yok.' : 'Şarkı hazırlanamadı, tekrar dene.'); }
+  } catch (e) { if (tk !== d.tk) return; Object.assign(d, { t: null, b: null, v: null, pb: null, pd: null, yol: null, n: 0, yuk: 0, iste: false }); // yarım yüklenen şarkı masada iz bırakmaz
+    toast(e && e.message === 'eksik' ? t.uzak ? 'Bu şarkı internetten gelmedi. Bağlantını kontrol et.' : 'Bu şarkının dosyası bu cihazda yok.' : 'Şarkı hazırlanamadı, tekrar dene.'); }
   planla(); boya(); listele(); if (d.b && d.iste) { d.iste = false; if (!d.on) cal(d); }
 }
 /* Ekrandan, sürükleyerek ya da DJ aletinden şarkı koyma. Çalan deck'e bırakılan şarkı boş olana gider, ikisi de doluysa sıraya girer. */

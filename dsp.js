@@ -232,6 +232,35 @@ const STYLES = {
   slowed: { name: 'Slowed + reverb', hint: 'Yavaş, kalın ve yankılı', drums: null, semi: -3, speed: true },
   hizli: { name: 'Speed up', hint: 'Hızlı ve ince', drums: null, semi: 3, speed: true },
 };
+/* ---------- nakarat nerede? ----------
+   En gür yer her zaman nakarat değildir. Nakarat açılır (ses ve doluluk bir anda artar), birkaç kez aynen geri gelir ve tekrarı onun başında başlar.
+   Her ölçünün sesi (12 nota, 20 bant) öbür ölçülerle karşılaştırılır. Ölçünün kendisi ve aynısının geldiği iki ölçü birlikte puanlanır. Ağırlıklar sözleri zamanlanmış 34 gerçek şarkıda ve remikslerde ayarlandı.
+   Nakaratın başladığı saniyeleri verir, en eminden başlayarak. Tekrarı olmayan ya da çok kısa şarkıda boş döner. */
+const YAPI = [0.03, 0.34, 1.61, 0.2, 0.43, -0.62, 0.63, 0.3, 1.94, 1.27], YAPI_ES = [1.61, 0.72, -0.04, 0.06, -0.63, -0.24, 1.14, -0.13, 1.15, 1.51], ESBEN = 1.65;
+function yapi(L, R, an) {
+  const N0 = L.length, m = new Float32Array(N0); for (let i = 0; i < N0; i++) m[i] = (L[i] + R[i]) * 0.5; const x = halve(halve(m)), sr = SR / 4, N = 2048, fft = makeFFT(N), w = new Float64Array(N), re = new Float64Array(N), im = new Float64Array(N), B = 20, ed = [], pc = new Int8Array(N / 2).fill(-1); for (let i = 0; i < N; i++) w[i] = 0.5 - 0.5 * Math.cos(TAU * i / N);
+  for (let b = 0; b <= B; b++) ed.push(Math.round(60 * Math.pow(5200 / 60, b / B) / (sr / N))); for (let b = 1; b <= B; b++) if (ed[b] <= ed[b - 1]) ed[b] = ed[b - 1] + 1; for (let k = 1; k < N / 2; k++) { const h = k * sr / N; if (h >= 160 && h <= 2200) pc[k] = ((Math.round(12 * Math.log2(h / 440) + 69) % 12) + 12) % 12; }
+  const bs = an.beats, nb = bs.length, dn = an.down, n = Math.max(1, Math.floor((nb - 1 - dn) / 4)), C = [], G = []; if (n < 16) return [];
+  for (let b = 0; b < nb; b++) {
+    const t = bs[b], l = (bs[b + 1] || t + 60 / an.bpm) - t, c = new Float64Array(12), g = new Float64Array(B);
+    for (const q of [0.02, 0.35, 0.65]) { const o = Math.round((t + l * q) * sr); for (let i = 0; i < N; i++) { re[i] = (x[o + i] || 0) * w[i]; im[i] = 0; } fft(re, im); for (let k = 1; k < N / 2; k++) { const v = Math.hypot(re[k], im[k]); if (pc[k] >= 0) c[pc[k]] += v; re[k] = v; } for (let j = 0; j < B; j++) { let e = 0; for (let k = ed[j]; k < ed[j + 1]; k++) e += re[k] * re[k]; g[j] += Math.log(1e-4 + Math.sqrt(e / (ed[j + 1] - ed[j]))) / 3; } }
+    const u = Math.hypot(...c) + 1e-9; C.push(c.map(v => v / u)); G.push(g);
+  }
+  const orta = (X, k) => { let a = 0, b = 0; for (const r of X) a += r[k]; a /= nb; for (const r of X) b += (r[k] - a) ** 2; return [a, Math.sqrt(b / nb)]; }; for (let k = 0; k < 12; k++) { const [a] = orta(C, k); for (const r of C) r[k] -= a; } for (let k = 0; k < B; k++) { const [a, d] = orta(G, k); for (const r of G) r[k] = (r[k] - a) / (d + 0.15); }
+  const satir = (X, K) => Array.from({ length: n }, (_, b) => { const r = new Float64Array(4 * K); for (let i = 0; i < 4; i++) r.set(X[dn + 4 * b + i], i * K); const u = Math.hypot(...r) + 1e-9; return r.map(v => v / u); }), A = satir(C, 12), Z = satir(G, B), S = Array.from({ length: n }, () => new Float64Array(n)), ic = (p, q) => { let t = 0; for (let i = 0; i < p.length; i++) t += p[i] * q[i]; return t; };
+  for (let i = 0; i < n; i++) for (let j = i; j < n; j++) S[i][j] = S[j][i] = 0.5 * ic(A[i], A[j]) + 0.5 * ic(Z[i], Z[j]); const Gb = Array.from({ length: n }, (_, b) => Array.from({ length: B }, (_, k) => (G[dn + 4 * b][k] + G[dn + 4 * b + 1][k] + G[dn + 4 * b + 2][k] + G[dn + 4 * b + 3][k]) / 4));
+  const E = Array.from({ length: n }, (_, b) => { let t = 0; for (let i = 0; i < 4; i++) t += an.e[dn + 4 * b + i] || 0; return t / 4; }), sir = [...E].sort((p, q) => p - q), e9 = sir[Math.min(n - 1, Math.round(0.9 * (n - 1)))] + 1e-6, or = (a, b) => { a = Math.max(0, a); b = Math.min(n, b); if (b <= a) return 0; let t = 0; for (let i = a; i < b; i++) t += E[i]; return t / (b - a); };
+  const iz = [0, 1, 2, 3].map(o => { let t = 0, c = 0; for (let b = o; b < n; b += 4) if (b > 1) { const j = Math.abs(or(b, b + 2) - or(b - 2, b)) + 0.5 * Math.abs(or(b, b + 4) - or(b - 4, b)); t += j * j; c++; } return c ? t / c : 0; }), izm = Math.max(...iz) + 1e-9; // bölümler dört ölçüde bir değişir: şarkı en çok hangi sırada değişiyor
+  const F = [], P = [], son = n - 8; for (let b = 0; b < n; b++) {
+    if (b < 4 || b > son) { F.push(null); P.push(null); continue; } const H = []; for (let c = 0; c <= son; c++) if (Math.abs(c - b) >= 8) { let f = 0, g = 0, k = 0; for (let i = 0; i < 8; i++) f += S[b + i][c + i] / 8; for (let i = 1; i < 5; i++) if (b >= i && c >= i) { g += S[b - i][c - i]; k++; } H.push([f, k > 1 ? f - g / k : 0, c]); } H.sort((p, q) => q[0] - p[0]);
+    const y = (i, k) => H[i] ? H[i][k] : 0; let nov = 0, az = 9; for (let k = 0; k < B; k++) { let p = 0, q = 0; for (let i = 1; i < 5; i++) { p += Gb[b - i][k] / 4; q += Gb[b + i - 1][k] / 4; } nov += Math.abs(p - q) / B; } for (let i = 0; i < 8; i++) az = Math.min(az, E[b + i]);
+    F.push([y(0, 0), (y(0, 0) + y(1, 0)) / 2, or(b, b + 8) / e9, (or(b, b + 2) - or(b - 2, b)) / e9, nov, az / e9, (y(0, 1) + y(1, 1)) / 2, Math.max(0, or(b, b + 8) - or(b, b + 4)) / e9, iz[b % 4] / izm * 2 - 1, Math.min(0, E[b] - or(b, b + 16)) / e9]); const e = []; for (const h of H) { if (h[2] >= 4 && e.every(z => Math.abs(z[1] - h[2]) >= 8)) e.push([h[0], h[2]]); if (e.length === 2) break; } P.push(e);
+  }
+  const ok = F.filter(Boolean); if (ok.length < 8) return []; const z = YAPI.map((_, k) => { let a = 0, b = 0; if (k === 8) return [0, 1]; for (const r of ok) a += r[k] / ok.length; for (const r of ok) b += (r[k] - a) ** 2 / ok.length; return [a, Math.sqrt(b) + 1e-6]; });
+  const kirp = v => clamp(v, -3, 3), Y = F.map(r => r && r.map((v, k) => kirp((v - z[k][0]) / z[k][1]))), T = Y.map((r, b) => { if (!r) return -99; const e = P[b].filter(h => Y[h[1]]); let t = 0; for (let k = 0; k < 10; k++) t += YAPI[k] * r[k] + (e.length ? YAPI_ES[k] * e.reduce((a, h) => a + Y[h[1]][k], 0) / e.length : 0); return t + (e.length ? ESBEN * P[b][0][0] : 0); });
+  let p = 0; for (let b = 1; b < n; b++) if (T[b] > T[p]) p = b; if (T[p] < -90) return []; const K = [p, ...P[p].map(h => h[1]).sort((a, b) => T[b] - T[a])], e = Math.min(...K.filter(b => T[b] > T[p] - 1.2)); // puanı yakın olanların en erkeni öne: yeni şarkı son nakaratından başlamasın
+  return [e, ...K.filter(b => b !== e)].map(b => +bs[dn + 4 * b].toFixed(3));
+}
 /* Şarkının ızgarasını istenen vuruş katıyla (½, 1, 2) ölçülere çevirir. */
 function view(an, f = 1) {
   let bs = an.beats, e = an.e, lw = an.low12, dn = an.down;
@@ -245,9 +274,11 @@ function view(an, f = 1) {
   let first = 0; while (first < n - 1 && E[first] < 0.12) first++;
   const win = Math.min(16, n); let peak = 0, pv = -9; const cand = [];
   for (let b = off; b + win <= n; b += 4) { const w = mean(b, b + win), s = w + 0.6 * clamp(mean(b, b + 2) - mean(b - 4, b), -0.3, 0.22) - 1.6 * Math.max(0, w - mean(b, b + 4)) + (b < 8 && n > 40 ? -0.25 : 0) - 0.12 * b / n; cand.push([b, w - 1.6 * Math.max(0, w - mean(b, b + 4)) + 0.2 * clamp(mean(b, b + 2) - mean(b - 4, b), -0.3, 0.22)]); if (s > pv) { pv = s; peak = b; } }
-  let peak2 = peak, p2 = -9; for (const [b, s] of cand) if (Math.abs(b - peak) >= 16 && s > p2) { p2 = s; peak2 = b; } if (p2 < mean(peak, peak + win) - 0.2) peak2 = peak; off = peak % step; // nakaratın girdiği yer cümle ızgarasını belirler
+  let peak2 = peak, p2 = -9; for (const [b, s] of cand) if (Math.abs(b - peak) >= 16 && s > p2) { p2 = s; peak2 = b; } if (p2 < mean(peak, peak + win) - 0.2) peak2 = peak; const gp = [peak, peak2], dG = mean(peak, peak + 8); // en gür yer: ses düzeyi buna göre ayarlanır
+  if (an.nk && an.nk.length) { const ol = t => { let i = 0; while (i < bs.length - 1 && bs[i + 1] <= t + 0.06) i++; return clamp(Math.round((i - dn) / 4), 0, n - 1); }, K = an.nk.map(ol).filter(b => b + 4 <= n); if (K.length) { peak = K[0]; peak2 = K.find(b => Math.abs(b - peak) >= 8) ?? peak; } } // nakaratın gerçek yeri ölçüldüyse o geçerli
+  off = peak % step; // nakaratın girdiği yer cümle ızgarasını belirler
   let brk = peak, bl = 9; for (let b = off; b + 8 <= n; b += step) if (b >= first + 4 && b + 8 <= n - 2) { const m = mean(b, b + 8); if (m > 0.03 && m < bl) { bl = m; brk = b; } }
-  return { bs, dn, n, E, mean, off, step, first, peak, peak2, brk, e, lw };
+  return { bs, dn, n, E, mean, off, step, first, peak, peak2, gp, dG, brk, e, lw };
 }
 function fold(bpm, lo, hi) {
   let best = null; for (const f of [1, 0.5, 2]) { const b = bpm * f, t = clamp(b, lo, hi), c = Math.abs(Math.log2(t / b)) + (f === 1 ? 0 : 0.04); if (!best || c < best.c) best = { c, f, b, t }; }
@@ -345,8 +376,19 @@ function parcaKare(kareler, T, s, kare) { // her kare için 1024 maske
   const o = new Uint8Array(kare * 1024); kareler.forEach((u, i) => { for (let f = 0; f < 1024; f++) { let v = 0; const b = (s * 1024 + f) * T; for (let t = 0; t < T; t++) { v = (v + u[b + t]) & 15; const k = i * T + t; if (k < kare) o[k * 1024 + f] = v; } } }); return o;
 }
 function parca(L, R, m, s, yol, tek) {
-  if (!pf_) { const cw = new Float64Array(PN / 2), sw = new Float64Array(PN / 2), tr = new Uint16Array(PN); for (let i = 0; i < PN / 2; i++) { cw[i] = Math.cos(TAU * i / PN); sw[i] = -Math.sin(TAU * i / PN); } for (let i = 0; i < PN; i++) { let r = 0; for (let b = 0; b < 12; b++) r |= (i >> b & 1) << (11 - b); tr[i] = r; } pf_ = { cw, sw, tr, w: Float64Array.from({ length: PN }, (_, i) => 0.5 - 0.5 * Math.cos(TAU * i / PN)), a: new Float64Array(PN), b: new Float64Array(PN), c: new Float64Array(PN), d: new Float64Array(PN) }; }
-  const { cw, sw, tr, w, a, b, c, d } = pf_, fft = (re, im) => { for (let s = 2; s <= PN; s <<= 1) { const h = s >> 1, k = PN / s; for (let i = 0; i < PN; i += s) for (let j = 0, t = 0; j < h; j++, t += k) { const p = i + j, q = p + h, x = re[q] * cw[t] - im[q] * sw[t], y = re[q] * sw[t] + im[q] * cw[t]; re[q] = re[p] - x; im[q] = im[p] - y; re[p] += x; im[p] += y; } } };
+  if (!pf_) {
+    const tr = new Uint16Array(PN); for (let i = 0; i < PN; i++) { let r = 0; for (let b = 0; b < 12; b++) r |= (i >> b & 1) << (11 - b); tr[i] = r; }
+    const ks = []; for (let h = 4; h < PN; h *= 4) { const q = new Float64Array(6 * h); for (let j = 0; j < h; j++) for (let m = 1; m < 4; m++) { const a = -TAU * m * j / (4 * h); q[6 * j + 2 * m - 2] = Math.cos(a); q[6 * j + 2 * m - 1] = Math.sin(a); } ks.push(q); }
+    pf_ = { tr, ks, w: Float64Array.from({ length: PN }, (_, i) => 0.5 - 0.5 * Math.cos(TAU * i / PN)), a: new Float64Array(PN), b: new Float64Array(PN), c: new Float64Array(PN), d: new Float64Array(PN) };
+  }
+  /* Dörderli adımlarla giden dönüşüm: ikişerli olandan belirgin hızlıdır, sonuç aynıdır. */
+  const { tr, ks, w, a, b, c, d } = pf_, fft = (re, im) => {
+    for (let i = 0; i < PN; i += 4) { const a = re[i], b = im[i], c = re[i + 1], d = im[i + 1], e = re[i + 2], f = im[i + 2], g = re[i + 3], k = im[i + 3], p = a + c, q = b + d, r = a - c, t = b - d, u = e + g, v = f + k, x = e - g, y = f - k; re[i] = p + u; im[i] = q + v; re[i + 2] = p - u; im[i + 2] = q - v; re[i + 1] = r + y; im[i + 1] = t - x; re[i + 3] = r - y; im[i + 3] = t + x; }
+    for (let z = 0, h = 4; h < PN; h *= 4, z++) { const W = ks[z], h2 = 2 * h, h3 = 3 * h; for (let i = 0; i < PN; i += 4 * h) for (let j = 0, o = 0; j < h; j++, o += 6) {
+      const i0 = i + j, i1 = i0 + h, i2 = i0 + h2, i3 = i0 + h3, x2 = re[i2], y2 = im[i2], x1 = re[i1], y1 = im[i1], x3 = re[i3], y3 = im[i3], er = x2 * W[o] - y2 * W[o + 1], ei = x2 * W[o + 1] + y2 * W[o], cr = x1 * W[o + 2] - y1 * W[o + 3], ci = x1 * W[o + 3] + y1 * W[o + 2], gr = x3 * W[o + 4] - y3 * W[o + 5], gi = x3 * W[o + 5] + y3 * W[o + 4];
+      const ar = re[i0], ai = im[i0], p = ar + cr, q = ai + ci, r = ar - cr, t = ai - ci, u = er + gr, v = ei + gi, x = er - gr, y = ei - gi; re[i0] = p + u; im[i0] = q + v; re[i2] = p - u; im[i2] = q - v; re[i1] = r + y; im[i1] = t - x; re[i3] = r - y; im[i3] = t + x;
+    } }
+  };
   const n = L.length, kare = Math.floor((n + 5120) / 1024) + 1, M = parcaKare(m.p, m.T, s, kare), x = [new Float32Array(n), new Float32Array(n)];
   for (let t = 0; t < kare; t++) {
     const o = t * 1024 - PN, k = t * 1024; let top = 0, u = 0; for (let f = 0; f < 1024; f++) { const v = M[k + f]; top += v; if (f > 743) u += v; } if (!top) continue; u /= 280 * 15;
@@ -454,6 +496,6 @@ function render(L, R, an, p, progress = () => {}) {
   progress(1); return { L: oL, R: oR, lo, hi, pps, yol: iz && { iz: iz.map(r => ({ ...r, pos: Int32Array.from(r.pos) })), midN: Math.round(T[T.length - 1] * Math.pow(2, p.semi / 12) * SR) + 8, outN: n, semi: p.semi, g0, sm } };
 }
 
-root.DSP = { SR, S, KIT, kit, STYLES, NAMES, rng, clamp, lerp, svf, buf, noise, gainTo, fadeEnd, mtof, add, bassNote, reverb, limit, analyze, view, plan, target, fold, render, tAt, beatAt, warp, parca, keyName, camelot, keyCost };
+root.DSP = { SR, S, KIT, kit, STYLES, NAMES, rng, clamp, lerp, svf, buf, noise, gainTo, fadeEnd, mtof, add, bassNote, reverb, limit, analyze, yapi, view, plan, target, fold, render, tAt, beatAt, warp, parca, keyName, camelot, keyCost };
 })(typeof globalThis !== 'undefined' ? globalThis : self);
 if (typeof module !== 'undefined') module.exports = globalThis.DSP;

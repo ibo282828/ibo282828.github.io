@@ -4,7 +4,8 @@ const chunks16 = f => { const o = new Int16Array(f.length); for (let i = 0; i < 
 onmessage = ({ data: m }) => {
   const prog = p => postMessage({ id: m.id, progress: p });
   try {
-    if (m.type === 'analyze') { const an = DSP.analyze(m.L, m.R, prog); postMessage({ id: m.id, ok: an }); }
+    if (m.type === 'analyze') { const an = DSP.analyze(m.L, m.R, prog); an.nk = DSP.yapi(m.L, m.R, an); postMessage({ id: m.id, ok: an }); }
+    else if (m.type === 'yapi') postMessage({ id: m.id, ok: DSP.yapi(m.L, m.R, m.an) });
     else if (m.type === 'render') { const o = DSP.render(m.L, m.R, m.an, m.plan, prog); postMessage({ id: m.id, ok: o }, [o.L.buffer, o.R.buffer, o.lo.buffer, o.hi.buffer]); }
     else if (m.type === 'birles') { const o = BIRLES.kur(m, prog); postMessage({ id: m.id, ok: o }, [o.mL.buffer, o.mR.buffer, o.sL.buffer, o.sR.buffer]); }
     else if (m.type === 'karistir') { const o = BIRLES.karistir(m); postMessage({ id: m.id, ok: o }, [o.L.buffer, o.R.buffer]); }
