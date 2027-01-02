@@ -14,7 +14,8 @@ const st = { dj: '', tracks: {}, items: [], len: 'kisa', keyMatch: true, at: 0, 
 let TL = [], hist = [], openRow = null, exporting = null, M = { acik: false, susHepsi() {}, listele() {} }, BR = { acik: false, sus() {}, boya() {} };
 
 /* Dosyalar yandan gelir; tek dosyalık sürümde sayfanın içine gömülüdür (KABIN_FILES). */
-const grabFile = p => { const f = window.KABIN_FILES && window.KABIN_FILES[p]; if (f === undefined) return fetch(p); if (!/\.mp3$/.test(p)) return Promise.resolve(new Response(f)); const b = atob(f), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return Promise.resolve(new Response(u)); };
+const grabFile = p => { const f = window.KABIN_FILES && window.KABIN_FILES[p]; if (f === undefined) return /\.js$/.test(p) ? fetch(p, { cache: 'no-cache' }).catch(() => fetch(p)) : fetch(p); // arka plandaki hesap hep sayfayla aynı sürüm olsun
+  if (!/\.mp3$/.test(p)) return Promise.resolve(new Response(f)); const b = atob(f), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return Promise.resolve(new Response(u)); };
 /* ---------- işçiler ---------- */
 const workerSrc = Promise.all(['dsp.js', 'birles.js', 'lame.js', 'worker.js'].map(f => grabFile(f).then(r => { if (!r.ok) throw Error(f); return r.text(); }))).then(t => URL.createObjectURL(new Blob([t.join('\n;\n')], { type: 'text/javascript' })));
 workerSrc.catch(() => {});
