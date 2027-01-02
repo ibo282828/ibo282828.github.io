@@ -339,7 +339,7 @@ function cikisYeri(d, len = 32) {
 /* Geçiş planı. Kabin geçirirken iki şarkıyı vuruş vuruş okur (gecis.js), nerede ve nasıl geçileceğine birlikte karar verir.
    İki deckten biri değişince ya da şarkının parçaları hazır olunca o ikiliye göre yeniden kurulur. */
 const PLAN = { uzun: ['Yavaş geçiş', 'Yavaşça karışacaklar'], kisa: ['Hızlı geçiş', 'Çabucak geçecek'], soz: ['Önce söz', 'Önce yeni şarkının sözü gelecek'], yanki: ['Yankıyla geçiş', 'Eskisi yankıyla sönecek'] };
-const GK = GECIS_KUR({ clamp, mod, vuruslar: d => vuruslar(d), keyCost }), BIC = { kabin: ['yavas', 'orta', 'soz', 'soz8', 'yanki', 'kisa'], uzun: ['yavas', 'orta'], kisa: ['kisa'] };
+const GK = GECIS_KUR({ clamp, mod, vuruslar: d => vuruslar(d), keyCost }), BIC = { kabin: ['sizma', 'derin', 'yavas', 'orta', 'soz', 'soz8', 'yanki', 'kisa'], uzun: ['sizma', 'derin', 'yavas', 'orta'], kisa: ['kisa'] };
 const esit = (a, n) => a.sync && n.sync && (M.sur.on ? uzaklik(n) < 0.165 && uzaklik(a) < 0.165 : uzaklik(n) < 0.09), karisir = (a, n) => esit(a, n) && (cizikOk || a.pb && n.pb) && !!BIC[M.tarz];
 /* Yeni şarkıya nereden girilsin: ilk dolu yerine yakın, istenen çalma biçimine göre. */
 const girisPay = n => { const v = n.v, b = M.sur.on ? M.sur.boy : 'kulup', h = b === 'tam' ? v.first * 4 + 32 : b === 'nakarat' ? v.peak * 4 : girisYeri(n, 32) + 16, k = b === 'tam' ? 0.5 : b === 'nakarat' ? 0.25 : 0.1; return g => Math.min(1.5, k * Math.abs(g - h) / 32); };
@@ -350,9 +350,9 @@ function pencere(a) {
   if (boy === 'kulup') { const h = uz ? Math.min(a.n - 24, s0 + 200 * B) : Math.max(nakaratSon(a), s0 + 72 * B); az = Math.max(s0 + 56 * B, uz ? h - 110 * B : nakaratSon(a) - 16); cok = uz ? Math.min(son, h + 50 * B) : son; yerP = e => (e < h ? 0.45 : uz ? 0.35 : 0.22) * Math.abs(e - h) / B / 60; }
   else if (boy === 'tam') { az = a.n - 100 * B; cok = son; yerP = e => 0.9 * (a.n - 20 - e) / B / 60; }
   else { const [x, y, h] = boy === 'nakarat' ? [40, 110, 70] : [75, 175, 120]; az = s0 + x * B; cok = Math.min(son, s0 + y * B); yerP = e => 0.6 * Math.abs(sn(e) - h) / 60; }
-  az = Math.max(az, p + enAz); if (cok - az < 48) { az = Math.max(p + Math.min(enAz, 28), Math.min(az, son - 64)); cok = son; } return { az, cok, yerP };
+  az = Math.max(az, p + enAz); if (cok - az < 48) { az = Math.max(p + Math.min(enAz, 28), Math.min(az, son - 64)); cok = son; } return { az, ilk: Math.min(az, Math.max(p + enAz, s0 + 40 * B)), cok, yerP };
 }
-function kararla(a, n, x) { return GK[esit(a, n) && M.tarz !== 'yanki' ? 'karar' : 'ayri'](a, n, { girP: girisPay(n), bG: n.giris, bic: BIC[M.tarz] || BIC.kabin, son: M.sonB || [], ...x }); }
+function kararla(a, n, x) { return GK[esit(a, n) && M.tarz !== 'yanki' ? 'karar' : 'ayri'](a, n, { girP: girisPay(n), bG: n.giris, bic: (BIC[M.tarz] || BIC.kabin).filter(k => M.sur.on || k !== 'sizma'), son: M.sonB || [], ...x }); }
 function planKur(a, n) {
   const es = esit(a, n), kr_ = es && M.tarz !== 'yanki' ? karisir(a, n) : M.tarz !== 'soz', pr = kr_ && !(!M.sur.on && M.tarz === 'soz'), im = [a.tk, n.tk, M.tarz, M.sur.boy, M.sur.on, pr ? GK.prof(a).var && GK.prof(n).var : !!a.pb && !!n.pb, es, cizikOk, kr_, a.cikEl ? a.cikB : '', n.giris].join('/'), E_ = M.plan, gt = !M.sur.on && E_ && E_.kr && a.on && !a.loop && !M.oto && !M.vur && a.cikS == null && yer(a) > E_.kr.b + 1 && a.n - yer(a) > 60; if (E_ && E_.im === im && !gt) return E_; const ayni = E_ && E_.a === a.tk && E_.n === n.tk && E_.t0 === M.tarz && E_.boy === M.sur.boy && (E_.kr || !pr || a.loop);
   if (ayni && !gt && (M.vur || n.on || a.cikB != null && a.cikB - yer(a) < 40)) { E_.im = im; return E_; } // geçiş yaklaştıysa fikir değiştirilmez
@@ -489,8 +489,8 @@ function gecir(hdf) {
 }
 /* Geç'e basıldı ya da vakti geldi. Plan hazırsa o; değilse önündeki yarım dakikada sözün bittiği, cümlenin başladığı, iki şarkının en iyi oturduğu yeri bulur. */
 function gecKarar(a, n, hdf) {
-  if (esit(a, n) && M.tarz !== 'yanki' && !karisir(a, n)) return null; const P = planKur(a, n).kr, p = yer(a, now() + 0.05), B = bps(a); if (P && (hdf != null ? Math.abs(P.b - hdf) < 0.5 : P.b > p + 1.4 && P.b < p + 12 * B) && (n.giris == null || Math.abs(P.gb - n.giris) < 0.5)) return P;
-  if (hdf != null && hdf > p + 0.2) return kararla(a, n, { bB: hdf, az: hdf, cok: hdf }); const es = esit(a, n) && M.tarz !== 'yanki'; return kararla(a, n, { az: p + 1.4, cok: Math.min(a.n - 4, p + (es ? 26 : 15) * B), yerP: e => (es ? 0.022 : 0.045) * (e - p) / B });
+  if (esit(a, n) && M.tarz !== 'yanki' && !karisir(a, n)) return null; const P = planKur(a, n).kr, p = yer(a, now() + 0.05), B = bps(a); if (P && (hdf != null ? Math.abs(P.b - hdf) < 0.5 : P.L <= 32 && P.b > p + 1.4 && P.b < p + 12 * B) && (n.giris == null || Math.abs(P.gb - n.giris) < 0.5)) return P;
+  if (hdf != null && hdf > p + 0.2) return kararla(a, n, { bB: hdf, az: hdf, cok: hdf }); const es = esit(a, n) && M.tarz !== 'yanki'; return kararla(a, n, { bic: (BIC[M.tarz] || BIC.kabin).filter(k => k !== 'sizma'), az: p + 1.4, cok: Math.min(a.n - 4, p + (es ? 26 : 15) * B), yerP: e => (es ? 0.022 : 0.045) * (e - p) / B });
 }
 /* Kulağın duyduğuna yakın gürlük: b vuruşundan başlayan l vuruşluk yer. */
 function gur(d, b, l) { const spb = 60 / d.bpm * SR, i = Math.max(0, Math.round(b * spb)), n = Math.min(Math.round(l * spb), d.b.length - i); if (n < 4000) return 0; const q = new Float32Array(n); d.b.copyFromChannel(q, 0, i); let y = 0, e = 0; for (let j = 0; j < n; j += 2) { y += 0.042 * (q[j] - y); const h = q[j] - 0.75 * y; e += h * h; } return Math.sqrt(e / (n / 2)); }

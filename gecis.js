@@ -4,10 +4,12 @@
    Aynı eğriler hem kararı verirken denenir hem de geçişi çalarken kullanılır: beğendiği neyse duyulan odur. */
 self.GECIS_KUR = ({ clamp, mod, vuruslar, keyCost }) => {
 const yum = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x), ort = (x, a, l) => { let s = 0; for (let i = a; i < a + l; i++) s += x[i] || 0; return s / l; };
-/* Biçimler. L: yeni şarkı el değiştirmeden kaç vuruş önce girer, K: eskisi kaç vuruşta çıkar, V: yeni şarkının sözü kaç vuruş önden gelir. */
+/* Biçimler. L: yeni şarkı el değiştirmeden kaç vuruş önce girer, K: eskisi kaç vuruşta çıkar, V: yeni şarkının sözü kaç vuruş önden gelir.
+   Usta DJ'lerin karışımları en çok 32 ve 64 vuruş sürer, melodiler tutuyorsa daha da uzar: sizma ve derin bunun için. T: en çok hangi ton uzaklığında. */
 const BICIM = {
-  yavas: { sekil: 'davul', L: 32, K: 16, b: 0 }, orta: { sekil: 'davul', L: 16, K: 16, b: 0.1 }, soz: { sekil: 'soz', L: 20, K: 12, V: 16, b: 0.15 }, soz8: { sekil: 'soz', L: 12, K: 12, V: 8, b: 0.3 },
-  yanki: { sekil: 'yanki', L: 16, K: 8, b: 0.3 }, kisa: { sekil: 'davul', L: 8, K: 8, b: 0.5 },
+  sizma: { sekil: 'davul', L: 64, K: 32, b: -0.2, T: 2 }, derin: { sekil: 'davul', L: 32, K: 32, b: -0.12, T: 2 },
+  yavas: { sekil: 'davul', L: 32, K: 16, b: 0 }, orta: { sekil: 'davul', L: 16, K: 16, b: 0.1 }, soz: { sekil: 'soz', L: 20, K: 12, V: 16, b: 0.42 }, soz8: { sekil: 'soz', L: 12, K: 12, V: 8, b: 0.55 },
+  yanki: { sekil: 'yanki', L: 16, K: 8, b: 0.42 }, kisa: { sekil: 'davul', L: 8, K: 8, b: 0.9 },
 };
 
 /* ---------- şarkının vuruş vuruş hali ---------- */
@@ -33,9 +35,9 @@ function egri(o, u) {
     N[0] = Math.max(u < -V - 0.6 ? 0 : yum((u + V + 0.6) / 0.6), u < uS ? 0 : N[0]); A[3] = kc < 2 ? u < 0 ? 1 - 0.5 * yum((u + V + 8) / 8) : 0.5 * cik : (1 - (kc > 2 ? 1 : 0.8) * yum((u + V + 8) / 8)) * (u < 0 ? 1 : cik);
     if (kc > 2) A[2] *= 1 - 0.8 * yum((u + V + 4) / 4); N[1] = u < 0 ? 0.6 * yum((u + 8) / 8) : 0.6 + 0.4 * yum(u / 2); N[3] = u < -4 ? 0 : 0.5 * yum((u + 4) / 4) + 0.5 * yum(u / 2); return { A, N };
   }
-  N[1] = u < 0 ? 0.92 * yum((u + L) / Math.min(16, L * 0.75)) : 0.92 + 0.08 * yum(u / 2);
+  N[1] = u < 0 ? 0.92 * yum((u + L) / (L > 40 ? L / 2 : Math.min(16, L * 0.75))) : 0.92 + 0.08 * yum(u / 2);
   if (sekil === 'yanki') { const c = 1 - yum((u + 0.25) / 0.5); A[0] = (u < uE ? 1 : A[0]) * c; A[1] = 1 - yum(u / 7); A[2] = (1 - 0.5 * yum((u + 4) / 4)) * c; A[3] = (1 - 0.55 * yum((u + 8) / 8)) * (1 - yum((u + 0.25) / 1.5)); N[3] = kc > 2 ? yum((u + 1) / 4) : yum((u + 3) / 6); return { A, N }; }
-  const mB = ince && kc < 2 ? -L : kc < 2 ? -Math.min(16, L) : kc === 2 ? -Math.min(8, L) : -2; N[3] = u < 0 && kc < 3 ? (kc < 2 ? 0.85 : 0.6) * yum((u - mB) / -mB) : kc < 3 ? (kc < 2 ? 0.85 : 0.6) + (kc < 2 ? 0.15 : 0.4) * yum(u / 4) : yum((u - mB) / 6);
+  const mB = ince && kc < 2 ? -Math.min(32, L) : kc < 2 ? -Math.min(L > 40 ? 32 : 16, L) : kc === 2 ? -Math.min(8, L) : -2; N[3] = u < 0 && kc < 3 ? (kc < 2 ? 0.85 : 0.6) * yum((u - mB) / -mB) : kc < 3 ? (kc < 2 ? 0.85 : 0.6) + (kc < 2 ? 0.15 : 0.4) * yum(u / 4) : yum((u - mB) / 6);
   A[3] = kc < 2 ? 1 - yum((u + 8) / (8 + K)) : kc === 2 ? 1 - yum((u + 12) / 14) : 1 - yum((u + 18) / 16); return { A, N };
 }
 /* Sözlerin kapısı: gidenin sözü cümlesi bitince kapanır, gelenin sözü cümlesinin başında açılır. İkisi üst üste binmez. */
@@ -49,7 +51,7 @@ function kapi(a, n, e, g, b) {
 const AG = [1.2, 1, 0.72, 1.15], ince = (o, u) => o.sekil === 'yanki' ? 20 * Math.pow(18, yum((u + 8) / 8.5)) : 20 * Math.pow(18, yum((u + (o.V || 0)) / (o.K + (o.V || 0)))); // ince: gidenin altı hangi frekansa kadar kısılır
 function guc(o, u, a, n, i, j, ka, kn) {
   let p = 0; if (u < o.K) { const c = egri(o, u).A, f = ince(o, u), alt = u < 0 ? 1 / (1 + Math.pow(f / 90, 2)) : 0.04, x = [1 / (1 + Math.pow(f / 700, 2)), 0.45 + 0.55 * alt, alt, 1 / (1 + Math.pow(f / 700, 2))]; [a.S, a.D, a.B, a.M].forEach((h, q) => { const z = ka * AG[q] * x[q] * c[q] * (h[i] || 0); p += z * z; }); }
-  if (u >= -o.L) { const c = u < o.K ? egri(o, u).N : [1, 1, 1, 1]; [n.S, n.D, n.B, n.M].forEach((h, q) => { const z = kn * AG[q] * (q === 1 && u < 0 ? 0.45 : 1) * c[q] * (h[j] || 0); p += z * z; }); } return p;
+  if (u >= -o.L) { const c = u < o.K ? egri(o, u).N : [1, 1, 1, 1]; [n.S, n.D, n.B, n.M].forEach((h, q) => { const z = kn * AG[q] * (q === 1 && u < 0 ? 0.3 : 1) * c[q] * (h[j] || 0); p += z * z; }); } return p;
 }
 /* Geçiş boyunca ses ne çukura düşsün ne patlasın: giden şarkının gürlüğünden gelenin gürlüğüne düz bir yol çizer, arada eksileni açar, fazlayı kısar. u. vuruşun çarpanını verir. */
 function denge(da, dn, o, e, g) {
@@ -71,21 +73,30 @@ function tart(a, n, e, g, b, kc) {
   }
   const y = R.map((_, k) => ort(R, Math.max(0, k - 2), 4)), dB = x => 20 * Math.log10(Math.max(0.02, x)); for (let k = 2; k < y.length - 4; k++) { const q = yum((k - 2) / (y.length - 6)), h = dB(once) * (1 - q) + dB(son) * q; dip += Math.max(0, h - dB(y[k]) - 2) / (L + K); if (k > 3) sic = Math.max(sic, Math.abs(dB(y[k + 2]) - dB(y[k - 2]))); }
   const ton = kc < 2 ? 0 : kc === 2 ? 0.04 : 0.09, m = { ust: 0.28 * ust, kes: 0.9 * kesA + 0.5 * kesN + (kp.kesik ? 0.25 : 0) + 0.05 * kp.gec, mel: ton * mel, dip: 0.45 * dip + 0.07 * Math.max(0, sic - 4) };
-  m.top = m.ust + m.kes + m.mel + m.dip; m.o = o; return m;
+  m.his = a.var && n.var ? his(a, n, o, e, g, ka, kn) : 0; m.sev = 0.06 * Math.max(0, Math.abs(dB(once) - dB(son)) - 1); m.top = m.ust + m.kes + m.mel + m.dip + m.his + m.sev; m.o = o; return m;
+}
+/* Kulak geçişi nereden yakalar: şarkıcı cümlenin ortasında susarsa, davul bir an kaybolursa, parçalardan biri ölçü başı olmayan yerde birden gelir ya da giderse, iki şarkının doluluğu çok başkaysa. */
+function his(a, n, o, e, g, ka, kn) {
+  const { L, K, uE, V } = o, U = L + K + 32, X = [0, 1, 2, 3].map(() => new Float64Array(U + 1)), HA = [a.S, a.D, a.B, a.M], HN = [n.S, n.D, n.B, n.M];
+  for (let k = 0; k < U; k++) { const u = k - L - 16, c = u < -L ? null : u >= K ? 0 : egri(o, u + 0.5); for (let q = 0; q < 4; q++) { const x = (c === 0 ? 0 : c ? c.A[q] : 1) * ka * (HA[q][e + u] || 0), y = (c === 0 ? 1 : c ? c.N[q] : 0) * kn * (HN[q][g + u] || 0); X[q][k + 1] = X[q][k] + Math.sqrt(x * x + y * y); } }
+  let t = 0, en = 0; for (let k = 8; k <= U - 8; k++) { let s = 0; for (let q = 0; q < 4; q++) s += Math.abs(X[q][k + 4] - 2 * X[q][k] + X[q][k - 4]) / 4; const r = mod(k - L - 16, 16), w = Math.max(0, s - 0.5) * (r % 8 === 0 || r % 8 === 1 || r % 8 === 7 ? 0.5 : 1); if (w > en) en = w; t += Math.max(0, s - 0.55); }
+  const dA = ort(a.D, e - L - 16, 16), dN = ort(n.D, g + 8, 16), dz = Math.min(ka * dA, kn * dN); let bos = 0; if (dz > 0.25) for (let k = 16; k < U - 8; k++) if (X[1][k + 1] - X[1][k] < 0.3 * dz) bos++;
+  const soz = Math.min(ort(a.s, e + uE - 8, 8), ort(a.s, e + uE + 1, 12)) * (o.sekil === 'yanki' ? 0.25 : 0.55), fark = Math.abs(ka * ort(a.D, e - 24, 16) - kn * ort(n.D, g + 8, 16)) + Math.abs(ka * ort(a.B, e - 24, 16) - kn * ort(n.B, g + 8, 16)) + 0.7 * Math.abs(ka * ort(a.M, e - 24, 16) - kn * ort(n.M, g + 8, 16)), geldi = Math.max(ort(n.s, g, 16), Math.min(1, ort(n.M, g, 16) / 0.35));
+  return 0.7 * en + 0.008 * t + 0.04 * Math.min(24, bos) + soz + 0.3 * fark + 0.12 * (1 - geldi);
 }
 const cumle = (x, c) => { const k = mod(Math.round(x - c), 32); return k ? k === 16 ? 0.12 : k % 8 ? 1.2 : 0.45 : 0; };
 
 /* ---------- karar ----------
-   az: karışımın başlayabileceği ilk vuruş, cok: el değiştirmenin son vuruşu. bB, bG: DJ'in seçtiği başlangıçlar. yerP, girP: o yerin setteki uygunluğu. bic: izin verilen biçimler. */
-function karar(da, dn, { az, cok, yerP = () => 0, girP = () => 0, bic, bB = null, bG = null, son = [] }) {
+   az: karışımın başlayabileceği ilk vuruş (ilk: çok uzun karışımın ilk yarısı fısıltı gibidir, buradan başlayabilir), cok: el değiştirmenin son vuruşu. bB, bG: DJ'in seçtiği başlangıçlar. yerP, girP: o yerin setteki uygunluğu. bic: izin verilen biçimler. */
+function karar(da, dn, { az, ilk = az, cok, yerP = () => 0, girP = () => 0, bic, bB = null, bG = null, son = [] }) {
   const a = prof(da), n = prof(dn), kc = keyCost(da, dn), E = [], G = []; let en = null;
   const yerC = e => { const i = Math.round(e); return cumle(e, da.cum) + yerP(e) - 0.3 * (a.yeni[i] || 0) + 1.2 * Math.max(0, 0.55 - ort(a.T, i - 12, 10)); }, girC = g => { const i = Math.round(g); return cumle(g, dn.cum) + girP(g) + 1.6 * Math.max(0, 0.62 - ort(n.T, i, 8)) + 1.2 * Math.max(0, 0.6 - ort(n.T, i + 8, 24)) + (n.var ? 0.3 * Math.max(0, 1 - ort(n.M, i, 16) / 0.3 - ort(n.S, i, 16) / 0.3) : 0) - 0.25 * (n.yeni[i] || 0); }; // girdiği yerde yalnız davul kalmasın
   if (bB == null) for (let e = da.cum + 4 * Math.ceil((az + 7.99 - da.cum) / 4); e <= cok + 0.01; e += 4) if (cok - az < 64 || cumle(e, da.cum) < 0.5) E.push([e, yerC(e)]);
   if (bG == null) for (let g = mod(dn.cum, 8) + 8; g <= Math.min(dn.n - 96, Math.max(dn.v.peak * 4 + 32, dn.v.first * 4 + 64)); g += 8) G.push([g, girC(g)]);
   E.sort((x, y) => x[1] - y[1]); G.sort((x, y) => x[1] - y[1]); // önce iki ucun en umutluları, sonra hepsi birbiriyle
   for (const k of bic) {
-    const b = BICIM[k], { L, K, V } = b; if (V && !(a.var && n.var)) continue; const tekrar = b.sekil !== 'davul' && son[0] === b.sekil ? 0.35 : 0;
-    const Ek = bB != null ? [[bB + L, 0]] : E.filter(x => x[0] - L >= az - 0.01).slice(0, 16), Gk = bG != null ? [[bG + L, 0]] : G.filter(x => x[0] >= L).slice(0, 14);
+    const b = BICIM[k], { L, K, V } = b; if ((V || b.T) && !(a.var && n.var) || b.T && kc > b.T) continue; const bas = L > 32 ? Math.max(ilk, az - L + 32) : az; const tekrar = b.sekil !== 'davul' && son[0] === b.sekil ? 0.35 : 0;
+    const Ek = bB != null ? [[bB + L, 0]] : E.filter(x => x[0] - L >= bas - 0.01).slice(0, 26), Gk = bG != null ? [[bG + L, 0]] : G.filter(x => x[0] >= L).slice(0, 24);
     for (const [e, ce] of Ek) { if (e + K > da.n - 0.5) continue; const ee = Math.round(e); for (const [g, cg] of Gk) {
       const ge = Math.round(g); let q = b.b + ce + cg + tekrar;
       if (V) { const sz = ort(n.s, ge - V, V), on = ort(n.s, ge - V - 3, 2), bos = ort(a.s, ee - V, V + 2); if (sz < 0.45 || on > 0.5 || bos > 0.35) continue; q += -0.55 * sz + 0.5 * on + 0.5 * bos - 0.15 * Math.min(1, ort(n.D, ge, 8) / 0.4) + (kc > 2 ? 0.25 : 0); }
@@ -94,7 +105,7 @@ function karar(da, dn, { az, cok, yerP = () => 0, girP = () => 0, bic, bB = null
     } }
   }
   if (!en) return null; const { o, m, e, g } = en, y = x => +x.toFixed(2);
-  return { ...o, e, g, b: e - o.L, gb: g - o.L, len: o.L + o.K, k: en.k, p: y(en.p), ust: y(m.ust), kes: y(m.kes), dip: y(m.dip), mel: y(m.mel), var: a.var && n.var, neden: neden(o) };
+  return { ...o, e, g, b: e - o.L, gb: g - o.L, len: o.L + o.K, k: en.k, p: y(en.p), ust: y(m.ust), kes: y(m.kes), dip: y(m.dip), mel: y(m.mel), his: y(m.his), var: a.var && n.var, neden: neden(o) };
 }
 /* Tempolar hiç buluşmuyorsa iki şarkı üst üste çalınmaz: eskisi cümlesini bitirir, yenisi kendi bölümünün başından girer. */
 function ayri(da, dn, { az, cok, yerP = () => 0, girP = () => 0, bB = null, bG = null }) {
@@ -105,7 +116,7 @@ function ayri(da, dn, { az, cok, yerP = () => 0, girP = () => 0, bB = null, bG =
 }
 function neden(o) {
   if (o.sekil === 'soz') return 'Yeni şarkının sözü buraya tam oturuyor.'; if (o.sekil === 'yanki') return o.kc > 2 ? 'Melodileri uymuyor, yankıyla ayırıyorum.' : 'Cümle burada bitiyor, yankısı güzel duracak.';
-  return o.kc < 2 ? 'Melodileri uyuyor, yavaşça karışacaklar.' : o.kc === 2 ? 'Önce davulu girecek, melodisi sonra gelecek.' : 'Melodileri uymuyor, önce yalnız davulu girecek.';
+  return o.kc < 2 ? o.L > 40 ? 'Melodileri uyuyor, uzun uzun iç içe geçecekler.' : 'Melodileri uyuyor, yavaşça karışacaklar.' : o.kc === 2 ? 'Önce davulu girecek, melodisi sonra gelecek.' : 'Melodileri uymuyor, önce yalnız davulu girecek.';
 }
 return { prof, egri, tart, karar, ayri, denge, ince, BICIM, yum };
 };
