@@ -28,6 +28,7 @@ async function kucult(b, N = 240) { const im = await createImageBitmap(b), c = d
 const KP = new Map(), KR = new Map(); // id -> adres ('' kapağı yok demek), id -> çizilecek resim
 function kapakVar(id, b) { if (KP.get(id)) URL.revokeObjectURL(KP.get(id)); KR.delete(id); KP.set(id, b && b.size ? URL.createObjectURL(b) : ''); if (b && b.size) M.kapakGeldi(id); }
 async function kapakAl(id, dosya) { let k = null; try { const r = await kapakOku(dosya); if (r) k = await kucult(r); } catch {} if (!st.tracks[id]) return; kapakVar(id, k); store('files', 'readwrite', s => s.put(k || '', 'k1_' + id)); }
+const kapakKoy = (id, b) => { kapakVar(id, b); store('files', 'readwrite', s => s.put(b, 'k1_' + id)); };
 const kapak = id => KP.get(id) || '';
 /* Plağa çizmek için: resim yüklüyse hemen, değilse gelince haber verir. */
 function kapakResim(id) { const a = kapak(id); if (!a) return null; const v = KR.get(id); if (v) return v.complete && v.naturalWidth ? v : null; const im = new Image(); KR.set(id, im); im.onload = () => M.kapakGeldi(id); im.src = a; return null; }
@@ -35,7 +36,7 @@ function kapakResim(id) { const a = kapak(id); if (!a) return null; const v = KR
 async function kapakAc() {
   const ar = IDBKeyRange.bound('k1_', 'k1_\uffff'), k = await store('files', 'readonly', s => s.getAllKeys(ar)) || [], v = await store('files', 'readonly', s => s.getAll(ar)) || []; k.forEach((x, i) => { const id = x.slice(3); if (!KP.has(id)) KP.set(id, v[i] && v[i].size ? URL.createObjectURL(v[i]) : ''); }); M.kapakGeldi();
   const bos = () => new Promise(ok => self.requestIdleCallback ? requestIdleCallback(ok, { timeout: 3000 }) : setTimeout(ok, 120));
-  for (const t of Object.values(st.tracks)) { if (t.demo || t.missing || t.busy || KP.has(t.id)) continue; await bos(); if (KP.has(t.id) || !st.tracks[t.id]) continue; const f = await getFile(t.id); if (f) await kapakAl(t.id, f); }
+  for (const t of Object.values(st.tracks)) { if (t.demo || t.missing || t.uzak || t.busy || KP.has(t.id)) continue; await bos(); if (KP.has(t.id) || !st.tracks[t.id]) continue; const f = await getFile(t.id); if (f) await kapakAl(t.id, f); }
 }
 
 /* ---------- ön dinleme: kulaklık ayrıldıysa yalnız orada, hiçbir şey çalmıyorsa hoparlörde ---------- */
@@ -75,6 +76,8 @@ addEventListener('pointerdown', e => { if (!mn.hidden && !mn.contains(e.target) 
    Deck'te bekliyorsa deck boşalır. O an çalıyorsa yarıda kesilmez, bitince gider. */
 const calar = id => D.some(d => d.t && d.t.id === id && (d.on || M.oto && M.oto.n === d || M.vur && M.vur.n === d));
 function gercekSil(L) { L = L.filter(id => st.tracks[id] && st.tracks[id].silik); const ca = L.filter(calar), q = L.filter(id => !ca.includes(id)); if (ca.length) setTimeout(gercekSil, 4000, ca); if (!q.length) return; D.forEach(d => { if (d.t && q.includes(d.t.id)) M.bosalt(d); }); sarkiSil(q); M.listeTaze(); }
+/* Başka cihazda kaldırılan şarkılar burada da gider. */
+function kaldirildi(L) { if (L.includes(O.id)) dinleDur(); L.forEach(id => { st.tracks[id].silik = true; }); M.istek = M.istek.filter(id => !L.includes(id)); M.listeTaze(); gercekSil(L); }
 /* Tüm listeyi temizle: yüklenen her şarkı birden kalkar. Örnek şarkılar da gizlenir, liste boş kalır. */
 const ornek = gizli => { for (const t of Object.values(st.tracks)) if (t.demo) { if (gizli) t.silik = true; else delete t.silik; } try { localStorage[gizli ? 'setItem' : 'removeItem']('kabin-ornek', '0'); } catch {} };
 function hepsiSil() {
@@ -85,7 +88,7 @@ function silGeri(L, hep, sp) {
   const sen = L.filter(id => st.tracks[id] && !st.tracks[id].demo && !st.tracks[id].silik); if (!sen.length) { if (L.some(id => st.tracks[id] && st.tracks[id].demo)) toast('Bu örnek şarkı. Kendi şarkını ekleyince örnekler kendiliğinden kalkar.', 5000); return; }
   if (sen.includes(O.id)) dinleDur(); const ist = [...M.istek], yer = D.filter(d => d.t && sen.includes(d.t.id) && !calar(d.t.id)).map(d => [d, d.t.id]), ca = sen.find(calar); sen.forEach(id => { st.tracks[id].silik = true; }); if (hep) ornek(true); M.istek = M.istek.filter(id => !sen.includes(id)); yer.forEach(([d]) => M.bosalt(d)); M.listeTaze();
   let bitti = false; const son = () => { if (bitti) return; bitti = true; gercekSil(sen); }, geri = () => { if (bitti) return; bitti = true; clearTimeout(z); if (hep) ornek(false); if (sp) sp(); sen.forEach(id => { if (st.tracks[id]) delete st.tracks[id].silik; }); const e = ist.filter(id => sen.includes(id)); if (e.length) M.istek = ist.filter(id => M.istek.includes(id) || e.includes(id)).concat(M.istek.filter(id => !ist.includes(id))); yer.forEach(([d, id]) => { if (!d.t) M.koy(d.no, id); }); M.listeTaze(); toast('Geri geldi.'); }; const z = setTimeout(son, hep ? 12500 : 7500);
-  M.geriEkle(geri, () => !bitti); toast(hep ? `Liste temizlendi, ${sen.length} şarkı kalktı.${ca ? ' Çalan şarkı bitince gider.' : ''}` : sen.length > 1 ? `${sen.length} şarkı listeden kalktı.` : `${st.tracks[sen[0]].name} listeden kalktı.${ca ? ' Şu an çalıyor, bitince gider.' : ''}`, hep ? 12000 : 7000, { ad: 'Geri al', yap: () => M.geriAl() });
+  M.geriEkle(geri, () => !bitti); toast(hep ? `Liste temizlendi, ${sen.length} şarkı ${M.sakli && M.sakli() ? 'her cihazdan kalkacak' : 'kalktı'}.${ca ? ' Çalan şarkı bitince gider.' : ''}` : sen.length > 1 ? `${sen.length} şarkı listeden kalktı.` : `${st.tracks[sen[0]].name} listeden kalktı.${ca ? ' Şu an çalıyor, bitince gider.' : ''}`, hep ? 12000 : 7000, { ad: 'Geri al', yap: () => M.geriAl() });
 }
 
 /* ---------- ad düzeltme ---------- */
@@ -95,5 +98,5 @@ const dzKapat = () => { dz.hidden = true; dzId = ''; }; $('dzX').onclick = dzKap
 $('dzF').onsubmit = e => { e.preventDefault(); const t = st.tracks[dzId], a = $('dzA').value.trim(); if (!t || !a) return $('dzA').focus(); t.name = a.slice(0, 80); t.artist = $('dzS').value.trim().slice(0, 60); saveTrack(t); M.satirTaze(t.id); dzKapat(); toast('Ad düzeldi.'); }; $('dzD').onclick = () => { const a = $('dzA').value; $('dzA').value = $('dzS').value; $('dzS').value = a; };
 
 Object.assign(M, { silGeri, hepsiSil, kapak, kapakResim, menu, dinle, dinleDur }); Object.defineProperty(M, 'dinlenen', { get: () => O.id });
-return { kapakAl, kapakAc, kapakOku, dinle, dinleDur, menu, menuKapat, adDuzelt, silGeri, O };
+return { kapakAl, kapakKoy, kaldirildi, kapakAc, kapakOku, dinle, dinleDur, menu, menuKapat, adDuzelt, silGeri, O };
 };

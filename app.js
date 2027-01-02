@@ -28,7 +28,9 @@ const store = async (s, mode, f) => { const d = await idb; if (!d) return; retur
 const mem = new Map(); // IndexedDB yoksa dosyalar bellekte durur
 /* Yazılabildiyse bellekte kopyası tutulmaz: yüzlerce şarkı belleği doldurmasın. false: cihazda yer yok, şarkı bu oturumda bellekten çalar. */
 const putFile = async (id, b) => { const d = await idb; const ok = !!d && await new Promise(ok => { try { const x = d.transaction('files', 'readwrite'); x.objectStore('files').put(b, id); x.oncomplete = () => ok(true); x.onerror = x.onabort = e => { if (e.preventDefault) e.preventDefault(); ok(false); }; } catch { ok(false); } }); if (ok) mem.delete(id); else mem.set(id, b); return ok; };
-const getFile = async id => mem.get(id) || store('files', 'readonly', s => s.get(id));
+const yerel = async id => mem.get(id) || store('files', 'readonly', s => s.get(id)); let BU = null; // BU: şarkıları kişinin Dropbox hesabında saklayan bölüm (bulut.js)
+/* Dosya bu cihazda yoksa ama saklandıysa internetten iner. */
+const getFile = async id => await yerel(id) || (BU ? BU.indir(id) : undefined);
 let cloud = null, cloudReady = false, saveT;
 const setDoc = () => ({ v: 2, dj: st.dj, items: st.items, len: st.len, at: st.at, pack: st.pack, mine: st.mine, yt: st.yt, yl: st.yl });
 function save(track) {
@@ -36,7 +38,7 @@ function save(track) {
   clearTimeout(saveT); saveT = setTimeout(() => { if (cloud && cloudReady) cloud.doc('set').set({ json: JSON.stringify(setDoc()), at: st.at }).catch(() => {}); }, 1500);
 }
 const packTrack = t => ({ id: t.id, name: t.name, artist: t.artist, size: t.size, ad: t.ad, rev: t.rev || 0, bd: t.bd, cue: t.cue, an: t.an });
-function saveTrack(t) { if (t.demo) return; store('meta', 'readwrite', s => s.put(packTrack(t), 't_' + t.id)); if (cloud && cloudReady) cloud.doc('t_' + t.id).set({ json: JSON.stringify(packTrack(t)) }).catch(() => {}); }
+function saveTrack(t) { if (t.demo) return; store('meta', 'readwrite', s => s.put(packTrack(t), 't_' + t.id)); if (BU) BU.degisti(t); if (cloud && cloudReady) cloud.doc('t_' + t.id).set({ json: JSON.stringify(packTrack(t)) }).catch(() => {}); }
 /* YouTube ayarları şarkı başına: v kendi videosu, s giriş, e çıkış saniyesi, t videonun adı */
 const YL = { tam: 'Şarkının tamamı', iki: '2 dakika', bir: '1 dakika' }, YID = /^[\w-]{11}$/;
 const ytClean = o => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).slice(0, 400).map(([k, x]) => { const r = {}; if (x && YID.test(x.v)) r.v = x.v; for (const n of ['s', 'e']) if (x && x[n] >= 0 && x[n] < 36000) r[n] = +x[n]; if (x && typeof x.t === 'string') r.t = x.t.slice(0, 100); return [k, r]; }));
@@ -82,7 +84,7 @@ function addFiles(files, bd = false, cb) {
   let sn = 0; const yeniL = [], hat = anJobs.map(() => queue); if (!EK.top) EK.t0 = 0; // PC'de birkaç şarkı aynı anda ölçülür
   for (const f of l) {
     const id = 'u' + hash(f.name + '|' + f.size), known = st.tracks[id]; if (known && known.silik) delete known.silik; if (bd && known) { known.bd = 1; if (known.an) saveTrack(known); }
-    if (known && !known.missing && !known.err) { ekle(id); if (cb && known.an && !known.busy) cb(id); continue; }
+    if (known && known.uzak) putFile(id, f).then(o => { if (o && st.tracks[id] === known) { delete known.uzak; delete known.missing; } }); if (known && !known.missing && !known.err) { ekle(id); if (cb && known.an && !known.busy) cb(id); continue; }
     if (!known) { const ad = BAGLA.duz(nameOf(f.name.replace(/\s*(\(\d+\)|- (kopya|copy)( \(\d+\))?)(?=\.[a-z0-9]+$)/i, '')).name); if (Object.values(st.tracks).some(t => !t.demo && !t.silik && !t.err && t.size === f.size && BAGLA.duz(t.name) === ad)) continue; } // aynı dosyanın ikinci kopyası
     const t = known || (st.tracks[id] = { id, size: f.size, ad: Date.now(), ...nameOf(f.name) }); if (bd) t.bd = 1; t.busy = 0.02; delete t.err; ekle(id); yeni++; yeniL.push(id); EK.top++;
     const h = sn++ % hat.length; hat[h] = hat[h].then(async () => {
@@ -95,7 +97,7 @@ function addFiles(files, bd = false, cb) {
       EK.bit++; tazele(EK.top < 6); if (t.an && st.tracks[id] === t) saveTrack(t); if (!mm) save();
     });
   }
-  queue = Promise.all(hat).then(() => { const kotu = l.length > 1 ? Object.values(st.tracks).filter(t => t.err).length : 0; if (EK.bit >= EK.top) EK.top = EK.bit = 0; tazele(true); yeni = yeniL.filter(id => st.tracks[id] && !st.tracks[id].silik).length; if (mm) return yeni && toast(yeni > 1 ? `${yeni - kotu} şarkı hazır.${kotu ? ` ${kotu} dosya açılamadı.` : ''}${M.acik && !M.sur.on ? M.sahne ? ' Seti başlat’a bas.' : ' Kabin geçirsin’e bas, hepsini çalayım.' : ''}` : 'Şarkı hazır.', 4200); const ok = st.items.filter(i => { const t = st.tracks[i.trackId]; return t.an && !t.missing && !t.demo; }).length; if (bd) { if (packBuild('bedava', true) && !E.cur) toast(ok > 1 ? `${ok} şarkı bağlandı. Çal’a bas.` : 'Şarkı hazır. Bir tane daha ekle, Kabin bağlasın.', 4200); } else if (st.pack && slots(st.pack).some(s => trackFor(s))) packBuild(st.pack, true); else if (ok > 1 && !E.cur && fresh) { diz(); after(); toast(`${ok} şarkı bağlandı. Aradaki Geçişi dinle’ye bas.`, 4200); } });
+  queue = Promise.all(hat).then(() => { const kotu = l.length > 1 ? Object.values(st.tracks).filter(t => t.err).length : 0; if (EK.bit >= EK.top) EK.top = EK.bit = 0; tazele(true); yeni = yeniL.filter(id => st.tracks[id] && !st.tracks[id].silik).length; if (mm) return yeni && !(BU && !kotu && BU.hatirlat(yeni)) && toast(yeni > 1 ? `${yeni - kotu} şarkı hazır.${kotu ? ` ${kotu} dosya açılamadı.` : ''}${M.acik && !M.sur.on ? M.sahne ? ' Seti başlat’a bas.' : ' Kabin geçirsin’e bas, hepsini çalayım.' : ''}` : 'Şarkı hazır.', 4200); const ok = st.items.filter(i => { const t = st.tracks[i.trackId]; return t.an && !t.missing && !t.demo; }).length; if (bd) { if (packBuild('bedava', true) && !E.cur) toast(ok > 1 ? `${ok} şarkı bağlandı. Çal’a bas.` : 'Şarkı hazır. Bir tane daha ekle, Kabin bağlasın.', 4200); } else if (st.pack && slots(st.pack).some(s => trackFor(s))) packBuild(st.pack, true); else if (ok > 1 && !E.cur && fresh) { diz(); after(); toast(`${ok} şarkı bağlandı. Aradaki Geçişi dinle’ye bas.`, 4200); } });
   refresh();
 }
 
@@ -541,7 +543,7 @@ document.querySelectorAll('.src').forEach(p => p.append('Şarkı, tempo ve ton b
 
 /* ---------- DJ masası ---------- */
 async function sarkiSil(I) {
-  const b = new Set([].concat(I).filter(id => st.tracks[id] && !st.tracks[id].demo)); if (!b.size) return; st.items = st.items.filter(i => !b.has(i.trackId)); hist = [];
+  const b = new Set([].concat(I).filter(id => st.tracks[id] && !st.tracks[id].demo)); if (!b.size) return; st.items = st.items.filter(i => !b.has(i.trackId)); hist = []; if (BU) BU.sil([...b]);
   for (const id of b) { delete st.tracks[id]; mem.delete(id); decoded.delete(id); DORT.unut(id); if (cloud && cloudReady) cloud.doc('t_' + id).delete().catch(() => {}); } refresh(); save();
   const K = await store('files', 'readonly', s => s.getAllKeys()) || [], sil = K.filter(k => { k = String(k); const id = /^(d1|k1)_/.test(k) ? k.slice(3) : k.startsWith('v1_') ? k.split('_')[1] : k; return b.has(id) && !st.tracks[id]; }), M_ = [...b].filter(id => !st.tracks[id]);
   await store('files', 'readwrite', s => { let q; for (const k of sil) q = s.delete(k); return q; }); await store('meta', 'readwrite', s => { let q; for (const id of M_) q = s.delete('t_' + id); return q; });
@@ -555,6 +557,9 @@ const SETUP = SETUP_KUR({ $, el, toast, E, M, initCtx, st }), SAHNE = SAHNE_KUR(
 M.sp = self.SPOTIFY_KUR && $('spK') ? SPOTIFY_KUR({ $, el, M, st, toast, mmss, addFiles, saveTrack, small, kimlikDosya: f => 'u' + hash(f.name + '|' + f.size), sarkilar: () => { if ($('altL').getClientRects().length) $('altL').click(); },
   ses: () => E.ctx, masaCalar: () => M.D.some(d => d.on) || !!E.cur && !E.paused, masaDur() { if (!$('onz').hidden) $('onzX').click(); if (Y.acik) ytStop(); for (const d of M.D) if (d.on) M.calEl(d); if (E.cur && !E.paused) togglePlay(); },
   yt(a) { const y = YTHAZ && a; if (y === YTVAR) return; YTVAR = y; if (!y && Y.acik) ytStop(); paintPack(); } }) : null;
+BU = self.BULUT_KUR && $('blD') ? BULUT_KUR({ $, el, M, st, toast, small, yerel, putFile, packTrack, hash, tazele, unut: id => mem.delete(id), metaYaz: t => store('meta', 'readwrite', s => s.put(packTrack(t), 't_' + t.id)), dosyalar: async () => new Set([...mem.keys(), ...(await store('files', 'readonly', s => s.getAllKeys()) || [])]),
+  kapakYerel: id => store('files', 'readonly', s => s.get('k1_' + id)), kapakKoy: SARKI.kapakKoy, kaldir: SARKI.kaldirildi, geldi: (n, ilk) => { hepsiAc(); tazele(true); toast(`${n} şarkı ${ilk ? 'hesabından geldi. Hemen çalabilirsin.' : 'öbür cihazından geldi.'}`, 5000); } }) : null;
+M.sakli = () => !!BU && BU.bagli();
 if (M.sp) { const c = M.calinca; M.calinca = () => { if (c) c(); M.sp.sus(); }; }
 
 /* ---------- Birleştir ---------- */
@@ -590,11 +595,11 @@ async function boot() {
   drawVinyl(null); requestAnimationFrame(frame);
   try { const gz = localStorage.getItem('kabin-ornek') === '0'; for (const t of await grabFile('demos/demos.json').then(r => r.json())) { st.tracks[t.id] = t; if (gz) t.silik = true; } } catch { toast('Örnek şarkılar yüklenemedi. Kendi şarkını ekleyebilirsin.'); }
   store('meta', 'readwrite', s => s.delete('klasor')); const keys = await store('meta', 'readonly', s => s.getAllKeys()) || [], vals = await store('meta', 'readonly', s => s.getAll()) || [], files = new Set(await store('files', 'readonly', s => s.getAllKeys()) || []); let set = null;
-  keys.forEach((k, i) => { const v = vals[i]; if (k === 'set') set = v; else if (v && v.id) { v.missing = !files.has(v.id); st.tracks[v.id] = v; } });
+  keys.forEach((k, i) => { const v = vals[i]; if (k === 'set') set = v; else if (v && v.id) { v.missing = !files.has(v.id); if (v.missing && BU && BU.var(v.id)) { v.missing = false; v.uzak = 1; } st.tracks[v.id] = v; } });
   if (!applySet(set) || !set.items) st.items = sirala(Object.values(st.tracks).filter(t => t.demo).map(t => ({ id: uid(), trackId: t.id, style: 'orijinal', len: st.len, tr: 'auto' })));
-  if (M.istekOku) M.istekOku(); $('dj').value = st.dj; if (PK.some(p => p.id === st.pack) || st.pack === 'benim' && st.mine.length) pk = st.pack; if (st.pack === 'bedava') pk = 'bedava'; showTab(Object.values(st.tracks).some(t => !t.demo) ? 'set' : 'hazir'); refresh(); connectCloud(); if (M.sp) M.sp.basla(); setTimeout(() => SARKI.kapakAc().catch(() => {}), 400); setTimeout(() => { if (TL[0] && !E.cur) prepare(TL[0]).catch(() => {}); }, 500);
+  if (M.istekOku) M.istekOku(); $('dj').value = st.dj; if (PK.some(p => p.id === st.pack) || st.pack === 'benim' && st.mine.length) pk = st.pack; if (st.pack === 'bedava') pk = 'bedava'; showTab(Object.values(st.tracks).some(t => !t.demo) ? 'set' : 'hazir'); refresh(); connectCloud(); if (M.sp) M.sp.basla(); if (BU) BU.basla(); setTimeout(() => SARKI.kapakAc().catch(() => {}), 400); setTimeout(() => { if (TL[0] && !E.cur) prepare(TL[0]).catch(() => {}); }, 500);
   if (window.claude && claude.use) { claude.use('downloads').then(d => { dl = d; }); }
 }
-window.KABIN = { E, M, BR, SETUP, SAHNE, SARKI, YARDIM, AYIR, DORT, pcm, gorunum, addFiles, Y, st, showTab, packBuild, slots, renderSet, mixdown, dinle, klip, get TL() { return TL; } };
+window.KABIN = { E, M, BR, get BU() { return BU; }, SETUP, SAHNE, SARKI, YARDIM, AYIR, DORT, pcm, gorunum, addFiles, Y, st, showTab, packBuild, slots, renderSet, mixdown, dinle, klip, get TL() { return TL; } };
 boot();
 }
